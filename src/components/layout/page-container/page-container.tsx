@@ -8,7 +8,7 @@ export function PageContainer({
   children,
 }: PageContainerProps) {
   return (
-    <div className="mx-auto w-full max-w-[1600px]">
+    <div className="w-full px-6 py-6">
       {children}
     </div>
   )
