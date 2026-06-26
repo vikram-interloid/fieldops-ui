@@ -1,3 +1,9 @@
 export type ButtonVariant =
   | 'primary'
-  | 'secondary';
+  | 'secondary'
+  | 'danger';
+
+export type ButtonSize =
+  | 'sm'
+  | 'md'
+  | 'lg';
