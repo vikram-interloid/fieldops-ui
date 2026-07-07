@@ -1,0 +1,83 @@
+import type { Technician } from '@/features/technicians/data/technicians';
+
+import { apiClient } from './api-client';
+
+/** Raw technician shape returned by the NestJS API (numeric id, nullable optionals). */
+type TechnicianApi = {
+    id: number;
+    name: string;
+    role: string;
+    status: string;
+    activeJobs: number;
+    rating: number;
+    skills: string[];
+    email?: string | null;
+    phone?: string | null;
+    employeeId?: string | null;
+    region?: string | null;
+    department?: string | null;
+    hireDate?: string | null;
+};
+
+export type TechnicianInput = Omit<Technician, 'id'>;
+
+/** Maps an API record to the frontend Technician (numeric id -> string, nulls -> undefined). */
+function fromApi(t: TechnicianApi): Technician {
+    return {
+        id: String(t.id),
+        name: t.name,
+        role: t.role,
+        status: t.status as Technician['status'],
+        activeJobs: t.activeJobs,
+        rating: t.rating,
+        skills: t.skills ?? [],
+        email: t.email ?? undefined,
+        phone: t.phone ?? undefined,
+        employeeId: t.employeeId ?? undefined,
+        region: (t.region ?? undefined) as Technician['region'],
+        department: (t.department ?? undefined) as Technician['department'],
+        hireDate: t.hireDate ?? undefined,
+    };
+}
+
+/** Strips empty-string optionals so the API receives clean payloads. */
+function toApi(input: TechnicianInput) {
+    return {
+        name: input.name,
+        role: input.role,
+        status: input.status,
+        activeJobs: input.activeJobs,
+        rating: input.rating,
+        skills: input.skills,
+        email: input.email || undefined,
+        phone: input.phone || undefined,
+        employeeId: input.employeeId || undefined,
+        region: input.region || undefined,
+        department: input.department || undefined,
+        hireDate: input.hireDate || undefined,
+    };
+}
+
+export const techniciansService = {
+    async list(): Promise<Technician[]> {
+        const data = await apiClient.get<TechnicianApi[]>('/technicians');
+        return data.map(fromApi);
+    },
+    async create(input: TechnicianInput): Promise<Technician> {
+        const data = await apiClient.post<TechnicianApi>(
+            '/technicians',
+            toApi(input),
+        );
+        return fromApi(data);
+    },
+    async update(id: string, input: TechnicianInput): Promise<Technician> {
+        const data = await apiClient.patch<TechnicianApi>(
+            `/technicians/${id}`,
+            toApi(input),
+        );
+        return fromApi(data);
+    },
+    async remove(id: string): Promise<void> {
+        await apiClient.delete(`/technicians/${id}`);
+    },
+};

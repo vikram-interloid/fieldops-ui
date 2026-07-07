@@ -1,0 +1,98 @@
+'use client';
+
+import * as DialogPrimitive from '@radix-ui/react-dialog';
+import { X } from 'lucide-react';
+import type { ComponentProps, ReactNode } from 'react';
+
+import { cn } from '@/lib/cn';
+
+export const Dialog = DialogPrimitive.Root;
+export const DialogTrigger = DialogPrimitive.Trigger;
+export const DialogClose = DialogPrimitive.Close;
+
+export function DialogContent({
+    className,
+    children,
+    ...props
+}: ComponentProps<typeof DialogPrimitive.Content> & {
+    children: ReactNode;
+}) {
+    return (
+        <DialogPrimitive.Portal>
+            <DialogPrimitive.Overlay
+                className="
+                    fixed inset-0 z-50
+                    bg-black/50 backdrop-blur-sm
+                    data-[state=open]:animate-[fadeInUp_0.2s_ease]
+                "
+            />
+            <DialogPrimitive.Content
+                className={cn(
+                    `
+                    fixed left-1/2 top-1/2 z-50
+                    w-full max-w-lg -translate-x-1/2 -translate-y-1/2
+                    rounded-2xl border border-[var(--border)]
+                    bg-[var(--surface)] p-6 shadow-2xl
+                    duration-200
+                    data-[state=open]:animate-[fadeInUp_0.25s_ease]
+                    focus:outline-none
+                    `,
+                    className,
+                )}
+                {...props}
+            >
+                {children}
+                <DialogPrimitive.Close
+                    className="
+                        absolute right-4 top-4 rounded-lg p-1
+                        text-[var(--text-secondary)]
+                        transition-colors
+                        hover:bg-[color-mix(in_srgb,var(--text-secondary)_12%,transparent)]
+                        hover:text-[var(--text-primary)]
+                        focus:outline-none
+                    "
+                >
+                    <X size={18} />
+                    <span className="sr-only">Close</span>
+                </DialogPrimitive.Close>
+            </DialogPrimitive.Content>
+        </DialogPrimitive.Portal>
+    );
+}
+
+export function DialogHeader({ children }: { children: ReactNode }) {
+    return <div className="mb-5 space-y-1">{children}</div>;
+}
+
+export function DialogTitle({
+    className,
+    ...props
+}: ComponentProps<typeof DialogPrimitive.Title>) {
+    return (
+        <DialogPrimitive.Title
+            className={cn(
+                'text-lg font-semibold text-[var(--text-primary)]',
+                className,
+            )}
+            {...props}
+        />
+    );
+}
+
+export function DialogDescription({
+    className,
+    ...props
+}: ComponentProps<typeof DialogPrimitive.Description>) {
+    return (
+        <DialogPrimitive.Description
+            className={cn('text-sm text-[var(--text-secondary)]', className)}
+            {...props}
+        />
+    );
+}
+
+export function DialogFooter({ children }: { children: ReactNode }) {
+    return (
+        <div className="mt-6 flex justify-end gap-3">{children}</div>
+    );
+}

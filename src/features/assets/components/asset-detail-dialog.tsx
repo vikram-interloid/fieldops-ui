@@ -1,0 +1,258 @@
+'use client';
+
+import { useState, type ReactNode } from 'react';
+import { Building2, MapPin, Navigation } from 'lucide-react';
+
+import { Badge, type BadgeVariant } from '@/components/ui/badge';
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
+import { findCustomerByName } from '@/features/customers/data/customers';
+import {
+    priorityVariant,
+    statusVariant as woStatusVariant,
+} from '@/features/work-orders/lib/badges';
+import { useCustomersStore } from '@/store/customers-store';
+import { useWorkOrdersStore } from '@/store/work-orders-store';
+
+import { type Asset, type AssetStatus } from '../data/assets';
+import { AssetImage } from './asset-image';
+
+const statusVariant: Record<AssetStatus, BadgeVariant> = {
+    Operational: 'success',
+    Maintenance: 'warning',
+    'Out of Service': 'danger',
+};
+
+function healthColor(health: number) {
+    if (health >= 80) return 'var(--success)';
+    if (health >= 50) return 'var(--warning)';
+    return 'var(--danger)';
+}
+
+function Spec({ label, value }: { label: string; value?: string | number }) {
+    return (
+        <div>
+            <p className="text-xs uppercase tracking-wide text-[var(--text-secondary)]">
+                {label}
+            </p>
+            <p className="mt-0.5 text-sm font-medium text-[var(--text-primary)]">
+                {value != null && value !== '' ? value : '—'}
+            </p>
+        </div>
+    );
+}
+
+type Props = Readonly<{
+    asset: Asset;
+    trigger?: ReactNode;
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
+}>;
+
+export function AssetDetailDialog({
+    asset,
+    trigger,
+    open: controlledOpen,
+    onOpenChange,
+}: Props) {
+    const [internalOpen, setInternalOpen] = useState(false);
+    const open = controlledOpen ?? internalOpen;
+    const setOpen = onOpenChange ?? setInternalOpen;
+
+    const customers = useCustomersStore((s) => s.items);
+    const workOrders = useWorkOrdersStore((s) => s.items);
+
+    const customer = findCustomerByName(customers, asset.customer);
+    const location = customer?.locations?.find(
+        (l) => l.id === asset.locationId,
+    );
+    const deliveryPoint = location?.deliveryPoints.find(
+        (d) => d.id === asset.deliveryPointId,
+    );
+
+    const relatedOrders = workOrders.filter(
+        (wo) => wo.customer === asset.customer,
+    );
+
+    return (
+        <Dialog open={open} onOpenChange={setOpen}>
+            {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
+            <DialogContent className="max-w-2xl max-h-[88vh] overflow-y-auto">
+                <DialogHeader>
+                    <DialogTitle>{asset.name}</DialogTitle>
+                </DialogHeader>
+
+                <div className="space-y-6">
+                    {/* Photo */}
+                    <div className="relative flex h-52 items-end overflow-hidden rounded-xl p-5 text-white">
+                        <AssetImage
+                            asset={asset}
+                            className="absolute inset-0 h-full w-full"
+                        />
+                        {/* scrim so the overlaid text stays legible on any photo */}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                        <div className="relative">
+                            <Badge variant={statusVariant[asset.status]}>
+                                {asset.status}
+                            </Badge>
+                            <p className="mt-2 text-lg font-semibold">
+                                {asset.manufacturer} {asset.model}
+                            </p>
+                            <p className="text-sm text-white/80">
+                                {asset.category} · {asset.serial}
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* Health */}
+                    <div>
+                        <div className="mb-1.5 flex items-center justify-between text-sm">
+                            <span className="font-medium text-[var(--text-primary)]">
+                                Health
+                            </span>
+                            <span className="text-[var(--text-secondary)]">
+                                {asset.health}%
+                            </span>
+                        </div>
+                        <div className="h-2.5 w-full rounded-full bg-[var(--background)]">
+                            <div
+                                className="h-2.5 rounded-full transition-all"
+                                style={{
+                                    width: `${asset.health}%`,
+                                    backgroundColor: healthColor(asset.health),
+                                }}
+                            />
+                        </div>
+                    </div>
+
+                    {/* Place hierarchy */}
+                    <div className="rounded-xl border border-[var(--border)] p-4">
+                        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+                            Installed Location
+                        </p>
+                        <div className="space-y-3">
+                            <div className="flex items-center gap-3">
+                                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]">
+                                    <Building2 size={16} />
+                                </span>
+                                <div>
+                                    <p className="text-sm font-medium text-[var(--text-primary)]">
+                                        {asset.customer}
+                                    </p>
+                                    <p className="text-xs text-[var(--text-secondary)]">
+                                        Customer
+                                    </p>
+                                </div>
+                            </div>
+
+                            {location && (
+                                <div className="flex items-center gap-3 border-l border-dashed border-[var(--border)] pl-3.5 ml-4">
+                                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]">
+                                        <MapPin size={16} />
+                                    </span>
+                                    <div>
+                                        <p className="text-sm font-medium text-[var(--text-primary)]">
+                                            {location.name}
+                                        </p>
+                                        <p className="text-xs text-[var(--text-secondary)]">
+                                            {location.address}, {location.city}
+                                        </p>
+                                    </div>
+                                </div>
+                            )}
+
+                            {deliveryPoint && (
+                                <div className="flex items-center gap-3 border-l border-dashed border-[var(--border)] pl-3.5 ml-4">
+                                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]">
+                                        <Navigation size={16} />
+                                    </span>
+                                    <div>
+                                        <p className="text-sm font-medium text-[var(--text-primary)]">
+                                            {deliveryPoint.name}
+                                        </p>
+                                        <p className="text-xs text-[var(--text-secondary)]">
+                                            Delivery Point
+                                        </p>
+                                    </div>
+                                </div>
+                            )}
+
+                            {!location && (
+                                <p className="text-sm text-[var(--text-secondary)]">
+                                    No specific location assigned.
+                                </p>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Specs */}
+                    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                        <Spec label="Manufacturer" value={asset.manufacturer} />
+                        <Spec label="Model" value={asset.model} />
+                        <Spec label="Serial" value={asset.serial} />
+                        <Spec label="Warranty" value={asset.warranty} />
+                        <Spec label="Purchased" value={asset.purchaseDate} />
+                        <Spec label="Next Service" value={asset.nextServiceDate} />
+                    </div>
+
+                    {asset.notes && (
+                        <div>
+                            <p className="text-xs uppercase tracking-wide text-[var(--text-secondary)]">
+                                Notes
+                            </p>
+                            <p className="mt-1 text-sm text-[var(--text-primary)]">
+                                {asset.notes}
+                            </p>
+                        </div>
+                    )}
+
+                    {/* Related work orders */}
+                    <div>
+                        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+                            Related Work Orders ({relatedOrders.length})
+                        </p>
+                        {relatedOrders.length === 0 ? (
+                            <p className="text-sm text-[var(--text-secondary)]">
+                                No work orders for this customer.
+                            </p>
+                        ) : (
+                            <div className="space-y-2">
+                                {relatedOrders.slice(0, 5).map((wo) => (
+                                    <div
+                                        key={wo.id}
+                                        className="flex items-center justify-between rounded-lg border border-[var(--border)] px-3 py-2 text-sm"
+                                    >
+                                        <span className="font-medium text-[var(--text-primary)]">
+                                            {wo.id}
+                                        </span>
+                                        <div className="flex items-center gap-2">
+                                            <Badge
+                                                variant={
+                                                    priorityVariant[wo.priority]
+                                                }
+                                            >
+                                                {wo.priority}
+                                            </Badge>
+                                            <Badge
+                                                variant={
+                                                    woStatusVariant[wo.status]
+                                                }
+                                            >
+                                                {wo.status}
+                                            </Badge>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </DialogContent>
+        </Dialog>
+    );
+}

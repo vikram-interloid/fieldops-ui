@@ -1,7 +1,7 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
 type PageContainerProps = Readonly<{
-  children: React.ReactNode;
+  children: ReactNode;
 }>;
 
 export function PageContainer({

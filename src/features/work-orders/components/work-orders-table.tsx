@@ -1,0 +1,258 @@
+'use client';
+
+import { useMemo } from 'react';
+import { Plus } from 'lucide-react';
+import type { ColumnDef } from '@tanstack/react-table';
+
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { DataTable } from '@/components/ui/data-table';
+import { CustomerLink } from '@/features/customers/components/customer-link';
+import { SlaTimer } from '@/features/sla/components/sla-timer';
+import { SlaControls } from '@/features/sla/components/sla-controls';
+import { useMounted } from '@/hooks/use-mounted';
+import { useCustomersStore } from '@/store/customers-store';
+import { useTechniciansStore } from '@/store/technicians-store';
+import { useWorkOrdersStore } from '@/store/work-orders-store';
+
+import {
+    SERVICE_TYPES,
+    WORK_ORDER_PRIORITIES,
+    WORK_ORDER_STATUSES,
+    type WorkOrder,
+} from '../data/work-orders';
+import { priorityVariant, statusVariant } from '../lib/badges';
+import { WorkOrderFormDialog } from './work-order-form-dialog';
+import { WorkOrderRowActions } from './work-order-row-actions';
+
+export function WorkOrdersTable() {
+    const mounted = useMounted();
+    const items = useWorkOrdersStore((s) => s.items);
+    const remove = useWorkOrdersStore((s) => s.remove);
+    const customers = useCustomersStore((s) => s.items);
+    const technicians = useTechniciansStore((s) => s.items);
+
+    const columns = useMemo<ColumnDef<WorkOrder>[]>(() => {
+        const customerByName = (name: string) =>
+            customers.find((c) => c.name === name);
+        const technicianByName = (name: string) =>
+            technicians.find((t) => t.name === name);
+
+        return [
+            {
+                accessorKey: 'id',
+                header: 'WO #',
+                meta: { filterVariant: 'text', filterLabel: 'WO #' },
+                cell: ({ getValue }) => (
+                    <span className="font-medium text-[var(--text-primary)]">
+                        {getValue<string>()}
+                    </span>
+                ),
+            },
+            {
+                accessorKey: 'customer',
+                header: 'Customer',
+                meta: { filterVariant: 'text', filterLabel: 'Customer' },
+                cell: ({ row }) => (
+                    <CustomerLink name={row.original.customer} />
+                ),
+            },
+            {
+                accessorKey: 'serviceType',
+                header: 'Service Type',
+                meta: {
+                    filterVariant: 'enum',
+                    filterLabel: 'Service Type',
+                    filterOptions: SERVICE_TYPES,
+                },
+                cell: ({ getValue }) => (
+                    <span className="text-[var(--text-secondary)]">
+                        {getValue<string>() ?? '—'}
+                    </span>
+                ),
+            },
+            {
+                accessorKey: 'priority',
+                header: 'Priority',
+                meta: {
+                    filterVariant: 'enum',
+                    filterLabel: 'Priority',
+                    filterOptions: WORK_ORDER_PRIORITIES,
+                },
+                cell: ({ row }) => (
+                    <Badge variant={priorityVariant[row.original.priority]}>
+                        {row.original.priority}
+                    </Badge>
+                ),
+            },
+            {
+                accessorKey: 'technician',
+                header: 'Technician',
+                meta: { filterVariant: 'text', filterLabel: 'Technician' },
+                cell: ({ getValue }) => (
+                    <span className="text-[var(--text-secondary)]">
+                        {getValue<string>()}
+                    </span>
+                ),
+            },
+            {
+                accessorKey: 'status',
+                header: 'Status',
+                meta: {
+                    filterVariant: 'enum',
+                    filterLabel: 'Status',
+                    filterOptions: WORK_ORDER_STATUSES,
+                },
+                cell: ({ row }) => (
+                    <Badge variant={statusVariant[row.original.status]}>
+                        {row.original.status}
+                    </Badge>
+                ),
+            },
+            {
+                accessorKey: 'due',
+                header: 'SLA Due',
+                meta: { filterVariant: 'date', filterLabel: 'SLA Due' },
+                cell: ({ getValue }) => (
+                    <span className="text-[var(--text-secondary)]">
+                        {getValue<string>()}
+                    </span>
+                ),
+            },
+            {
+                id: 'slaTimer',
+                header: 'SLA',
+                enableSorting: false,
+                meta: { columnLabel: 'SLA' },
+                cell: ({ row }) => <SlaTimer workOrder={row.original} />,
+            },
+            {
+                id: 'slaActions',
+                header: 'SLA Actions',
+                enableSorting: false,
+                meta: { columnLabel: 'SLA Actions' },
+                cell: ({ row }) => <SlaControls workOrder={row.original} />,
+            },
+            /* --- Relation columns (hidden until enabled via picker) --- */
+            {
+                id: 'customerCity',
+                accessorFn: (wo) => customerByName(wo.customer)?.city ?? '',
+                header: 'Customer City',
+                meta: {
+                    filterVariant: 'text',
+                    filterLabel: 'Customer City',
+                    relation: true,
+                    defaultHidden: true,
+                    columnLabel: 'Customer City',
+                },
+                cell: ({ getValue }) => (
+                    <span className="text-[var(--text-secondary)]">
+                        {getValue<string>() || '—'}
+                    </span>
+                ),
+            },
+            {
+                id: 'customerContact',
+                accessorFn: (wo) =>
+                    customerByName(wo.customer)?.contactName ?? '',
+                header: 'Customer Contact',
+                meta: {
+                    filterVariant: 'text',
+                    filterLabel: 'Customer Contact',
+                    relation: true,
+                    defaultHidden: true,
+                    columnLabel: 'Customer Contact',
+                },
+                cell: ({ getValue }) => (
+                    <span className="text-[var(--text-secondary)]">
+                        {getValue<string>() || '—'}
+                    </span>
+                ),
+            },
+            {
+                id: 'technicianStatus',
+                accessorFn: (wo) =>
+                    technicianByName(wo.technician)?.status ?? '',
+                header: 'Technician Status',
+                meta: {
+                    filterVariant: 'text',
+                    filterLabel: 'Technician Status',
+                    relation: true,
+                    defaultHidden: true,
+                    columnLabel: 'Technician Status',
+                },
+                cell: ({ getValue }) => {
+                    const value = getValue<string>();
+                    return value ? (
+                        <Badge variant="neutral">{value}</Badge>
+                    ) : (
+                        <span className="text-[var(--text-secondary)]">—</span>
+                    );
+                },
+            },
+            {
+                id: 'technicianRating',
+                accessorFn: (wo) =>
+                    technicianByName(wo.technician)?.rating ?? '',
+                header: 'Technician Rating',
+                meta: {
+                    filterVariant: 'number',
+                    filterLabel: 'Technician Rating',
+                    relation: true,
+                    defaultHidden: true,
+                    columnLabel: 'Technician Rating',
+                },
+                cell: ({ getValue }) => {
+                    const value = getValue<number | ''>();
+                    return (
+                        <span className="text-[var(--text-secondary)]">
+                            {value === '' ? '—' : value}
+                        </span>
+                    );
+                },
+            },
+            {
+                id: 'actions',
+                header: '',
+                enableSorting: false,
+                enableHiding: false,
+                cell: ({ row }) => (
+                    <WorkOrderRowActions workOrder={row.original} />
+                ),
+            },
+        ];
+    }, [customers, technicians]);
+
+    return (
+        <DataTable
+            columns={columns}
+            data={mounted ? items : []}
+            loading={!mounted}
+            searchPlaceholder="Search work orders..."
+            recordLabel="work order"
+            getRowId={(wo) => wo.id}
+            onDeleteSelected={(rows) => rows.forEach((r) => remove(r.id))}
+            exportFileName="work-orders.csv"
+            exportColumns={[
+                { key: 'id', label: 'WO #' },
+                { key: 'customer', label: 'Customer' },
+                { key: 'serviceType', label: 'Service Type' },
+                { key: 'priority', label: 'Priority' },
+                { key: 'technician', label: 'Technician' },
+                { key: 'status', label: 'Status' },
+                { key: 'due', label: 'SLA Due' },
+            ]}
+            actions={
+                <WorkOrderFormDialog
+                    trigger={
+                        <Button size="sm">
+                            <Plus size={15} />
+                            New Work Order
+                        </Button>
+                    }
+                />
+            }
+            emptyMessage="No work orders match your filters."
+        />
+    );
+}

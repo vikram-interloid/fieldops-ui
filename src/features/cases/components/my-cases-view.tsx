@@ -1,0 +1,90 @@
+'use client';
+
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { priorityVariant } from '@/features/work-orders/lib/badges';
+import { useMounted } from '@/hooks/use-mounted';
+import { useAuthStore } from '@/store/auth-store';
+import { useCasesStore } from '@/store/cases-store';
+
+import { caseStatusVariant } from '../lib/badges';
+
+export function MyCasesView() {
+    const mounted = useMounted();
+    const user = useAuthStore((s) => s.user);
+    const cases = useCasesStore((s) => s.items);
+
+    const customerName = user?.customerName ?? '';
+    const myCases = cases.filter((c) => c.customerName === customerName);
+
+    return (
+        <div className="space-y-6">
+            <div className="flex items-center justify-between">
+                <p className="text-sm text-[var(--text-secondary)]">
+                    Submitting as{' '}
+                    <span className="font-medium text-[var(--text-primary)]">
+                        {customerName}
+                    </span>
+                </p>
+            </div>
+
+            {!mounted ? (
+                <div className="space-y-3">
+                    {Array.from({ length: 3 }).map((_, i) => (
+                        <Card key={i}>
+                            <Skeleton className="h-16 w-full" />
+                        </Card>
+                    ))}
+                </div>
+            ) : myCases.length === 0 ? (
+                <Card>
+                    <p className="py-10 text-center text-sm text-[var(--text-secondary)]">
+                        You have no cases yet. Raise one to get help.
+                    </p>
+                </Card>
+            ) : (
+                <div className="space-y-3">
+                    {myCases.map((c) => (
+                        <Card key={c.id} hover className="p-5">
+                            <div className="flex items-start justify-between gap-4">
+                                <div className="space-y-1">
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-xs font-medium text-[var(--text-secondary)]">
+                                            {c.id}
+                                        </span>
+                                        <Badge variant={priorityVariant[c.priority]}>
+                                            {c.priority}
+                                        </Badge>
+                                    </div>
+                                    <p className="font-medium text-[var(--text-primary)]">
+                                        {c.subject}
+                                    </p>
+                                    <p className="text-sm text-[var(--text-secondary)]">
+                                        {c.serviceType} · {c.location}
+                                    </p>
+                                    <p className="text-sm text-[var(--text-secondary)]">
+                                        {c.description}
+                                    </p>
+                                </div>
+                                <div className="flex flex-col items-end gap-2">
+                                    <Badge variant={caseStatusVariant[c.status]}>
+                                        {c.status}
+                                    </Badge>
+                                    {c.workOrderId && (
+                                        <span className="text-xs text-[var(--text-secondary)]">
+                                            → {c.workOrderId}
+                                        </span>
+                                    )}
+                                    <span className="text-xs text-[var(--text-secondary)]">
+                                        {c.createdAt}
+                                    </span>
+                                </div>
+                            </div>
+                        </Card>
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+}

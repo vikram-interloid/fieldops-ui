@@ -1,22 +1,45 @@
+'use client';
+
 import { ReactNode } from 'react';
+
+import { useAuthGuard } from '@/hooks/use-auth-guard';
+import { useRoleGuard } from '@/hooks/use-role-guard';
+import { useBootstrapData } from '@/hooks/use-bootstrap-data';
 
 import { AppHeader } from '../app-header/app-header';
 import { AppSidebar } from '../app-sidebar';
+import { PageTransition } from './page-transition';
 
 type AppLayoutProps = Readonly<{
     children: ReactNode;
 }>;
 
 export function AppLayout({ children }: AppLayoutProps) {
+    const { ready, bare } = useAuthGuard();
+    useRoleGuard();
+    useBootstrapData();
+
+    // While a redirect is resolving (unauth → /login, or auth → home), render
+    // nothing so protected content never flashes.
+    if (!ready) {
+        return null;
+    }
+
+    if (bare) {
+        return <>{children}</>;
+    }
+
     return (
-        <div className="flex h-screen overflow-hidden bg-[var(--background)]">
+        <div className="flex h-screen overflow-hidden bg-[linear-gradient(160deg,var(--sidebar)_0%,var(--sidebar-dark)_100%)]">
             <AppSidebar />
-            <div className="flex flex-col flex-1 overflow-hidden">
-                <AppHeader />
-                <main className='p-6 overflow-y-auto flex-1'>
-                    {children}
-                </main>
+            <div className="flex flex-1 flex-col overflow-hidden p-1.5 pl-0">
+                <div className="flex flex-1 flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl">
+                    <AppHeader />
+                    <main className="flex-1 overflow-y-auto bg-[var(--background)]">
+                        <PageTransition>{children}</PageTransition>
+                    </main>
+                </div>
             </div>
         </div>
-    )
+    );
 }

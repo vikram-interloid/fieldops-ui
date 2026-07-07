@@ -1,25 +1,18 @@
-import type {
-  ButtonHTMLAttributes,
-} from 'react';
+import type { ButtonHTMLAttributes } from 'react';
+import { Slot } from '@radix-ui/react-slot';
+import { Loader2 } from 'lucide-react';
 
 import { cn } from '@/lib/cn';
 
-import {
-  buttonVariants,
-  buttonSizes
-} from './button.styles';
+import { buttonStyles } from './button.styles';
+import type { ButtonVariant, ButtonSize } from './button.types';
 
-import type {
-  ButtonVariant,
-  ButtonSize
-} from './button.types';
-
-type ButtonProps =
-  ButtonHTMLAttributes<HTMLButtonElement> & {
-    variant?: ButtonVariant;
-    size?: ButtonSize;
-    loading?: boolean;
-  };
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  loading?: boolean;
+  asChild?: boolean;
+};
 
 export function Button({
   children,
@@ -28,33 +21,25 @@ export function Button({
   loading = false,
   size = 'md',
   variant = 'primary',
+  asChild = false,
   ...props
 }: ButtonProps) {
+  const Comp = asChild ? Slot : 'button';
+
   return (
-    <button
-      disabled = {disabled || loading}
-      className={cn(
-        `
-        inline-flex
-        items-center
-        justify-center
-        rounded-xl
-        px-4
-        py-2
-        text-sm
-        font-medium
-        transition-all
-        duration-200
-        disabled:cursor-not-allowed
-        disabled:opacity-50
-      `,
-        buttonVariants[variant],
-        buttonSizes[size],
-        className,
-      )}
+    <Comp
+      disabled={disabled || loading}
+      className={cn(buttonStyles({ variant, size }), className)}
       {...props}
     >
-      {loading ? 'Loading...' : children}
-    </button>
+      {asChild ? (
+        children
+      ) : (
+        <>
+          {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+          {children}
+        </>
+      )}
+    </Comp>
   );
 }

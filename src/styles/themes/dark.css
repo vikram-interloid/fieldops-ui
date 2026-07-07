@@ -1,12 +1,20 @@
 .dark {
+    color-scheme: dark;
+
     --background: #0f172a;
     --surface: #172033;
 
-    --sidebar: #07363b;
-    --sidebar-dark: #05252a;
+    /* Form fields — a touch lighter than the surface so inputs stand out. */
+    --field: #1f2a41;
+    --field-border: rgba(255, 255, 255, 0.08);
+
+    /* Slate tones consistent with the dark surface/background palette */
+    --sidebar: #131c2f;
+    --sidebar-dark: #0c1322;
 
     --text-primary: #f8fafc;
     --text-secondary: #94a3b8;
 
     --border: rgba(255, 255, 255, 0.06);
+    --border-subtle: rgba(255, 255, 255, 0.035);
 }

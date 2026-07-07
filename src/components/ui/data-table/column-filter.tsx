@@ -1,0 +1,475 @@
+'use client';
+
+import { useState } from 'react';
+import type { Column, FilterFn, RowData } from '@tanstack/react-table';
+import { Check, Filter, X } from 'lucide-react';
+
+import { Input } from '@/components/ui/input';
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from '@/components/ui/popover';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import { cn } from '@/lib/cn';
+
+/* ------------------------------------------------------------------ */
+/* Filter value shapes                                                 */
+/* ------------------------------------------------------------------ */
+
+export type FilterVariant = 'enum' | 'text' | 'number' | 'date';
+
+export type TextFilterValue = {
+    op: 'contains' | 'notContains' | 'equals' | 'startsWith';
+    value: string;
+};
+
+export type NumberFilterValue = {
+    op: '=' | '>' | '<' | 'between';
+    value: number | '';
+    value2?: number | '';
+};
+
+export type DateFilterValue = {
+    preset: 'today' | 'thisWeek' | 'thisMonth' | 'between';
+    from?: string;
+    to?: string;
+};
+
+declare module '@tanstack/react-table' {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    interface ColumnMeta<TData extends RowData, TValue> {
+        filterVariant?: FilterVariant;
+        /** Fixed enum options. If omitted, derived from the data facet. */
+        filterOptions?: readonly string[];
+        /** Human label shown in the filter popover heading. */
+        filterLabel?: string;
+        /** Hidden until enabled via the column picker (e.g. relation columns). */
+        defaultHidden?: boolean;
+        /** Label shown in the column show/hide picker. */
+        columnLabel?: string;
+        /** Marks a column that surfaces related-entity info (grouped in picker). */
+        relation?: boolean;
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* Filter functions                                                    */
+/* ------------------------------------------------------------------ */
+
+const enumFilter: FilterFn<unknown> = (row, columnId, value: string[]) => {
+    if (!value?.length) return true;
+    return value.includes(String(row.getValue(columnId)));
+};
+
+const textFilter: FilterFn<unknown> = (
+    row,
+    columnId,
+    value: TextFilterValue,
+) => {
+    if (!value?.value) return true;
+    const cell = String(row.getValue(columnId) ?? '').toLowerCase();
+    const q = value.value.toLowerCase();
+    switch (value.op) {
+        case 'equals':
+            return cell === q;
+        case 'startsWith':
+            return cell.startsWith(q);
+        case 'notContains':
+            return !cell.includes(q);
+        case 'contains':
+        default:
+            return cell.includes(q);
+    }
+};
+
+const numberFilter: FilterFn<unknown> = (
+    row,
+    columnId,
+    value: NumberFilterValue,
+) => {
+    if (value?.value === '' || value?.value == null) return true;
+    const cell = Number(row.getValue(columnId));
+    const a = Number(value.value);
+    switch (value.op) {
+        case '>':
+            return cell > a;
+        case '<':
+            return cell < a;
+        case 'between': {
+            const b = Number(value.value2);
+            if (value.value2 === '' || value.value2 == null) return cell >= a;
+            return cell >= a && cell <= b;
+        }
+        case '=':
+        default:
+            return cell === a;
+    }
+};
+
+const startOfDay = (d: Date) =>
+    new Date(d.getFullYear(), d.getMonth(), d.getDate());
+
+const dateFilter: FilterFn<unknown> = (
+    row,
+    columnId,
+    value: DateFilterValue,
+) => {
+    if (!value?.preset) return true;
+    const raw = row.getValue(columnId);
+    if (!raw) return false;
+    const cell = startOfDay(new Date(String(raw)));
+    if (Number.isNaN(cell.getTime())) return false;
+    const now = new Date();
+    const today = startOfDay(now);
+
+    switch (value.preset) {
+        case 'today':
+            return cell.getTime() === today.getTime();
+        case 'thisWeek': {
+            const day = (today.getDay() + 6) % 7; // Monday = 0
+            const monday = new Date(today);
+            monday.setDate(today.getDate() - day);
+            const sunday = new Date(monday);
+            sunday.setDate(monday.getDate() + 6);
+            return cell >= monday && cell <= sunday;
+        }
+        case 'thisMonth':
+            return (
+                cell.getMonth() === today.getMonth() &&
+                cell.getFullYear() === today.getFullYear()
+            );
+        case 'between': {
+            const from = value.from ? startOfDay(new Date(value.from)) : null;
+            const to = value.to ? startOfDay(new Date(value.to)) : null;
+            if (from && cell < from) return false;
+            if (to && cell > to) return false;
+            return Boolean(from || to);
+        }
+        default:
+            return true;
+    }
+};
+
+export const filterFns = {
+    enum: enumFilter,
+    text: textFilter,
+    number: numberFilter,
+    date: dateFilter,
+} as const;
+
+export function filterFnForVariant<T>(variant: FilterVariant): FilterFn<T> {
+    // The filter fns are row-type agnostic; this cast bridges them to the
+    // caller's row type without weakening the fns' own signatures.
+    return filterFns[variant] as unknown as FilterFn<T>;
+}
+
+/* ------------------------------------------------------------------ */
+/* Header control                                                      */
+/* ------------------------------------------------------------------ */
+
+function isActive(variant: FilterVariant, v: unknown): boolean {
+    if (v == null) return false;
+    if (variant === 'enum') return Array.isArray(v) && v.length > 0;
+    if (variant === 'text') return Boolean((v as TextFilterValue).value);
+    if (variant === 'number') {
+        const n = v as NumberFilterValue;
+        return n.value !== '' && n.value != null;
+    }
+    if (variant === 'date') return Boolean((v as DateFilterValue).preset);
+    return false;
+}
+
+export function ColumnFilter<T>({ column }: { column: Column<T, unknown> }) {
+    const variant = column.columnDef.meta?.filterVariant;
+    const [open, setOpen] = useState(false);
+    const value = column.getFilterValue();
+    if (!variant) return null;
+    const active = isActive(variant, value);
+
+    return (
+        <Popover open={open} onOpenChange={setOpen}>
+            <PopoverTrigger asChild>
+                <button
+                    type="button"
+                    aria-label="Filter column"
+                    onClick={(e) => e.stopPropagation()}
+                    className={cn(
+                        'flex h-6 w-6 items-center justify-center rounded-md transition-colors',
+                        active
+                            ? 'bg-[color-mix(in_srgb,var(--primary)_16%,transparent)] text-[var(--primary)]'
+                            : 'text-[var(--text-secondary)] opacity-0 group-hover/th:opacity-100 hover:bg-[color-mix(in_srgb,var(--text-secondary)_12%,transparent)]',
+                    )}
+                >
+                    <Filter size={12} />
+                </button>
+            </PopoverTrigger>
+            <PopoverContent
+                align="start"
+                onClick={(e) => e.stopPropagation()}
+                className="form-fields space-y-3 bg-[color-mix(in_srgb,var(--text-secondary)_5%,var(--surface))]"
+            >
+                <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+                        Filter {column.columnDef.meta?.filterLabel ?? ''}
+                    </span>
+                    {active && (
+                        <button
+                            type="button"
+                            onClick={() => {
+                                column.setFilterValue(undefined);
+                                setOpen(false);
+                            }}
+                            className="inline-flex items-center gap-1 text-xs text-[var(--text-secondary)] hover:text-[var(--danger)]"
+                        >
+                            <X size={12} />
+                            Clear
+                        </button>
+                    )}
+                </div>
+
+                {variant === 'enum' && <EnumControl column={column} />}
+                {variant === 'text' && <TextControl column={column} />}
+                {variant === 'number' && <NumberControl column={column} />}
+                {variant === 'date' && <DateControl column={column} />}
+            </PopoverContent>
+        </Popover>
+    );
+}
+
+/* --- enum: checkbox multi-select -------------------------------------- */
+
+function EnumControl<T>({ column }: { column: Column<T, unknown> }) {
+    const selected = (column.getFilterValue() as string[]) ?? [];
+    const fixed = column.columnDef.meta?.filterOptions;
+    const options =
+        fixed ??
+        Array.from(column.getFacetedUniqueValues().keys())
+            .filter((k) => k != null && k !== '')
+            .map(String)
+            .sort();
+
+    const toggle = (opt: string, checked: boolean) => {
+        const next = checked
+            ? [...selected, opt]
+            : selected.filter((s) => s !== opt);
+        column.setFilterValue(next.length ? next : undefined);
+    };
+
+    return (
+        <div className="max-h-56 space-y-1 overflow-y-auto">
+            {options.length === 0 && (
+                <p className="text-xs text-[var(--text-secondary)]">
+                    No values.
+                </p>
+            )}
+            {options.map((opt) => {
+                const isChecked = selected.includes(opt);
+                return (
+                    <button
+                        key={opt}
+                        type="button"
+                        onClick={() => toggle(opt, !isChecked)}
+                        className="flex w-full items-center gap-2 rounded-md px-1.5 py-1.5 text-left text-sm text-[var(--text-primary)] hover:bg-[color-mix(in_srgb,var(--primary)_6%,transparent)]"
+                    >
+                        <span
+                            className={cn(
+                                'flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors',
+                                isChecked
+                                    ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
+                                    : 'border-[var(--border)]',
+                            )}
+                        >
+                            {isChecked && <Check size={12} />}
+                        </span>
+                        <span className="truncate">{opt}</span>
+                    </button>
+                );
+            })}
+        </div>
+    );
+}
+
+/* --- text: operator + value ------------------------------------------- */
+
+const TEXT_OPS: { value: TextFilterValue['op']; label: string }[] = [
+    { value: 'contains', label: 'Contains' },
+    { value: 'notContains', label: 'Does not contain' },
+    { value: 'equals', label: 'Equals' },
+    { value: 'startsWith', label: 'Starts with' },
+];
+
+function TextControl<T>({ column }: { column: Column<T, unknown> }) {
+    const current = (column.getFilterValue() as TextFilterValue) ?? {
+        op: 'contains',
+        value: '',
+    };
+    const update = (patch: Partial<TextFilterValue>) => {
+        const next = { ...current, ...patch };
+        column.setFilterValue(next.value ? next : undefined);
+    };
+    return (
+        <div className="space-y-2">
+            <Select
+                value={current.op}
+                onValueChange={(op) =>
+                    update({ op: op as TextFilterValue['op'] })
+                }
+            >
+                <SelectTrigger className="h-9 w-full">
+                    <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                    {TEXT_OPS.map((o) => (
+                        <SelectItem key={o.value} value={o.value}>
+                            {o.label}
+                        </SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+            <Input
+                autoFocus
+                value={current.value}
+                onChange={(e) => update({ value: e.target.value })}
+                placeholder="Value..."
+                className="h-9"
+            />
+        </div>
+    );
+}
+
+/* --- number: operator + value(s) -------------------------------------- */
+
+const NUMBER_OPS: { value: NumberFilterValue['op']; label: string }[] = [
+    { value: '=', label: 'Equals' },
+    { value: '>', label: 'Greater than' },
+    { value: '<', label: 'Less than' },
+    { value: 'between', label: 'Between' },
+];
+
+function NumberControl<T>({ column }: { column: Column<T, unknown> }) {
+    const current = (column.getFilterValue() as NumberFilterValue) ?? {
+        op: '=',
+        value: '',
+    };
+    const update = (patch: Partial<NumberFilterValue>) => {
+        const next = { ...current, ...patch };
+        column.setFilterValue(next.value === '' ? undefined : next);
+    };
+    const num = (s: string): number | '' => (s === '' ? '' : Number(s));
+    return (
+        <div className="space-y-2">
+            <Select
+                value={current.op}
+                onValueChange={(op) =>
+                    update({ op: op as NumberFilterValue['op'] })
+                }
+            >
+                <SelectTrigger className="h-9 w-full">
+                    <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                    {NUMBER_OPS.map((o) => (
+                        <SelectItem key={o.value} value={o.value}>
+                            {o.label}
+                        </SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+            <div className="flex items-center gap-2">
+                <Input
+                    type="number"
+                    value={current.value}
+                    onChange={(e) => update({ value: num(e.target.value) })}
+                    placeholder={current.op === 'between' ? 'Min' : 'Value'}
+                    className="h-9"
+                />
+                {current.op === 'between' && (
+                    <Input
+                        type="number"
+                        value={current.value2 ?? ''}
+                        onChange={(e) =>
+                            update({ value2: num(e.target.value) })
+                        }
+                        placeholder="Max"
+                        className="h-9"
+                    />
+                )}
+            </div>
+        </div>
+    );
+}
+
+/* --- date: presets + between ------------------------------------------ */
+
+const DATE_PRESETS: { value: DateFilterValue['preset']; label: string }[] = [
+    { value: 'today', label: 'Today' },
+    { value: 'thisWeek', label: 'This week' },
+    { value: 'thisMonth', label: 'This month' },
+    { value: 'between', label: 'Between dates' },
+];
+
+function DateControl<T>({ column }: { column: Column<T, unknown> }) {
+    const current = column.getFilterValue() as DateFilterValue | undefined;
+    const set = (preset: DateFilterValue['preset']) =>
+        column.setFilterValue({ preset, from: current?.from, to: current?.to });
+    return (
+        <div className="space-y-2">
+            <div className="grid grid-cols-2 gap-1.5">
+                {DATE_PRESETS.map((p) => (
+                    <button
+                        key={p.value}
+                        type="button"
+                        onClick={() => set(p.value)}
+                        className={cn(
+                            'rounded-md px-2 py-1.5 text-xs font-medium transition-colors',
+                            current?.preset === p.value
+                                ? 'bg-[var(--primary)] text-white'
+                                : 'bg-[color-mix(in_srgb,var(--text-secondary)_10%,transparent)] text-[var(--text-primary)] hover:bg-[color-mix(in_srgb,var(--primary)_12%,transparent)]',
+                        )}
+                    >
+                        {p.label}
+                    </button>
+                ))}
+            </div>
+            {current?.preset === 'between' && (
+                <div className="space-y-2">
+                    <label className="block text-xs text-[var(--text-secondary)]">
+                        From
+                        <Input
+                            type="date"
+                            value={current.from ?? ''}
+                            onChange={(e) =>
+                                column.setFilterValue({
+                                    ...current,
+                                    from: e.target.value,
+                                })
+                            }
+                            className="mt-1 h-9"
+                        />
+                    </label>
+                    <label className="block text-xs text-[var(--text-secondary)]">
+                        To
+                        <Input
+                            type="date"
+                            value={current.to ?? ''}
+                            onChange={(e) =>
+                                column.setFilterValue({
+                                    ...current,
+                                    to: e.target.value,
+                                })
+                            }
+                            className="mt-1 h-9"
+                        />
+                    </label>
+                </div>
+            )}
+        </div>
+    );
+}

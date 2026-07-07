@@ -1,0 +1,447 @@
+'use client';
+
+import { useEffect, useState, type ReactNode } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { ClipboardList, MapPin, UserCog } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
+import { ChangesReview } from '@/components/ui/changes-review';
+import { FormField, FormSection, FormSelect } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { cn } from '@/lib/cn';
+import { computeChanges } from '@/lib/diff';
+import { useWorkOrdersStore } from '@/store/work-orders-store';
+
+import {
+    SERVICE_TYPES,
+    WORK_ORDER_PRIORITIES,
+    WORK_ORDER_STATUSES,
+    type WorkOrder,
+    type WorkOrderFormInput,
+    workOrderFormSchema,
+} from '../data/work-orders';
+
+type Props = Readonly<{
+    trigger?: ReactNode;
+    workOrder?: WorkOrder;
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
+}>;
+
+const fieldLabels: Partial<Record<keyof WorkOrderFormInput, string>> = {
+    customer: 'Customer',
+    serviceType: 'Service Type',
+    priority: 'Priority',
+    status: 'Status',
+    technician: 'Technician',
+    location: 'Service Location',
+    contactName: 'Contact Name',
+    contactPhone: 'Contact Phone',
+    contactEmail: 'Contact Email',
+    due: 'SLA Due Date',
+    scheduledDate: 'Scheduled Date',
+    estimatedHours: 'Estimated Hours',
+    description: 'Description',
+};
+
+const emptyDefaults: WorkOrderFormInput = {
+    customer: '',
+    serviceType: 'Repair',
+    priority: 'Medium',
+    status: 'Open',
+    technician: '',
+    location: '',
+    contactName: '',
+    contactPhone: '',
+    contactEmail: '',
+    due: '',
+    scheduledDate: '',
+    estimatedHours: 2,
+    description: '',
+};
+
+type Step = 1 | 2 | 3;
+
+const STEPS: { n: Step; label: string; Icon: typeof ClipboardList }[] = [
+    { n: 1, label: 'Service', Icon: ClipboardList },
+    { n: 2, label: 'Assignment', Icon: UserCog },
+    { n: 3, label: 'Site & contact', Icon: MapPin },
+];
+
+// Fields validated before leaving each step.
+const STEP_FIELDS: Record<Step, (keyof WorkOrderFormInput)[]> = {
+    1: ['customer', 'serviceType', 'priority', 'status', 'description'],
+    2: ['technician', 'estimatedHours', 'scheduledDate', 'due'],
+    3: ['location', 'contactName', 'contactPhone', 'contactEmail'],
+};
+
+export function WorkOrderFormDialog({
+    trigger,
+    workOrder,
+    open: controlledOpen,
+    onOpenChange,
+}: Props) {
+    const [internalOpen, setInternalOpen] = useState(false);
+    const open = controlledOpen ?? internalOpen;
+    const setOpen = onOpenChange ?? setInternalOpen;
+    const add = useWorkOrdersStore((s) => s.add);
+    const update = useWorkOrdersStore((s) => s.update);
+    const isEdit = Boolean(workOrder);
+    const [step, setStep] = useState<Step>(1);
+    const [reviewing, setReviewing] = useState(false);
+    const [pending, setPending] = useState<WorkOrderFormInput | null>(null);
+
+    const defaults: WorkOrderFormInput = workOrder
+        ? { ...emptyDefaults, ...workOrder }
+        : emptyDefaults;
+
+    const {
+        register,
+        handleSubmit,
+        control,
+        reset,
+        trigger: validate,
+        formState: { errors },
+    } = useForm<WorkOrderFormInput>({
+        resolver: zodResolver(workOrderFormSchema),
+        defaultValues: defaults,
+    });
+
+    useEffect(() => {
+        if (open) {
+            reset(defaults);
+            /* eslint-disable-next-line react-hooks/set-state-in-effect */
+            setStep(1);
+            /* eslint-disable-next-line react-hooks/set-state-in-effect */
+            setReviewing(false);
+            /* eslint-disable-next-line react-hooks/set-state-in-effect */
+            setPending(null);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [open]);
+
+    const changes = pending
+        ? computeChanges(defaults, pending, fieldLabels)
+        : [];
+
+    const next = async () => {
+        const valid = await validate(STEP_FIELDS[step]);
+        if (valid) setStep((s) => Math.min(3, s + 1) as Step);
+    };
+
+    const onSubmit = (values: WorkOrderFormInput) => {
+        if (!isEdit) {
+            add(values);
+            setOpen(false);
+            return;
+        }
+        const diff = computeChanges(defaults, values, fieldLabels);
+        if (diff.length === 0) {
+            setOpen(false);
+            return;
+        }
+        setPending(values);
+        setReviewing(true);
+    };
+
+    const confirmUpdate = () => {
+        if (workOrder && pending) update(workOrder.id, pending);
+        setOpen(false);
+    };
+
+    return (
+        <Dialog open={open} onOpenChange={setOpen}>
+            {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
+            <DialogContent className="max-h-[88vh] max-w-2xl overflow-y-auto">
+                <DialogHeader>
+                    <DialogTitle>
+                        {isEdit ? `Edit ${workOrder?.id}` : 'Create Work Order'}
+                    </DialogTitle>
+                    <DialogDescription>
+                        {isEdit
+                            ? 'Update the details for this work order.'
+                            : 'Capture the request in a few quick steps.'}
+                    </DialogDescription>
+                </DialogHeader>
+
+                {/* Step indicator */}
+                {!reviewing && (
+                    <div className="flex items-center justify-center gap-2 py-1">
+                        {STEPS.map((s, i) => (
+                            <div key={s.n} className="flex items-center gap-2">
+                                <div
+                                    className={cn(
+                                        'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-colors',
+                                        step >= s.n
+                                            ? 'bg-[var(--primary)] text-white'
+                                            : 'bg-[color-mix(in_srgb,var(--text-secondary)_15%,transparent)] text-[var(--text-secondary)]',
+                                    )}
+                                >
+                                    {s.n}
+                                </div>
+                                <span
+                                    className={cn(
+                                        'text-sm',
+                                        step === s.n
+                                            ? 'font-medium text-[var(--text-primary)]'
+                                            : 'text-[var(--text-secondary)]',
+                                    )}
+                                >
+                                    {s.label}
+                                </span>
+                                {i < STEPS.length - 1 && (
+                                    <div
+                                        className={cn(
+                                            'h-0.5 w-8 rounded transition-colors',
+                                            step > s.n
+                                                ? 'bg-[var(--primary)]'
+                                                : 'bg-[color-mix(in_srgb,var(--text-secondary)_15%,transparent)]',
+                                        )}
+                                    />
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                )}
+
+                <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+                    {!reviewing && step === 1 && (
+                        <FormSection
+                            title="Service Details"
+                            description="What needs to be done and how urgent it is."
+                            icon={<ClipboardList size={15} />}
+                        >
+                            <FormField
+                                label="Customer"
+                                htmlFor="customer"
+                                required
+                                error={errors.customer?.message}
+                            >
+                                <Input
+                                    id="customer"
+                                    placeholder="e.g. Pepsi"
+                                    {...register('customer')}
+                                />
+                            </FormField>
+
+                            <FormField label="Service Type" required>
+                                <FormSelect
+                                    control={control}
+                                    name="serviceType"
+                                    options={SERVICE_TYPES}
+                                />
+                            </FormField>
+
+                            <FormField label="Priority" required>
+                                <FormSelect
+                                    control={control}
+                                    name="priority"
+                                    options={WORK_ORDER_PRIORITIES}
+                                />
+                            </FormField>
+
+                            <FormField label="Status" required>
+                                <FormSelect
+                                    control={control}
+                                    name="status"
+                                    options={WORK_ORDER_STATUSES}
+                                />
+                            </FormField>
+
+                            <FormField
+                                label="Description"
+                                htmlFor="description"
+                                className="sm:col-span-2"
+                                hint="Add any relevant context for the technician."
+                            >
+                                <Textarea
+                                    id="description"
+                                    placeholder="Describe the issue or scope of work…"
+                                    {...register('description')}
+                                />
+                            </FormField>
+                        </FormSection>
+                    )}
+
+                    {!reviewing && step === 2 && (
+                        <FormSection
+                            title="Assignment & Scheduling"
+                            description="Who is responsible and when it is due."
+                            icon={<UserCog size={15} />}
+                        >
+                            <FormField
+                                label="Technician"
+                                htmlFor="technician"
+                                required
+                                error={errors.technician?.message}
+                            >
+                                <Input
+                                    id="technician"
+                                    placeholder="e.g. Arjun Mehta"
+                                    {...register('technician')}
+                                />
+                            </FormField>
+
+                            <FormField
+                                label="Estimated Hours"
+                                htmlFor="estimatedHours"
+                                required
+                                error={errors.estimatedHours?.message}
+                            >
+                                <Input
+                                    id="estimatedHours"
+                                    type="number"
+                                    step="0.5"
+                                    min={0}
+                                    {...register('estimatedHours', {
+                                        valueAsNumber: true,
+                                    })}
+                                />
+                            </FormField>
+
+                            <FormField
+                                label="Scheduled Date"
+                                htmlFor="scheduledDate"
+                            >
+                                <Input
+                                    id="scheduledDate"
+                                    type="date"
+                                    {...register('scheduledDate')}
+                                />
+                            </FormField>
+
+                            <FormField
+                                label="SLA Due Date"
+                                htmlFor="due"
+                                required
+                                error={errors.due?.message}
+                            >
+                                <Input id="due" type="date" {...register('due')} />
+                            </FormField>
+                        </FormSection>
+                    )}
+
+                    {!reviewing && step === 3 && (
+                        <FormSection
+                            title="Site & Contact"
+                            description="Where the work happens and who to reach."
+                            icon={<MapPin size={15} />}
+                        >
+                            <FormField
+                                label="Service Location"
+                                htmlFor="location"
+                                required
+                                className="sm:col-span-2"
+                                error={errors.location?.message}
+                            >
+                                <Input
+                                    id="location"
+                                    placeholder="123 Industrial Ave, Mumbai"
+                                    {...register('location')}
+                                />
+                            </FormField>
+
+                            <FormField label="Contact Name" htmlFor="contactName">
+                                <Input
+                                    id="contactName"
+                                    placeholder="On-site contact"
+                                    {...register('contactName')}
+                                />
+                            </FormField>
+
+                            <FormField
+                                label="Contact Phone"
+                                htmlFor="contactPhone"
+                            >
+                                <Input
+                                    id="contactPhone"
+                                    placeholder="+91 98765 43210"
+                                    {...register('contactPhone')}
+                                />
+                            </FormField>
+
+                            <FormField
+                                label="Contact Email"
+                                htmlFor="contactEmail"
+                                className="sm:col-span-2"
+                                error={errors.contactEmail?.message}
+                            >
+                                <Input
+                                    id="contactEmail"
+                                    type="email"
+                                    placeholder="contact@customer.com"
+                                    {...register('contactEmail')}
+                                />
+                            </FormField>
+                        </FormSection>
+                    )}
+
+                    {reviewing && <ChangesReview changes={changes} />}
+
+                    <DialogFooter>
+                        {reviewing ? (
+                            <>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    onClick={() => setReviewing(false)}
+                                >
+                                    Back
+                                </Button>
+                                <Button type="button" onClick={confirmUpdate}>
+                                    Confirm Update
+                                </Button>
+                            </>
+                        ) : (
+                            <>
+                                {step > 1 ? (
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        onClick={() =>
+                                            setStep((s) =>
+                                                Math.max(1, s - 1) as Step,
+                                            )
+                                        }
+                                    >
+                                        Back
+                                    </Button>
+                                ) : (
+                                    <DialogClose asChild>
+                                        <Button type="button" variant="ghost">
+                                            Cancel
+                                        </Button>
+                                    </DialogClose>
+                                )}
+
+                                {step < 3 ? (
+                                    <Button type="button" onClick={next}>
+                                        Continue
+                                    </Button>
+                                ) : (
+                                    <Button type="submit">
+                                        {isEdit
+                                            ? 'Review Changes'
+                                            : 'Create Work Order'}
+                                    </Button>
+                                )}
+                            </>
+                        )}
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
+}
