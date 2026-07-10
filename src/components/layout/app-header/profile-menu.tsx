@@ -71,7 +71,7 @@ export function ProfileMenu() {
 
             <DropdownMenuContent>
                 <DropdownMenuLabel>My Account</DropdownMenuLabel>
-                <DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => router.push('/profile')}>
                     <User size={16} />
                     Profile
                 </DropdownMenuItem>

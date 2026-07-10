@@ -37,14 +37,18 @@ export function Card({ children, className, hover = false, variant }: CardProps)
     return (
         <div
             className={cn(
-                'bg-[var(--surface)] p-6 rounded-[var(--radius-lg)] transition-all duration-300 ease-out',
+                // Subtle "glass": slightly translucent surface + light backdrop
+                // blur, with a visible neutral border so every card reads as a
+                // distinct component (including in dark mode).
+                'p-6 rounded-[var(--radius-lg)] border border-[var(--border)] transition-all duration-300 ease-out',
+                'bg-[color-mix(in_srgb,var(--surface)_90%,transparent)] backdrop-blur-md',
                 floating
-                    ? 'border-0 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_10px_28px_-8px_rgba(0,0,0,0.18)]'
-                    : 'border border-[var(--border)] shadow-sm',
+                    ? 'shadow-[0_1px_2px_rgba(0,0,0,0.06),0_10px_28px_-8px_rgba(0,0,0,0.18)]'
+                    : 'shadow-sm',
                 hover &&
                     (floating
                         ? 'hover:-translate-y-0.5 hover:shadow-[0_2px_6px_rgba(0,0,0,0.08),0_18px_38px_-12px_rgba(0,0,0,0.24)]'
-                        : 'hover:shadow-lg hover:border-(--border)'),
+                        : 'hover:shadow-lg'),
                 className,
             )}
         >

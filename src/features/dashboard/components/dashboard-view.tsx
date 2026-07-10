@@ -3,14 +3,13 @@
 import { useEffect, useState } from 'react';
 import { BarChart3, LayoutGrid, SlidersHorizontal } from 'lucide-react';
 
-import { autoGridStyle } from '@/components/ui/auto-grid';
 import { cn } from '@/lib/cn';
 import { AnalyticsKpis } from '@/features/analytics/components/analytics-kpis';
 import { RevenueChart } from '@/features/analytics/components/revenue-chart';
 import { SlaTrendChart } from '@/features/analytics/components/sla-trend-chart';
 import { TechnicianPerformanceChart } from '@/features/analytics/components/technician-performance-chart';
 import { RegionalBreakdown } from '@/features/analytics/components/regional-breakdown';
-import { RegionStatusMatrix } from '@/features/analytics/components/region-status-matrix';
+import { RegionStatusChart } from '@/features/analytics/components/region-status-chart';
 import { useWorkOrdersStore } from '@/store/work-orders-store';
 
 import { DashboardFilterBar } from './dashboard-filter-bar';
@@ -50,8 +49,8 @@ export function DashboardView() {
 
     return (
         <div className="space-y-5">
-            {/* View switcher — right aligned */}
-            <div className="flex justify-end">
+            {/* Header row: view switcher, right-aligned. */}
+            <div className="flex flex-wrap items-center justify-end gap-3">
                 <div className="inline-flex rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1">
                     {MODES.map((m) => {
                         const Icon = m.icon;
@@ -109,13 +108,21 @@ export function DashboardView() {
                     ) : (
                         <>
                             <AnalyticsKpis />
-                            <div style={autoGridStyle(340)}>
-                                <RevenueChart />
-                                <SlaTrendChart />
-                                <TechnicianPerformanceChart />
-                                <RegionalBreakdown />
+                            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+                                <div className="lg:col-span-2">
+                                    <RevenueChart />
+                                </div>
+                                <div className="lg:col-span-1">
+                                    <SlaTrendChart />
+                                </div>
+                                <div className="lg:col-span-1">
+                                    <TechnicianPerformanceChart />
+                                </div>
+                                <div className="lg:col-span-2">
+                                    <RegionalBreakdown />
+                                </div>
                             </div>
-                            <RegionStatusMatrix />
+                            <RegionStatusChart />
                         </>
                     )}
                 </div>

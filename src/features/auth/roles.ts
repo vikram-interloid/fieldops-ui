@@ -25,6 +25,9 @@ export const roleHome: Record<Role, string> = {
     customer: '/my-cases',
 };
 
-export function defaultRouteForRole(role: Role): string {
+export function defaultRouteForRole(role: Role, orgType?: string): string {
+    // Customer & operator tenants always land on their dashboard regardless of
+    // the underlying role (an operator-org owner has role 'admin').
+    if (orgType === 'customer' || orgType === 'operator') return '/dashboard';
     return roleHome[role];
 }

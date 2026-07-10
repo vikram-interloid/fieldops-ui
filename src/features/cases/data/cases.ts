@@ -25,6 +25,18 @@ export type ServiceCase = {
     status: CaseStatus;
     createdAt: string;
     workOrderId?: string;
+    /** Operator orgs that opted in, and the one dispatch assigned (org ids). */
+    interestedOperatorIds?: number[];
+    assignedOperatorOrgId?: number;
+};
+
+/** An operator org a dispatcher can assign to a case. */
+export type InterestedOperator = {
+    orgId: number;
+    name: string;
+    region?: string;
+    /** True when this operator expressed interest in the case. */
+    interested?: boolean;
 };
 
 export const caseFormSchema = z.object({
@@ -33,6 +45,8 @@ export const caseFormSchema = z.object({
     priority: z.enum(WORK_ORDER_PRIORITIES),
     location: z.string().min(2, 'Where is the issue?'),
     description: z.string().min(5, 'Add a few details for the team'),
+    /** Operator directory id the customer would prefer (optional hint). */
+    preferredOperator: z.string().optional(),
 });
 
 export type CaseFormInput = z.infer<typeof caseFormSchema>;

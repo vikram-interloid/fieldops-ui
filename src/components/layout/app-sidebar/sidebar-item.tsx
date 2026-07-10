@@ -32,7 +32,8 @@ export function SidebarItems({
                 px-3 py-3 text-sm font-medium
                 transition-colors duration-200
                 `,
-                collapsed ? 'justify-center gap-0' : 'gap-3',
+                // Icon stays left-aligned in both states (no justify/gap toggle)
+                // so it never shifts or jitters while the label animates.
                 isActive
                     ? 'bg-[color-mix(in_srgb,var(--primary-light)_32%,transparent)] text-white ring-1 ring-[color-mix(in_srgb,var(--primary-light)_45%,transparent)]'
                     : 'text-white/70 hover:bg-[color-mix(in_srgb,var(--primary-light)_22%,transparent)] hover:text-white',
@@ -44,14 +45,20 @@ export function SidebarItems({
             />
 
             <span
+                // Inline transition so the global `html.theme-ready *` rule
+                // (higher specificity) doesn't override it — otherwise the label
+                // would snap instead of easing with the sidebar. The left gap
+                // lives in `ps-3` (padding, clipped by max-w-0) rather than a
+                // flex gap, so the icon has no trailing gap when collapsed.
+                style={{
+                    transition:
+                        'max-width 380ms cubic-bezier(0.4, 0, 0.2, 1), opacity 300ms cubic-bezier(0.4, 0, 0.2, 1)',
+                }}
                 className={cn(
-                    `
-                    relative z-10 truncate whitespace-nowrap
-                    transition-[max-width,opacity] duration-[450ms] ease-out
-                    `,
+                    'relative z-10 truncate whitespace-nowrap ps-3',
                     collapsed
                         ? 'max-w-0 opacity-0'
-                        : 'max-w-40 opacity-100',
+                        : 'max-w-44 opacity-100',
                 )}
             >
                 {label}

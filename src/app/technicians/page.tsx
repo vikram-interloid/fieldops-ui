@@ -5,7 +5,7 @@ import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { TechnicianFormDialog } from '@/features/technicians/components/technician-form-dialog';
 import { TechnicianKpis } from '@/features/technicians/components/technician-kpis';
-import { TechnicianGrid } from '@/features/technicians/components/technician-grid';
+import { TechniciansView } from '@/features/technicians/components/technicians-view';
 import { TechnicianSpotlight } from '@/features/technicians/components/technician-spotlight';
 
 export default function TechniciansPage() {
@@ -29,7 +29,7 @@ export default function TechniciansPage() {
 
                 <TechnicianSpotlight />
                 <TechnicianKpis />
-                <TechnicianGrid />
+                <TechniciansView />
             </div>
         </PageContainer>
     );

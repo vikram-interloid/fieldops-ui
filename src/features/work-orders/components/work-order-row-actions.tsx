@@ -1,7 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { CheckCircle2, MoreHorizontal, PlayCircle, Pencil, Trash2 } from 'lucide-react';
+import {
+    CheckCircle2,
+    Eye,
+    MoreHorizontal,
+    PlayCircle,
+    Pencil,
+    Trash2,
+} from 'lucide-react';
 
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import {
@@ -16,9 +23,11 @@ import { useWorkOrdersStore } from '@/store/work-orders-store';
 
 import type { WorkOrder } from '../data/work-orders';
 import { WorkOrderFormDialog } from './work-order-form-dialog';
+import { WorkOrderDetailDialog } from './work-order-detail-dialog';
 
 export function WorkOrderRowActions({ workOrder }: { workOrder: WorkOrder }) {
     const [editOpen, setEditOpen] = useState(false);
+    const [detailOpen, setDetailOpen] = useState(false);
     const setStatus = useWorkOrdersStore((s) => s.setStatus);
     const remove = useWorkOrdersStore((s) => s.remove);
 
@@ -41,6 +50,10 @@ export function WorkOrderRowActions({ workOrder }: { workOrder: WorkOrder }) {
 
                 <DropdownMenuContent>
                     <DropdownMenuLabel>{workOrder.id}</DropdownMenuLabel>
+                    <DropdownMenuItem onSelect={() => setDetailOpen(true)}>
+                        <Eye size={16} />
+                        View details
+                    </DropdownMenuItem>
                     <DropdownMenuItem onSelect={() => setEditOpen(true)}>
                         <Pencil size={16} />
                         Edit
@@ -81,6 +94,12 @@ export function WorkOrderRowActions({ workOrder }: { workOrder: WorkOrder }) {
                 workOrder={workOrder}
                 open={editOpen}
                 onOpenChange={setEditOpen}
+            />
+
+            <WorkOrderDetailDialog
+                workOrderId={workOrder.id}
+                open={detailOpen}
+                onOpenChange={setDetailOpen}
             />
         </>
     );

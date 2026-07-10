@@ -1,4 +1,5 @@
 import type { Technician } from '@/features/technicians/data/technicians';
+import type { HistoryEvent } from '@/features/shared/history/event-timeline';
 
 import { apiClient } from './api-client';
 
@@ -80,4 +81,30 @@ export const techniciansService = {
     async remove(id: string): Promise<void> {
         await apiClient.delete(`/technicians/${id}`);
     },
+    async getEvents(id: string): Promise<HistoryEvent[]> {
+        const d = await apiClient.get<{ events?: TechnicianEventApi[] }>(
+            `/technicians/${id}/detail`,
+        );
+        return (d.events ?? []).map((e) => ({
+            id: String(e.id),
+            type: e.type,
+            from: e.fromValue ?? undefined,
+            to: e.toValue ?? undefined,
+            note: e.note ?? undefined,
+            actorName: e.actorName ?? undefined,
+            actorRole: e.actorRole ?? undefined,
+            createdAt: e.createdAt,
+        }));
+    },
+};
+
+type TechnicianEventApi = {
+    id: number;
+    type: string;
+    fromValue?: string | null;
+    toValue?: string | null;
+    note?: string | null;
+    actorName?: string | null;
+    actorRole?: string | null;
+    createdAt: string;
 };

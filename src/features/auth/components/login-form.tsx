@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { LogIn } from 'lucide-react';
@@ -19,6 +19,7 @@ import { PasswordInput } from './password-input';
 
 export function LoginForm({ onSwitch }: { readonly onSwitch?: () => void }) {
     const router = useRouter();
+    const searchParams = useSearchParams();
     const login = useAuthStore((s) => s.login);
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -38,7 +39,16 @@ export function LoginForm({ onSwitch }: { readonly onSwitch?: () => void }) {
         try {
             const session = await authService.login(values);
             login(session);
-            router.push(defaultRouteForRole(session.role ?? 'admin'));
+            // Bounce back to where the session expired, if we came from there.
+            const from = searchParams.get('from');
+            const dest =
+                from && from.startsWith('/') && !from.startsWith('/login')
+                    ? from
+                    : defaultRouteForRole(
+                          session.role ?? 'admin',
+                          session.user.orgType,
+                      );
+            router.push(dest);
         } catch (e) {
             setError(e instanceof Error ? e.message : 'Sign in failed');
             setSubmitting(false);

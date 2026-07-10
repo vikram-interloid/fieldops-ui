@@ -14,6 +14,7 @@ import { useMounted } from '@/hooks/use-mounted';
 import { useCustomersStore } from '@/store/customers-store';
 import { useTechniciansStore } from '@/store/technicians-store';
 import { useWorkOrdersStore } from '@/store/work-orders-store';
+import type { SavedView } from '@/store/table-views-store';
 
 import {
     SERVICE_TYPES,
@@ -25,9 +26,25 @@ import { priorityVariant, statusVariant } from '../lib/badges';
 import { WorkOrderFormDialog } from './work-order-form-dialog';
 import { WorkOrderRowActions } from './work-order-row-actions';
 
+/** Default saved views — each value is a TanStack ColumnFiltersState. */
+const statusView = (label: string, statuses: string[]): SavedView => ({
+    id: `wo-${label.toLowerCase().replace(/\s+/g, '-')}`,
+    label,
+    value: [{ id: 'status', value: statuses }],
+});
+const WORK_ORDER_VIEWS: SavedView[] = [
+    { id: 'wo-all', label: 'All', value: [] },
+    statusView('Active', ['Open', 'In Progress', 'Overdue']),
+    statusView('Open', ['Open']),
+    statusView('In Progress', ['In Progress']),
+    statusView('Overdue', ['Overdue']),
+    statusView('Completed', ['Completed']),
+];
+
 export function WorkOrdersTable() {
     const mounted = useMounted();
     const items = useWorkOrdersStore((s) => s.items);
+    const loading = useWorkOrdersStore((s) => s.loading);
     const remove = useWorkOrdersStore((s) => s.remove);
     const customers = useCustomersStore((s) => s.items);
     const technicians = useTechniciansStore((s) => s.items);
@@ -227,7 +244,9 @@ export function WorkOrdersTable() {
         <DataTable
             columns={columns}
             data={mounted ? items : []}
-            loading={!mounted}
+            loading={!mounted || (loading && items.length === 0)}
+            views={WORK_ORDER_VIEWS}
+            viewsKey="work-orders"
             searchPlaceholder="Search work orders..."
             recordLabel="work order"
             getRowId={(wo) => wo.id}

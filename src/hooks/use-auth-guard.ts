@@ -32,6 +32,7 @@ export function useAuthGuard() {
     const router = useRouter();
     const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
     const role = useAuthStore((s) => s.role);
+    const orgType = useAuthStore((s) => s.user?.orgType);
 
     // Start false — the persist API isn't available during SSR, and effects
     // only run on the client, so we resolve hydration there.
@@ -54,9 +55,9 @@ export function useAuthGuard() {
         if (!isAuthenticated && !bare) {
             router.replace('/login');
         } else if (isAuthenticated && bare) {
-            router.replace(defaultRouteForRole(role));
+            router.replace(defaultRouteForRole(role, orgType));
         }
-    }, [hydrated, isAuthenticated, bare, role, router]);
+    }, [hydrated, isAuthenticated, bare, role, orgType, router]);
 
     // A protected route is renderable only once hydrated and authenticated;
     // a bare route is renderable only when NOT authenticated.

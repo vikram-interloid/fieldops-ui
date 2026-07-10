@@ -28,7 +28,7 @@
     --warning: #f59e0b;
     --danger: #ef4444;
 
-    /* Border */
-    --border: #2c61ca;
+    /* Border — neutral slate grey (never blue). */
+    --border: rgba(15, 23, 42, 0.12);
     --border-subtle: rgba(15, 23, 42, 0.07);
 }

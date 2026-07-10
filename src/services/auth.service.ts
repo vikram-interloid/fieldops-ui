@@ -17,6 +17,7 @@ type AuthApiResponse = {
         customerName?: string | null;
         technicianName?: string | null;
         orgType?: string | null;
+        isOrgAdmin?: boolean | null;
     };
 };
 
@@ -36,9 +37,12 @@ function toSession(res: AuthApiResponse): AuthSession {
         customerName: res.user.customerName ?? undefined,
         technicianName: res.user.technicianName ?? undefined,
         orgType:
-            res.user.orgType === 'operator' || res.user.orgType === 'customer'
+            res.user.orgType === 'operator' ||
+            res.user.orgType === 'customer' ||
+            res.user.orgType === 'platform'
                 ? res.user.orgType
                 : undefined,
+        isOrgAdmin: res.user.isOrgAdmin ?? undefined,
     };
     return {
         user,

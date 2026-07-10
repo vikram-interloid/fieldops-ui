@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Building2, MapPin, Moon, Sun, Warehouse } from 'lucide-react';
+import { Building2, MapPin, Warehouse } from 'lucide-react';
 
 import {
     locationsService,
@@ -17,14 +17,12 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { cn } from '@/lib/cn';
 import { useMounted } from '@/hooks/use-mounted';
 import { useAuthStore } from '@/store/auth-store';
 import {
     useSettingsStore,
     type NotificationPrefs,
 } from '@/store/settings-store';
-import { useThemeStore } from '@/store/theme-store';
 
 function SectionShell({
     title,
@@ -281,53 +279,6 @@ function OrganizationLocations() {
     );
 }
 
-function AppearanceTab() {
-    const theme = useThemeStore((s) => s.theme);
-    const setTheme = useThemeStore((s) => s.setTheme);
-
-    const options = [
-        { value: 'light' as const, label: 'Light', icon: Sun },
-        { value: 'dark' as const, label: 'Dark', icon: Moon },
-    ];
-
-    return (
-        <SectionShell
-            title="Appearance"
-            description="Customize how FieldOps looks for you."
-        >
-            <div className="grid max-w-md grid-cols-2 gap-4">
-                {options.map((opt) => {
-                    const active = theme === opt.value;
-                    return (
-                        <button
-                            key={opt.value}
-                            onClick={() => setTheme(opt.value)}
-                            className={cn(
-                                'flex flex-col items-center gap-3 rounded-xl border p-6 transition-all',
-                                active
-                                    ? 'border-[var(--primary)] bg-[color-mix(in_srgb,var(--primary)_8%,transparent)]'
-                                    : 'border-[var(--border)] hover:border-[var(--primary)]',
-                            )}
-                        >
-                            <opt.icon
-                                size={24}
-                                className={
-                                    active
-                                        ? 'text-[var(--primary)]'
-                                        : 'text-[var(--text-secondary)]'
-                                }
-                            />
-                            <span className="text-sm font-medium text-[var(--text-primary)]">
-                                {opt.label}
-                            </span>
-                        </button>
-                    );
-                })}
-            </div>
-        </SectionShell>
-    );
-}
-
 function NotificationsTab() {
     const notifications = useSettingsStore((s) => s.notifications);
     const setNotification = useSettingsStore((s) => s.setNotification);
@@ -366,74 +317,6 @@ function NotificationsTab() {
                         />
                     </div>
                 ))}
-            </div>
-        </SectionShell>
-    );
-}
-
-function SecurityTab() {
-    const [pw, setPw] = useState({ current: '', next: '', confirm: '' });
-    const [message, setMessage] = useState<string | null>(null);
-
-    const submit = () => {
-        if (pw.next.length < 8) {
-            setMessage('New password must be at least 8 characters.');
-            return;
-        }
-        if (pw.next !== pw.confirm) {
-            setMessage('Passwords do not match.');
-            return;
-        }
-        setPw({ current: '', next: '', confirm: '' });
-        setMessage('Password updated successfully.');
-    };
-
-    return (
-        <SectionShell
-            title="Security"
-            description="Update your password and account security."
-        >
-            <div className="grid max-w-md gap-4">
-                <FormField label="Current Password" required>
-                    <Input
-                        type="password"
-                        value={pw.current}
-                        onChange={(e) =>
-                            setPw({ ...pw, current: e.target.value })
-                        }
-                    />
-                </FormField>
-                <FormField label="New Password" required>
-                    <Input
-                        type="password"
-                        value={pw.next}
-                        onChange={(e) => setPw({ ...pw, next: e.target.value })}
-                    />
-                </FormField>
-                <FormField label="Confirm New Password" required>
-                    <Input
-                        type="password"
-                        value={pw.confirm}
-                        onChange={(e) =>
-                            setPw({ ...pw, confirm: e.target.value })
-                        }
-                    />
-                </FormField>
-            </div>
-            <div className="flex items-center gap-3">
-                <Button onClick={submit}>Update Password</Button>
-                {message && (
-                    <span
-                        className={cn(
-                            'text-sm',
-                            message.includes('success')
-                                ? 'text-[var(--success)]'
-                                : 'text-[var(--danger)]',
-                        )}
-                    >
-                        {message}
-                    </span>
-                )}
             </div>
         </SectionShell>
     );
@@ -557,9 +440,7 @@ function SettingsTabsInner() {
                 <TabsTrigger value="profile">Profile</TabsTrigger>
                 <TabsTrigger value="organization">Organization</TabsTrigger>
                 <TabsTrigger value="sla">SLA</TabsTrigger>
-                <TabsTrigger value="appearance">Appearance</TabsTrigger>
                 <TabsTrigger value="notifications">Notifications</TabsTrigger>
-                <TabsTrigger value="security">Security</TabsTrigger>
             </TabsList>
 
             <TabsContent value="profile">
@@ -571,14 +452,8 @@ function SettingsTabsInner() {
             <TabsContent value="sla">
                 <SlaTab />
             </TabsContent>
-            <TabsContent value="appearance">
-                <AppearanceTab />
-            </TabsContent>
             <TabsContent value="notifications">
                 <NotificationsTab />
-            </TabsContent>
-            <TabsContent value="security">
-                <SecurityTab />
             </TabsContent>
         </Tabs>
     );

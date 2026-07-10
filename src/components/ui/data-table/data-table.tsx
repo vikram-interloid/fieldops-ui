@@ -28,6 +28,8 @@ import { cn } from '@/lib/cn';
 
 import { ColumnFilter, filterFnForVariant } from './column-filter';
 import { ColumnVisibility } from './column-visibility';
+import { FilterViews } from './filter-views';
+import type { SavedView } from '@/store/table-views-store';
 
 type ExportColumn<T> = { key: keyof T; label: string };
 
@@ -48,6 +50,10 @@ type DataTableProps<T extends object> = {
     exportColumns?: ExportColumn<T>[];
     /** Singular noun for footer/selection labels (e.g. "asset"). */
     recordLabel?: string;
+    /** Built-in filter views (preset pills). Each value is a ColumnFiltersState. */
+    views?: SavedView[];
+    /** Stable id for persisting user-saved custom views. Required with `views`. */
+    viewsKey?: string;
 };
 
 export function DataTable<T extends object>({
@@ -62,6 +68,8 @@ export function DataTable<T extends object>({
     exportFileName,
     exportColumns,
     recordLabel = 'record',
+    views,
+    viewsKey,
 }: DataTableProps<T>) {
     const [sorting, setSorting] = useState<SortingState>([]);
     const [globalFilter, setGlobalFilter] = useState('');
@@ -152,6 +160,19 @@ export function DataTable<T extends object>({
 
     return (
         <div className="space-y-3">
+            {/* Saved filter views */}
+            {views && viewsKey && (
+                <FilterViews
+                    viewsKey={viewsKey}
+                    defaults={views}
+                    activeValue={columnFilters}
+                    emptyValue={[]}
+                    onApply={(v) =>
+                        setColumnFilters(v as ColumnFiltersState)
+                    }
+                />
+            )}
+
             {/* Command bar */}
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">

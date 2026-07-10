@@ -1,20 +1,33 @@
 'use client';
 
 import { useState } from 'react';
-import { CheckCheck, Pause, Play, PlayCircle } from 'lucide-react';
+import {
+    CheckCheck,
+    MoreHorizontal,
+    Pause,
+    Play,
+    PlayCircle,
+} from 'lucide-react';
 
 import type { WorkOrder } from '@/features/work-orders/data/work-orders';
 import { useSlaStore } from '@/store/sla-store';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/cn';
 
-/** Compact SLA action buttons for a work order row. */
+/**
+ * Compact SLA actions for a work-order row. Collapsed into a three-dot menu so
+ * the column stays narrow and never wraps onto a second line.
+ */
 export function SlaControls({ workOrder }: { workOrder: WorkOrder }) {
     const action = useSlaStore((s) => s.action);
     const [busy, setBusy] = useState(false);
 
-    const run = async (
-        kind: 'respond' | 'resolve' | 'pause' | 'resume',
-    ) => {
+    const run = async (kind: 'respond' | 'resolve' | 'pause' | 'resume') => {
         setBusy(true);
         try {
             await action(kind, workOrder.id);
@@ -33,49 +46,47 @@ export function SlaControls({ workOrder }: { workOrder: WorkOrder }) {
         );
     }
 
-    const btn =
-        'inline-flex h-7 items-center gap-1 rounded-md border border-[var(--border)] px-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:opacity-50';
-
     return (
-        <div className={cn('flex items-center gap-1.5', busy && 'opacity-60')}>
-            {!responded && (
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
                 <button
                     type="button"
                     disabled={busy}
-                    onClick={() => run('respond')}
-                    className={btn}
+                    aria-label="SLA actions"
+                    className={cn(
+                        'flex h-8 w-8 items-center justify-center rounded-lg',
+                        'text-[var(--text-secondary)] transition-colors',
+                        'hover:bg-[color-mix(in_srgb,var(--text-secondary)_12%,transparent)]',
+                        'hover:text-[var(--text-primary)] disabled:opacity-50',
+                    )}
                 >
-                    <PlayCircle size={13} /> Respond
+                    <MoreHorizontal size={18} />
                 </button>
-            )}
-            {responded && !paused && (
-                <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => run('pause')}
-                    className={btn}
-                >
-                    <Pause size={13} /> Pause
-                </button>
-            )}
-            {paused && (
-                <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => run('resume')}
-                    className={btn}
-                >
-                    <Play size={13} /> Resume
-                </button>
-            )}
-            <button
-                type="button"
-                disabled={busy}
-                onClick={() => run('resolve')}
-                className={btn}
-            >
-                <CheckCheck size={13} /> Resolve
-            </button>
-        </div>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+                {!responded && (
+                    <DropdownMenuItem onSelect={() => run('respond')}>
+                        <PlayCircle size={16} />
+                        Respond
+                    </DropdownMenuItem>
+                )}
+                {responded && !paused && (
+                    <DropdownMenuItem onSelect={() => run('pause')}>
+                        <Pause size={16} />
+                        Pause
+                    </DropdownMenuItem>
+                )}
+                {paused && (
+                    <DropdownMenuItem onSelect={() => run('resume')}>
+                        <Play size={16} />
+                        Resume
+                    </DropdownMenuItem>
+                )}
+                <DropdownMenuItem onSelect={() => run('resolve')}>
+                    <CheckCheck size={16} />
+                    Resolve
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
     );
 }

@@ -19,6 +19,7 @@ type CasesState = {
     setStatus: (id: string, status: CaseStatus) => Promise<void>;
     convert: (id: string) => Promise<ServiceCase>;
     remove: (id: string) => Promise<void>;
+    assignOperator: (id: string, operatorOrgId: number) => Promise<void>;
 };
 
 export const useCasesStore = create<CasesState>()((set) => ({
@@ -54,5 +55,11 @@ export const useCasesStore = create<CasesState>()((set) => ({
     remove: async (id) => {
         await casesService.remove(id);
         set((state) => ({ items: state.items.filter((c) => c.id !== id) }));
+    },
+    assignOperator: async (id, operatorOrgId) => {
+        const updated = await casesService.assignOperator(id, operatorOrgId);
+        set((state) => ({
+            items: state.items.map((c) => (c.id === id ? updated : c)),
+        }));
     },
 }));

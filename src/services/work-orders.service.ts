@@ -5,6 +5,10 @@ import {
     type WorkOrderPriority,
     type WorkOrderStatus,
 } from '@/features/work-orders/data/work-orders';
+import type {
+    WorkOrderDetail,
+    WorkOrderEvent,
+} from '@/features/work-orders/data/work-order-detail';
 import { useCustomersStore } from '@/store/customers-store';
 import { useTechniciansStore } from '@/store/technicians-store';
 
@@ -149,4 +153,109 @@ export const workOrdersService = {
         );
         return fromApi(data);
     },
+    async getDetail(id: string): Promise<WorkOrderDetail> {
+        const d = await apiClient.get<WorkOrderDetailApi>(
+            `/work-orders/${id}/detail`,
+        );
+        return detailFromApi(d);
+    },
 };
+
+// ---- Detail mapping --------------------------------------------------------
+
+type WorkOrderEventApi = {
+    id: number;
+    type: string;
+    fromValue?: string | null;
+    toValue?: string | null;
+    note?: string | null;
+    actorName?: string | null;
+    actorRole?: string | null;
+    createdAt: string;
+};
+
+type WorkOrderDetailApi = WorkOrderApi & {
+    customer?: {
+        name: string;
+        city?: string | null;
+        address?: string | null;
+        locations?: {
+            name: string;
+            address?: string | null;
+            city?: string | null;
+            deliveryPoints?: { name: string }[];
+        }[];
+    } | null;
+    technician?: {
+        name: string;
+        role?: string | null;
+        region?: string | null;
+        department?: string | null;
+        email?: string | null;
+        phone?: string | null;
+        rating?: number | null;
+    } | null;
+    site?: { name: string; address?: string | null; city?: string | null } | null;
+    operatorName?: string | null;
+    dispatcherName?: string | null;
+    events?: WorkOrderEventApi[];
+};
+
+function eventFromApi(e: WorkOrderEventApi): WorkOrderEvent {
+    return {
+        id: String(e.id),
+        type: e.type,
+        from: e.fromValue ?? undefined,
+        to: e.toValue ?? undefined,
+        note: e.note ?? undefined,
+        actorName: e.actorName ?? undefined,
+        actorRole: e.actorRole ?? undefined,
+        createdAt: e.createdAt,
+    };
+}
+
+function detailFromApi(d: WorkOrderDetailApi): WorkOrderDetail {
+    const tech = d.technician;
+    return {
+        id: String(d.id),
+        status: d.status as WorkOrderStatus,
+        priority: d.priority as WorkOrderPriority,
+        serviceType: d.serviceType ?? undefined,
+        location: d.location ?? undefined,
+        description: d.description ?? undefined,
+        due: d.due,
+        scheduledDate: d.scheduledDate ?? undefined,
+        accepted: d.accepted,
+        createdAt: d.createdAt ?? undefined,
+        contactName: d.contactName ?? undefined,
+        contactPhone: d.contactPhone ?? undefined,
+        contactEmail: d.contactEmail ?? undefined,
+        customerName: d.customer?.name ?? undefined,
+        customerCity: d.customer?.city ?? undefined,
+        customerAddress: d.customer?.address ?? undefined,
+        deliveryPoints: (d.customer?.locations ?? []).flatMap((l) =>
+            (l.deliveryPoints ?? []).map((dp) => dp.name),
+        ),
+        site: d.site
+            ? {
+                  name: d.site.name,
+                  address: d.site.address ?? undefined,
+                  city: d.site.city ?? undefined,
+              }
+            : undefined,
+        technician: tech
+            ? {
+                  name: tech.name,
+                  role: tech.role ?? undefined,
+                  region: tech.region ?? undefined,
+                  department: tech.department ?? undefined,
+                  email: tech.email ?? undefined,
+                  phone: tech.phone ?? undefined,
+                  rating: tech.rating ?? undefined,
+              }
+            : undefined,
+        operatorName: d.operatorName ?? undefined,
+        dispatcherName: d.dispatcherName ?? undefined,
+        events: (d.events ?? []).map(eventFromApi),
+    };
+}

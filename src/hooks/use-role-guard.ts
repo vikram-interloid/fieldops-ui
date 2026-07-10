@@ -3,24 +3,23 @@
 import { useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 
-import { rolesForRoute } from '@/config/navigation';
+import { canAccessRoute } from '@/config/navigation';
 import { defaultRouteForRole } from '@/features/auth/roles';
 import { useAuthStore } from '@/store/auth-store';
 
 /**
- * Enforces role-based access for every route with an access rule (sidebar
- * items + extra routes like /playground). If the current role can't access
- * the matched route, it redirects to that role's home page.
+ * Enforces persona + role access for every governed route. If the current
+ * persona/role can't access the matched route, it redirects to their home.
  */
 export function useRoleGuard() {
     const pathname = usePathname();
     const router = useRouter();
     const role = useAuthStore((s) => s.role);
+    const orgType = useAuthStore((s) => s.user?.orgType);
 
     useEffect(() => {
-        const allowed = rolesForRoute(pathname);
-        if (allowed && !allowed.includes(role)) {
-            router.replace(defaultRouteForRole(role));
+        if (!canAccessRoute(pathname, role, orgType)) {
+            router.replace(defaultRouteForRole(role, orgType));
         }
-    }, [pathname, role, router]);
+    }, [pathname, role, orgType, router]);
 }

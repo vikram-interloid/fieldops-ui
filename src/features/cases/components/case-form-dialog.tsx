@@ -19,6 +19,7 @@ import { FormField, FormSelect } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useCasesStore } from '@/store/cases-store';
+import { useOperatorsStore } from '@/store/operators-store';
 import {
     SERVICE_TYPES,
     WORK_ORDER_PRIORITIES,
@@ -32,6 +33,7 @@ const emptyDefaults: CaseFormInput = {
     priority: 'Medium',
     location: '',
     description: '',
+    preferredOperator: '',
 };
 
 export function CaseFormDialog({
@@ -45,6 +47,14 @@ export function CaseFormDialog({
     const [submitError, setSubmitError] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState(false);
     const add = useCasesStore((s) => s.add);
+    const operators = useOperatorsStore((s) => s.items);
+    const fetchOperators = useOperatorsStore((s) => s.fetch);
+    const operatorsHydrated = useOperatorsStore((s) => s.hydrated);
+
+    const operatorOptions = [
+        { value: '', label: 'No preference' },
+        ...operators.map((o) => ({ value: o.id, label: o.name })),
+    ];
 
     const {
         register,
@@ -61,6 +71,7 @@ export function CaseFormDialog({
         if (open) {
             reset(emptyDefaults);
             setSubmitError(null);
+            if (!operatorsHydrated) void fetchOperators();
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [open]);
@@ -124,6 +135,18 @@ export function CaseFormDialog({
                                 />
                             </FormField>
                         </div>
+
+                        <FormField
+                            label="Preferred operator"
+                            htmlFor="preferredOperator"
+                        >
+                            <FormSelect
+                                control={control}
+                                name="preferredOperator"
+                                options={operatorOptions}
+                                placeholder="No preference"
+                            />
+                        </FormField>
 
                         <FormField
                             label="Location"

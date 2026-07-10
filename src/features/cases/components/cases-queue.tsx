@@ -1,20 +1,43 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowRight, Clock, Eye, Link2, XCircle } from 'lucide-react';
+import {
+    ArrowRight,
+    Clock,
+    Eye,
+    FileClock,
+    Link2,
+    Users,
+    XCircle,
+} from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { FilterViews } from '@/components/ui/data-table/filter-views';
+import { Spinner } from '@/components/ui/spinner';
 import { priorityVariant } from '@/features/work-orders/lib/badges';
 import { cn } from '@/lib/cn';
 import { useMounted } from '@/hooks/use-mounted';
 import { useCasesStore } from '@/store/cases-store';
+import type { SavedView } from '@/store/table-views-store';
 
-import { CASE_STATUSES, type CaseStatus, type ServiceCase } from '../data/cases';
+import { type CaseStatus, type ServiceCase } from '../data/cases';
+
+/** Default saved views for the cases queue — each value is a status list. */
+const CASE_VIEWS: SavedView[] = [
+    { id: 'case-all', label: 'All', value: [] },
+    { id: 'case-needs-action', label: 'Needs action', value: ['New', 'In Review'] },
+    { id: 'case-new', label: 'New', value: ['New'] },
+    { id: 'case-in-review', label: 'In Review', value: ['In Review'] },
+    { id: 'case-converted', label: 'Converted', value: ['Converted'] },
+    { id: 'case-rejected', label: 'Rejected', value: ['Rejected'] },
+];
 import { caseStatusVariant } from '../lib/badges';
 import { ConvertCaseDialog } from './convert-case-dialog';
+import { AssignOperatorDialog } from './assign-operator-dialog';
+import { CaseDetailDialog } from './case-detail-dialog';
 
 /** Most recent case first (falls back to id order when dates tie). */
 function byRecency(a: ServiceCase, b: ServiceCase) {
@@ -26,51 +49,112 @@ function byRecency(a: ServiceCase, b: ServiceCase) {
 
 function CaseActions({ c }: { c: ServiceCase }) {
     const setStatus = useCasesStore((s) => s.setStatus);
-    if (c.status === 'Converted' || c.status === 'Rejected') return null;
+    const [detailOpen, setDetailOpen] = useState(false);
+    const terminal = c.status === 'Converted' || c.status === 'Rejected';
+    const interestedCount = c.interestedOperatorIds?.length ?? 0;
+
+    // Assigning an operator stays available at every status (including after
+    // conversion) so dispatch can hand work to an operator's crew any time.
+    const assignLabel = c.assignedOperatorOrgId
+        ? 'Reassign operator'
+        : interestedCount > 0
+          ? `Assign operator (${interestedCount})`
+          : 'Assign operator';
+
     return (
         <div className="flex shrink-0 flex-wrap gap-2">
-            {c.status === 'New' && (
-                <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setStatus(c.id, 'In Review')}
-                >
-                    <Eye size={15} />
-                    Review
-                </Button>
-            )}
-            <ConvertCaseDialog
-                serviceCase={c}
-                trigger={
-                    <Button size="sm">
-                        <ArrowRight size={15} />
-                        Convert
-                    </Button>
-                }
-            />
             <Button
                 size="sm"
                 variant="ghost"
-                onClick={() => setStatus(c.id, 'Rejected')}
+                onClick={() => setDetailOpen(true)}
             >
-                <XCircle size={15} />
-                Reject
+                <FileClock size={15} />
+                Details
             </Button>
+            <CaseDetailDialog
+                caseId={c.id}
+                open={detailOpen}
+                onOpenChange={setDetailOpen}
+            />
+
+            <AssignOperatorDialog
+                serviceCase={c}
+                trigger={
+                    <Button
+                        size="sm"
+                        variant={c.assignedOperatorOrgId ? 'ghost' : 'outline'}
+                    >
+                        <Users size={15} />
+                        {assignLabel}
+                    </Button>
+                }
+            />
+
+            {!terminal && (
+                <>
+                    {c.status === 'New' && (
+                        <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setStatus(c.id, 'In Review')}
+                        >
+                            <Eye size={15} />
+                            Review
+                        </Button>
+                    )}
+                    <ConvertCaseDialog
+                        serviceCase={c}
+                        trigger={
+                            <Button size="sm">
+                                <ArrowRight size={15} />
+                                Convert
+                            </Button>
+                        }
+                    />
+                    <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setStatus(c.id, 'Rejected')}
+                    >
+                        <XCircle size={15} />
+                        Reject
+                    </Button>
+                </>
+            )}
         </div>
     );
 }
 
-/** The spotlight "recent case" shown as a full-width horizontal bar. */
-function FeaturedCase({ c }: { c: ServiceCase }) {
+/**
+ * A recent open case shown as a compact horizontal bar. `primary` marks the
+ * single most-recent case (accented left border + "Latest" pill); the others
+ * render lighter so several can stack without dominating the page.
+ */
+function FeaturedCase({
+    c,
+    primary,
+}: {
+    c: ServiceCase;
+    primary: boolean;
+}) {
     return (
-        <Card className="border-l-4 border-l-[var(--primary)] p-5">
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <Card
+            className={cn(
+                'p-4',
+                primary
+                    ? 'border-l-4 border-l-[var(--primary)]'
+                    : 'border-l-4 border-l-[var(--border)]',
+            )}
+        >
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] px-2 py-0.5 text-xs font-semibold text-[var(--primary)]">
-                            <Clock size={12} />
-                            Latest case
-                        </span>
+                        {primary && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] px-2 py-0.5 text-xs font-semibold text-[var(--primary)]">
+                                <Clock size={12} />
+                                Latest
+                            </span>
+                        )}
                         <span className="text-xs font-medium text-[var(--text-secondary)]">
                             {c.id}
                         </span>
@@ -81,21 +165,12 @@ function FeaturedCase({ c }: { c: ServiceCase }) {
                             {c.priority}
                         </Badge>
                     </div>
-                    <p className="text-lg font-semibold text-[var(--text-primary)]">
+                    <p className="truncate font-semibold text-[var(--text-primary)]">
                         {c.subject}
                     </p>
-                    <p className="text-sm text-[var(--text-secondary)]">
+                    <p className="truncate text-sm text-[var(--text-secondary)]">
                         {c.customerName} · {c.serviceType} · {c.location}
                     </p>
-                    <p className="text-sm text-[var(--text-secondary)]">
-                        {c.description}
-                    </p>
-                    {c.workOrderId && (
-                        <p className="flex items-center gap-1 text-xs text-[var(--success)]">
-                            <Link2 size={12} />
-                            Converted → {c.workOrderId}
-                        </p>
-                    )}
                 </div>
                 <CaseActions c={c} />
             </div>
@@ -106,17 +181,26 @@ function FeaturedCase({ c }: { c: ServiceCase }) {
 export function CasesQueue() {
     const mounted = useMounted();
     const cases = useCasesStore((s) => s.items);
-    const [filter, setFilter] = useState<CaseStatus | 'All'>('All');
+    const loading = useCasesStore((s) => s.loading);
+    // Selected statuses; empty = all. Applied via the saved-view pills.
+    const [statuses, setStatuses] = useState<CaseStatus[]>([]);
 
     const sorted = [...cases].sort(byRecency);
-    const featured = sorted[0];
-    const rest = sorted.slice(1);
+    // Spotlight the few most recent *open* cases as stacked bars. Once a case
+    // is converted or rejected it drops out of the spotlight and into the
+    // table below, and the next-most-recent open case takes its place — so
+    // there's never a lone, disappearing bar.
+    const featured = sorted
+        .filter((c) => c.status === 'New' || c.status === 'In Review')
+        .slice(0, 3);
+    const featuredIds = new Set(featured.map((c) => c.id));
+    const rest = sorted.filter((c) => !featuredIds.has(c.id));
     const visible =
-        filter === 'All' ? rest : rest.filter((c) => c.status === filter);
+        statuses.length === 0
+            ? rest
+            : rest.filter((c) => statuses.includes(c.status));
 
-    const filters: (CaseStatus | 'All')[] = ['All', ...CASE_STATUSES];
-
-    if (!mounted) {
+    if (!mounted || (loading && cases.length === 0)) {
         return (
             <div className="space-y-4">
                 <Card>
@@ -141,30 +225,33 @@ export function CasesQueue() {
 
     return (
         <div className="space-y-5">
-            <FeaturedCase c={featured} />
+            {featured.length > 0 && (
+                <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                        <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+                            Recent open cases
+                        </h3>
+                        <span className="text-xs text-[var(--text-secondary)]">
+                            {featured.length} shown
+                        </span>
+                    </div>
+                    {featured.map((c, i) => (
+                        <FeaturedCase key={c.id} c={c} primary={i === 0} />
+                    ))}
+                </div>
+            )}
 
-            <div className="flex flex-wrap items-center gap-2">
-                {filters.map((f) => {
-                    const active = filter === f;
-                    const count =
-                        f === 'All'
-                            ? rest.length
-                            : rest.filter((c) => c.status === f).length;
-                    return (
-                        <button
-                            key={f}
-                            onClick={() => setFilter(f)}
-                            className={cn(
-                                'rounded-lg px-3 py-1.5 text-xs font-medium transition-colors',
-                                active
-                                    ? 'bg-[var(--primary)] text-white'
-                                    : 'border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
-                            )}
-                        >
-                            {f} ({count})
-                        </button>
-                    );
-                })}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <FilterViews
+                    viewsKey="cases"
+                    defaults={CASE_VIEWS}
+                    activeValue={statuses}
+                    emptyValue={[]}
+                    onApply={(v) => setStatuses(v as CaseStatus[])}
+                />
+                {loading && cases.length > 0 && (
+                    <Spinner size={16} label="Refreshing…" />
+                )}
             </div>
 
             <Card className="overflow-hidden p-0">

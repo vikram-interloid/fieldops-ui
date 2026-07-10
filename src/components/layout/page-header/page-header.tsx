@@ -7,28 +7,21 @@ type PageHeaderProps = Readonly<{
 }>;
 
 export function PageHeader({
-    // The app top bar already renders the page title, so we intentionally
-    // don't repeat it here — that removes the redundant heading and the gap
-    // it left. `title` is kept in the props for call-site clarity/a11y only.
+    // The app top bar already renders the page title, and per-page descriptive
+    // subtitles were removed app-wide, so `title`/`description` are kept in the
+    // props for call-site clarity only and are intentionally not rendered.
     title: _title,
-    description,
+    description: _description,
     action,
 }: PageHeaderProps) {
-    // Nothing to show (no description, no action) → render nothing so the
+    // With no action there's nothing left to show → render nothing so the
     // page content sits flush under the top bar.
-    if (!description && !action) return null;
+    if (!action) return null;
 
+    // Only a right-aligned action (no title/description): keep it top-right.
     return (
-        <div className="flex items-start justify-between gap-4">
-            {description ? (
-                <p className="text-sm text-[var(--text-secondary)]">
-                    {description}
-                </p>
-            ) : (
-                <span />
-            )}
-
-            {action && <div className="shrink-0">{action}</div>}
+        <div className="flex items-start justify-end gap-4">
+            <div className="shrink-0">{action}</div>
         </div>
     );
 }

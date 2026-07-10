@@ -22,13 +22,23 @@ export function AppSidebar() {
         mounted ? orgType : undefined,
     );
 
+    // Inline transitions: a global `html.theme-ready *` rule sets a `transition`
+    // shorthand on every element (higher specificity than utility classes),
+    // which would otherwise override these and make the width snap instantly.
+    // Inline styles win, so the collapse/expand actually eases.
+    const ease = 'cubic-bezier(0.4, 0, 0.2, 1)';
+    const widthTransition = `width 380ms ${ease}`;
+    const labelTransition = `max-width 380ms ${ease}, opacity 300ms ${ease}`;
+
     return (
         <aside
-            style={{ width: collapsed ? 68 : 248 }}
+            style={{
+                width: collapsed ? 68 : 248,
+                transition: widthTransition,
+            }}
             className="
                 relative flex h-screen shrink-0 flex-col overflow-hidden
                 bg-transparent text-white
-                transition-[width] duration-[450ms] ease-out
             "
         >
             {/* Brand */}
@@ -43,8 +53,9 @@ export function AppSidebar() {
                 </div>
 
                 <div
+                    style={{ transition: labelTransition }}
                     className={cn(
-                        'overflow-hidden whitespace-nowrap transition-[max-width,opacity] duration-[450ms] ease-out',
+                        'overflow-hidden whitespace-nowrap',
                         collapsed ? 'max-w-0 opacity-0' : 'max-w-40 opacity-100',
                     )}
                 >
@@ -100,8 +111,9 @@ export function AppSidebar() {
                         VK
                     </div>
                     <div
+                        style={{ transition: labelTransition }}
                         className={cn(
-                            'overflow-hidden whitespace-nowrap transition-[max-width,opacity] duration-[450ms] ease-out',
+                            'overflow-hidden whitespace-nowrap',
                             collapsed ? 'max-w-0 opacity-0' : 'max-w-40 opacity-100',
                         )}
                     >

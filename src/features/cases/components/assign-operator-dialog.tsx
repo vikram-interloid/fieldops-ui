@@ -1,0 +1,140 @@
+'use client';
+
+import { useState, type ReactNode } from 'react';
+import { Check, MapPin } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
+import { Skeleton } from '@/components/ui/skeleton';
+import { casesService } from '@/services/cases.service';
+import { useCasesStore } from '@/store/cases-store';
+
+import type { InterestedOperator, ServiceCase } from '../data/cases';
+
+export function AssignOperatorDialog({
+    serviceCase,
+    trigger,
+}: {
+    serviceCase: ServiceCase;
+    trigger: ReactNode;
+}) {
+    const [open, setOpen] = useState(false);
+    const [loading, setLoading] = useState(false);
+    const [operators, setOperators] = useState<InterestedOperator[]>([]);
+    const [busy, setBusy] = useState<number | null>(null);
+    const [error, setError] = useState<string | null>(null);
+    const assignOperator = useCasesStore((s) => s.assignOperator);
+
+    const load = async () => {
+        setLoading(true);
+        setError(null);
+        try {
+            setOperators(await casesService.assignableOperators(serviceCase.id));
+        } catch (e) {
+            setError(e instanceof Error ? e.message : 'Could not load operators.');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const onOpenChange = (next: boolean) => {
+        setOpen(next);
+        if (next) void load();
+    };
+
+    const onAssign = async (orgId: number) => {
+        setBusy(orgId);
+        setError(null);
+        try {
+            await assignOperator(serviceCase.id, orgId);
+            setOpen(false);
+        } catch (e) {
+            setError(e instanceof Error ? e.message : 'Could not assign.');
+        } finally {
+            setBusy(null);
+        }
+    };
+
+    const assignedId = serviceCase.assignedOperatorOrgId;
+
+    return (
+        <Dialog open={open} onOpenChange={onOpenChange}>
+            <DialogTrigger asChild>{trigger}</DialogTrigger>
+            <DialogContent className="max-w-md">
+                <DialogHeader>
+                    <DialogTitle>Assign an operator</DialogTitle>
+                    <DialogDescription>
+                        Choose an operator for “{serviceCase.subject}”. Ones that
+                        expressed interest are marked.
+                    </DialogDescription>
+                </DialogHeader>
+
+                <div className="space-y-2">
+                    {loading &&
+                        Array.from({ length: 2 }).map((_, i) => (
+                            <Skeleton key={i} className="h-14 w-full" />
+                        ))}
+
+                    {!loading && operators.length === 0 && (
+                        <p className="py-6 text-center text-sm text-[var(--text-secondary)]">
+                            No operators are registered yet.
+                        </p>
+                    )}
+
+                    {!loading &&
+                        operators.map((op) => {
+                            const isAssigned = assignedId === op.orgId;
+                            return (
+                                <div
+                                    key={op.orgId}
+                                    className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] px-3 py-2.5"
+                                >
+                                    <div className="min-w-0">
+                                        <p className="flex items-center gap-2 font-medium text-[var(--text-primary)]">
+                                            {op.name}
+                                            {op.interested && (
+                                                <span className="rounded-full bg-[color-mix(in_srgb,var(--primary)_14%,transparent)] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--primary)]">
+                                                    Interested
+                                                </span>
+                                            )}
+                                        </p>
+                                        {op.region && (
+                                            <p className="flex items-center gap-1 text-xs text-[var(--text-secondary)]">
+                                                <MapPin size={12} />
+                                                {op.region}
+                                            </p>
+                                        )}
+                                    </div>
+                                    {isAssigned ? (
+                                        <span className="flex items-center gap-1 text-sm font-medium text-[var(--success)]">
+                                            <Check size={15} />
+                                            Assigned
+                                        </span>
+                                    ) : (
+                                        <Button
+                                            size="sm"
+                                            loading={busy === op.orgId}
+                                            onClick={() => void onAssign(op.orgId)}
+                                        >
+                                            Assign
+                                        </Button>
+                                    )}
+                                </div>
+                            );
+                        })}
+
+                    {error && (
+                        <p className="text-sm text-[var(--danger)]">{error}</p>
+                    )}
+                </div>
+            </DialogContent>
+        </Dialog>
+    );
+}

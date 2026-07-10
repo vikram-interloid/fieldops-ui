@@ -13,8 +13,14 @@ export type AuthUser = {
     technicianName?: string;
     /** For customer role: which customer account this user belongs to. */
     customerName?: string;
-    /** Organization kind — 'operator' (service company) or 'customer'. */
-    orgType?: 'operator' | 'customer';
+    /**
+     * Organization kind — 'platform' (FieldOps control plane), 'operator'
+     * (service company), or 'customer' (brand/client). Drives which persona
+     * navigation the user sees.
+     */
+    orgType?: 'operator' | 'customer' | 'platform';
+    /** Org owner/admin — may manage users within a customer/operator tenant. */
+    isOrgAdmin?: boolean;
 };
 
 export type AuthSession = {
@@ -32,6 +38,8 @@ type AuthState = {
     isAuthenticated: boolean;
     login: (session: AuthSession) => void;
     setRole: (role: Role) => void;
+    /** Replace just the tokens (used by the silent refresh flow). */
+    setTokens: (accessToken: string, refreshToken: string) => void;
     updateUser: (partial: Partial<AuthUser>) => void;
     logout: () => void;
 };
@@ -53,6 +61,8 @@ export const useAuthStore = create<AuthState>()(
                     role: role ?? state.role,
                 })),
             setRole: (role) => set({ role }),
+            setTokens: (accessToken, refreshToken) =>
+                set({ accessToken, refreshToken }),
             updateUser: (partial) =>
                 set((state) => ({
                     user: state.user

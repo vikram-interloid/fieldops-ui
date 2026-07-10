@@ -1,6 +1,7 @@
 import {
     type CaseFormInput,
     type CaseStatus,
+    type InterestedOperator,
     type ServiceCase,
 } from '@/features/cases/data/cases';
 import {
@@ -8,6 +9,7 @@ import {
     WORK_ORDER_PRIORITIES,
 } from '@/features/work-orders/data/work-orders';
 import { useCustomersStore } from '@/store/customers-store';
+import type { HistoryEvent } from '@/features/shared/history/event-timeline';
 
 import { apiClient } from './api-client';
 
@@ -22,6 +24,8 @@ type ServiceCaseApi = {
     location: string;
     status: string;
     workOrderId?: number | null;
+    interestedOperatorIds?: number[];
+    assignedOperatorOrgId?: number | null;
     createdAt: string;
     customer?: { name: string } | null;
 };
@@ -41,6 +45,8 @@ function fromApi(c: ServiceCaseApi): ServiceCase {
         status: c.status as CaseStatus,
         createdAt: (c.createdAt ?? '').slice(0, 10),
         workOrderId: c.workOrderId != null ? String(c.workOrderId) : undefined,
+        interestedOperatorIds: c.interestedOperatorIds ?? [],
+        assignedOperatorOrgId: c.assignedOperatorOrgId ?? undefined,
     };
 }
 
@@ -63,6 +69,9 @@ export const casesService = {
             priority: input.priority,
             location: input.location,
             customerId: customer ? Number(customer.id) : undefined,
+            preferredOperatorId: input.preferredOperator
+                ? Number(input.preferredOperator)
+                : undefined,
             status: 'New',
         });
         return fromApi(data);
@@ -84,4 +93,92 @@ export const casesService = {
     async remove(id: string): Promise<void> {
         await apiClient.delete(`/service-cases/${id}`);
     },
+    async assignableOperators(id: string): Promise<InterestedOperator[]> {
+        const data = await apiClient.get<
+            {
+                id: number;
+                name: string;
+                region?: string | null;
+                interested?: boolean;
+            }[]
+        >(`/service-cases/${id}/assignable-operators`);
+        return data.map((o) => ({
+            orgId: o.id,
+            name: o.name,
+            region: o.region ?? undefined,
+            interested: o.interested ?? false,
+        }));
+    },
+    async assignOperator(id: string, operatorOrgId: number): Promise<ServiceCase> {
+        const data = await apiClient.post<ServiceCaseApi>(
+            `/service-cases/${id}/assign-operator`,
+            { operatorOrgId },
+        );
+        return fromApi(data);
+    },
+    async getDetail(id: string): Promise<CaseDetail> {
+        const d = await apiClient.get<CaseDetailApi>(
+            `/service-cases/${id}/detail`,
+        );
+        return {
+            id: String(d.id),
+            subject: d.subject,
+            description: d.description,
+            serviceType: d.serviceType,
+            priority: d.priority,
+            location: d.location,
+            status: d.status as CaseStatus,
+            category: d.category ?? undefined,
+            customerName: d.customer?.name ?? undefined,
+            operatorName: d.operatorName ?? undefined,
+            workOrderId: d.workOrderId != null ? String(d.workOrderId) : undefined,
+            createdAt: (d.createdAt ?? '').slice(0, 10),
+            events: (d.events ?? []).map((e) => ({
+                id: String(e.id),
+                type: e.type,
+                from: e.fromValue ?? undefined,
+                to: e.toValue ?? undefined,
+                note: e.note ?? undefined,
+                actorName: e.actorName ?? undefined,
+                actorRole: e.actorRole ?? undefined,
+                createdAt: e.createdAt,
+            })),
+        };
+    },
+};
+
+// ---- Detail (with history) -------------------------------------------------
+
+export type CaseDetail = {
+    id: string;
+    subject: string;
+    description: string;
+    serviceType: string;
+    priority: string;
+    location: string;
+    status: CaseStatus;
+    category?: string;
+    customerName?: string;
+    operatorName?: string;
+    workOrderId?: string;
+    createdAt: string;
+    events: HistoryEvent[];
+};
+
+type CaseEventApi = {
+    id: number;
+    type: string;
+    fromValue?: string | null;
+    toValue?: string | null;
+    note?: string | null;
+    actorName?: string | null;
+    actorRole?: string | null;
+    createdAt: string;
+};
+
+type CaseDetailApi = ServiceCaseApi & {
+    category?: string | null;
+    assignedOperatorOrgId?: number | null;
+    operatorName?: string | null;
+    events?: CaseEventApi[];
 };
