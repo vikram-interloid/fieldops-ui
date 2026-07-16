@@ -207,7 +207,7 @@ export function TechniciansView() {
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 placeholder="Search technicians..."
-                                className="h-9 border-transparent bg-[color-mix(in_srgb,var(--text-secondary)_8%,transparent)] pl-9"
+                                className="h-9 pl-9"
                             />
                         </div>
                     )}

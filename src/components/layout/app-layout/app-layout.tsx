@@ -6,6 +6,8 @@ import { useAuthGuard } from '@/hooks/use-auth-guard';
 import { useRoleGuard } from '@/hooks/use-role-guard';
 import { useBootstrapData } from '@/hooks/use-bootstrap-data';
 
+import { VerificationBanner } from '@/features/verification/components/verification-banner';
+
 import { AppHeader } from '../app-header/app-header';
 import { AppSidebar } from '../app-sidebar';
 import { PageTransition } from './page-transition';
@@ -36,6 +38,9 @@ export function AppLayout({ children }: AppLayoutProps) {
                 <div className="flex flex-1 flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl">
                     <AppHeader />
                     <main className="flex-1 overflow-y-auto bg-[var(--background)]">
+                        <div className="px-6 pt-4 empty:hidden">
+                            <VerificationBanner />
+                        </div>
                         <PageTransition>{children}</PageTransition>
                     </main>
                 </div>

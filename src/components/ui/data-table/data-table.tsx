@@ -12,10 +12,20 @@ import {
     getFacetedRowModel,
     getFacetedUniqueValues,
     getFilteredRowModel,
+    getPaginationRowModel,
     getSortedRowModel,
     useReactTable,
 } from '@tanstack/react-table';
-import { ArrowUpDown, Download, Search, Trash2 } from 'lucide-react';
+import {
+    ArrowUpDown,
+    ChevronLeft,
+    ChevronRight,
+    ChevronsLeft,
+    ChevronsRight,
+    Download,
+    Search,
+    Trash2,
+} from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -32,6 +42,34 @@ import { FilterViews } from './filter-views';
 import type { SavedView } from '@/store/table-views-store';
 
 type ExportColumn<T> = { key: keyof T; label: string };
+
+/** Compact icon button for the pagination controls. */
+function PageBtn({
+    label,
+    onClick,
+    disabled,
+    children,
+}: {
+    label: string;
+    onClick: () => void;
+    disabled: boolean;
+    children: ReactNode;
+}) {
+    return (
+        <button
+            type="button"
+            aria-label={label}
+            onClick={onClick}
+            disabled={disabled}
+            className={cn(
+                'flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] text-[var(--text-secondary)] transition-colors',
+                'hover:text-[var(--text-primary)] disabled:opacity-40',
+            )}
+        >
+            {children}
+        </button>
+    );
+}
 
 type DataTableProps<T extends object> = {
     columns: ColumnDef<T>[];
@@ -144,8 +182,10 @@ export function DataTable<T extends object>({
         getCoreRowModel: getCoreRowModel(),
         getSortedRowModel: getSortedRowModel(),
         getFilteredRowModel: getFilteredRowModel(),
+        getPaginationRowModel: getPaginationRowModel(),
         getFacetedRowModel: getFacetedRowModel(),
         getFacetedUniqueValues: getFacetedUniqueValues(),
+        initialState: { pagination: { pageSize: 10 } },
     });
 
     const filteredRows = table.getFilteredRowModel().rows;
@@ -178,14 +218,21 @@ export function DataTable<T extends object>({
                 <div className="flex flex-wrap items-center gap-2">
                     {actions}
                     {exportFileName && (
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={handleExport}
-                        >
-                            <Download size={15} />
-                            Export
-                        </Button>
+                        <ConfirmDialog
+                            title="Export data?"
+                            description={`Download ${filteredRows.length} ${recordLabel}${
+                                filteredRows.length === 1 ? '' : 's'
+                            } (matching the current filters) as a CSV file.`}
+                            confirmLabel="Export"
+                            confirmVariant="primary"
+                            onConfirm={handleExport}
+                            trigger={
+                                <Button variant="outline" size="sm">
+                                    <Download size={15} />
+                                    Export
+                                </Button>
+                            }
+                        />
                     )}
                     {selectable && selectedCount > 0 && (
                         <>
@@ -220,7 +267,7 @@ export function DataTable<T extends object>({
                             value={globalFilter}
                             onChange={(e) => setGlobalFilter(e.target.value)}
                             placeholder={searchPlaceholder}
-                            className="h-9 border-transparent bg-[color-mix(in_srgb,var(--text-secondary)_8%,transparent)] pl-9"
+                            className="h-9 pl-9"
                         />
                     </div>
                     <ColumnVisibility table={table} />
@@ -351,17 +398,84 @@ export function DataTable<T extends object>({
                     </table>
                 </div>
 
-                {/* Footer / record count */}
+                {/* Footer / record count + pagination */}
                 {!loading && (
-                    <div className="flex items-center justify-between border-t border-[var(--border-subtle)] px-4 py-2.5 text-xs text-[var(--text-secondary)]">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] px-4 py-2.5 text-xs text-[var(--text-secondary)]">
                         <span>
                             {selectedCount > 0
                                 ? `${selectedCount} of ${filteredRows.length} selected`
-                                : `${filteredRows.length} ${recordLabel}${filteredRows.length === 1 ? '' : 's'}`}
+                                : (() => {
+                                      const total = filteredRows.length;
+                                      if (total === 0) return `0 ${recordLabel}s`;
+                                      const { pageIndex, pageSize } =
+                                          table.getState().pagination;
+                                      const start = pageIndex * pageSize + 1;
+                                      const end = Math.min(
+                                          start + pageSize - 1,
+                                          total,
+                                      );
+                                      return `${start}–${end} of ${total} ${recordLabel}${total === 1 ? '' : 's'}`;
+                                  })()}
                         </span>
-                        <span>
-                            Showing {filteredRows.length} of {data.length}
-                        </span>
+
+                        <div className="flex items-center gap-3">
+                            <label className="flex items-center gap-1.5">
+                                Rows
+                                <select
+                                    value={table.getState().pagination.pageSize}
+                                    onChange={(e) =>
+                                        table.setPageSize(Number(e.target.value))
+                                    }
+                                    className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-1.5 py-1 text-[var(--text-primary)]"
+                                >
+                                    {[10, 25, 50, 100].map((n) => (
+                                        <option key={n} value={n}>
+                                            {n}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+
+                            <span>
+                                Page {table.getState().pagination.pageIndex + 1}{' '}
+                                of {Math.max(table.getPageCount(), 1)}
+                            </span>
+
+                            <div className="flex items-center gap-1">
+                                <PageBtn
+                                    label="First page"
+                                    onClick={() => table.setPageIndex(0)}
+                                    disabled={!table.getCanPreviousPage()}
+                                >
+                                    <ChevronsLeft size={15} />
+                                </PageBtn>
+                                <PageBtn
+                                    label="Previous page"
+                                    onClick={() => table.previousPage()}
+                                    disabled={!table.getCanPreviousPage()}
+                                >
+                                    <ChevronLeft size={15} />
+                                </PageBtn>
+                                <PageBtn
+                                    label="Next page"
+                                    onClick={() => table.nextPage()}
+                                    disabled={!table.getCanNextPage()}
+                                >
+                                    <ChevronRight size={15} />
+                                </PageBtn>
+                                <PageBtn
+                                    label="Last page"
+                                    onClick={() =>
+                                        table.setPageIndex(
+                                            table.getPageCount() - 1,
+                                        )
+                                    }
+                                    disabled={!table.getCanNextPage()}
+                                >
+                                    <ChevronsRight size={15} />
+                                </PageBtn>
+                            </div>
+                        </div>
                     </div>
                 )}
             </Card>

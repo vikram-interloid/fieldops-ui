@@ -18,6 +18,8 @@ type ConfirmDialogProps = Readonly<{
     title: string;
     description?: string;
     confirmLabel?: string;
+    /** Style of the confirm button — 'danger' (default) for destructive actions. */
+    confirmVariant?: 'danger' | 'primary';
     onConfirm: () => void;
 }>;
 
@@ -26,6 +28,7 @@ export function ConfirmDialog({
     title,
     description,
     confirmLabel = 'Delete',
+    confirmVariant = 'danger',
     onConfirm,
 }: ConfirmDialogProps) {
     const [open, setOpen] = useState(false);
@@ -45,7 +48,7 @@ export function ConfirmDialog({
                         Cancel
                     </Button>
                     <Button
-                        variant="danger"
+                        variant={confirmVariant}
                         onClick={() => {
                             onConfirm();
                             setOpen(false);

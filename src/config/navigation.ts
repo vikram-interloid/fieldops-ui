@@ -12,6 +12,7 @@ import {
     Package,
     Send,
     Settings,
+    ShieldCheck,
     Truck,
     Users,
     Wrench,
@@ -52,6 +53,7 @@ const ASSETS: NavItem = { label: 'Assets', href: '/assets', icon: Boxes };
 const INVENTORY: NavItem = { label: 'Inventory', href: '/inventory', icon: Package };
 const LOCATIONS: NavItem = { label: 'Locations', href: '/locations', icon: MapPinned };
 const REPORTS: NavItem = { label: 'Reports', href: '/reports', icon: FileBarChart };
+const VERIFICATIONS: NavItem = { label: 'Verifications', href: '/verifications', icon: ShieldCheck };
 const SETTINGS: NavItem = { label: 'Settings', href: '/settings', icon: Settings };
 
 // Platform technician (field worker) menu.
@@ -80,6 +82,7 @@ const PLATFORM_STAFF: NavItem[] = [
     CASES,
     WORK_ORDERS,
     ASSETS,
+    VERIFICATIONS,
     REPORTS,
     SETTINGS,
 ];

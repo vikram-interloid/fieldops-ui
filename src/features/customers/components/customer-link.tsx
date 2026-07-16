@@ -5,8 +5,9 @@ import Link from 'next/link';
 import { useCustomersStore } from '@/store/customers-store';
 
 /**
- * Renders a customer name as a link to its detail page (/customers/[id]),
- * resolving the id from the customers store. Falls back to plain text when the
+ * Renders a customer name as a link to its detail page
+ * (/customers/detail?id=…), resolving the id from the customers store. Falls
+ * back to plain text when the
  * customer can't be resolved (e.g. not loaded or empty).
  */
 export function CustomerLink({ name }: { name?: string | null }) {
@@ -22,7 +23,7 @@ export function CustomerLink({ name }: { name?: string | null }) {
     }
     return (
         <Link
-            href={`/customers/${customer.id}`}
+            href={`/customers/detail?id=${customer.id}`}
             className="font-medium text-[var(--primary)] transition-colors hover:underline"
         >
             {name}

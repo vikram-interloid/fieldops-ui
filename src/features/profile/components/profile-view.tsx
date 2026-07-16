@@ -123,7 +123,7 @@ export function ProfileView() {
             <Card className="overflow-hidden p-0">
                 <div className="h-20 bg-[linear-gradient(120deg,color-mix(in_srgb,var(--primary)_28%,transparent),color-mix(in_srgb,var(--primary)_8%,transparent))]" />
                 <div className="flex flex-col gap-4 px-6 pb-6 sm:flex-row sm:items-end">
-                    <div className="-mt-10 flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border-4 border-[var(--surface)] bg-[var(--primary)] text-2xl font-semibold text-white shadow-sm">
+                    <div className="-mt-10 flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-4 border-[var(--surface)] bg-[var(--primary)] text-2xl font-semibold text-white shadow-sm">
                         {initialsOf(fullName)}
                     </div>
                     <div className="min-w-0 flex-1 pb-1">

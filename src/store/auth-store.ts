@@ -21,6 +21,12 @@ export type AuthUser = {
     orgType?: 'operator' | 'customer' | 'platform';
     /** Org owner/admin — may manage users within a customer/operator tenant. */
     isOrgAdmin?: boolean;
+    /**
+     * Onboarding verification of the user's org: 'pending' until a platform
+     * admin verifies, then 'verified' ('rejected' blocks). Platform staff are
+     * always 'verified'. Gates case creation (customer) and workforce (operator).
+     */
+    verificationStatus?: 'pending' | 'verified' | 'rejected' | null;
 };
 
 export type AuthSession = {

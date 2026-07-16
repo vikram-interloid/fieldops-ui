@@ -181,7 +181,7 @@ export function AssetFormDialog({
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-            <DialogContent className="max-w-2xl max-h-[88vh] overflow-y-auto">
+            <DialogContent className="max-w-4xl max-h-[88vh] overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>
                         {isEdit ? `Edit ${asset?.name}` : 'Register Asset'}
@@ -194,11 +194,22 @@ export function AssetFormDialog({
                 </DialogHeader>
 
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-                    <div className={reviewing ? 'hidden' : 'space-y-7'}>
+                    {/* Two-column split on wide screens: the 4 sections flow
+                        into two balanced columns (multi-column avoids row
+                        alignment gaps between uneven sections). Collapses to a
+                        single column on narrow screens. */}
+                    <div
+                        className={
+                            reviewing
+                                ? 'hidden'
+                                : 'gap-6 lg:columns-2 [&>section]:mb-6 [&>section]:break-inside-avoid'
+                        }
+                    >
                         <FormSection
                             title="Identification"
                             description="What the asset is."
                             icon={<Package size={15} />}
+                            columns={1}
                         >
                             <FormField
                                 label="Asset Name"
@@ -276,6 +287,7 @@ export function AssetFormDialog({
                             title="Place"
                             description="Where this asset is installed."
                             icon={<MapPin size={15} />}
+                            columns={1}
                         >
                             <FormField
                                 label="Customer"
@@ -333,6 +345,7 @@ export function AssetFormDialog({
                             title="Condition"
                             description="Operational health and warranty coverage."
                             icon={<Wrench size={15} />}
+                            columns={1}
                         >
                             <FormField
                                 label="Health (%)"
@@ -372,6 +385,7 @@ export function AssetFormDialog({
                             title="Service Schedule"
                             description="Purchase and maintenance timeline."
                             icon={<CalendarClock size={15} />}
+                            columns={1}
                         >
                             <FormField label="Purchase Date" htmlFor="purchaseDate">
                                 <Input

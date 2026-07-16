@@ -1,19 +1,5 @@
-/**
- * Thin HTTP client for the FieldOps API. This is the single integration
- * seam — feature services call through here. Base URL comes from
- * NEXT_PUBLIC_API_URL (defaults to the local NestJS dev server on :3001).
- */
 import { useAuthStore } from '@/store/auth-store';
-
-/**
- * API base URL resolution order:
- *   1. Runtime `window.__ENV__.API_URL` — injected by `/env.js`, a static file
- *      in S3 you can edit AFTER deploy (no rebuild) to point at the backend.
- *   2. Build-time `NEXT_PUBLIC_API_URL` — inlined by `next build`.
- *   3. Local dev fallback.
- * Resolved on load; editing env.js in S3 + a page reload applies the new value
- * with no rebuild.
- */
+import { RequestOptions } from '@/types/api';
 declare global {
     interface Window {
         __ENV__?: { API_URL?: string };
@@ -27,21 +13,10 @@ function resolveBaseUrl(): string {
         if (runtime && !runtime.startsWith('__')) url = runtime;
     }
     url ??= process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
-    // Trim trailing slashes so `${BASE_URL}${path}` never yields `//`.
     return url.replace(/\/+$/, '');
 }
 
 const BASE_URL = resolveBaseUrl();
-
-type RequestOptions = {
-    body?: unknown;
-    token?: string;
-    signal?: AbortSignal;
-    /** Set false to skip auto-attaching the stored access token. */
-    auth?: boolean;
-    /** Internal: marks a request that already retried after a token refresh. */
-    _retried?: boolean;
-};
 
 /**
  * A single in-flight refresh shared by all callers, so a burst of parallel

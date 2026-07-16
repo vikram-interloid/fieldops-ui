@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
@@ -10,19 +9,19 @@ import { LogIn } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { FormField } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { authService } from '@/services/auth.service';
 import { useAuthStore } from '@/store/auth-store';
 
 import { defaultRouteForRole } from '../roles';
 import { loginSchema, type LoginInput } from '../schemas';
 import { PasswordInput } from './password-input';
+import { useLogin } from '../hooks';
 
 export function LoginForm({ onSwitch }: { readonly onSwitch?: () => void }) {
     const router = useRouter();
     const searchParams = useSearchParams();
     const login = useAuthStore((s) => s.login);
-    const [submitting, setSubmitting] = useState(false);
-    const [error, setError] = useState<string | null>(null);
+
+    const loginMutation = useLogin();
 
     const {
         register,
@@ -34,25 +33,18 @@ export function LoginForm({ onSwitch }: { readonly onSwitch?: () => void }) {
     });
 
     const onSubmit = async (values: LoginInput) => {
-        setSubmitting(true);
-        setError(null);
-        try {
-            const session = await authService.login(values);
-            login(session);
-            // Bounce back to where the session expired, if we came from there.
-            const from = searchParams.get('from');
-            const dest =
-                from && from.startsWith('/') && !from.startsWith('/login')
-                    ? from
-                    : defaultRouteForRole(
-                          session.role ?? 'admin',
-                          session.user.orgType,
-                      );
-            router.push(dest);
-        } catch (e) {
-            setError(e instanceof Error ? e.message : 'Sign in failed');
-            setSubmitting(false);
-        }
+
+        const session = await loginMutation.mutateAsync(values);
+        login(session);
+        const from = searchParams.get('from');
+        const dest =
+            from && from.startsWith('/') && !from.startsWith('/login')
+                ? from
+                : defaultRouteForRole(
+                    session.role ?? 'admin',
+                    session.user.orgType,
+                );
+        router.push(dest);
     };
 
     return (
@@ -72,9 +64,9 @@ export function LoginForm({ onSwitch }: { readonly onSwitch?: () => void }) {
             </div>
 
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-                {error && (
+                {loginMutation.error && (
                     <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_40%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-4 py-3 text-sm text-[var(--danger)]">
-                        {error}
+                        {loginMutation.error?.message}
                     </div>
                 )}
 
@@ -126,7 +118,7 @@ export function LoginForm({ onSwitch }: { readonly onSwitch?: () => void }) {
 
                 <Button
                     type="submit"
-                    loading={submitting}
+                    loading={loginMutation.isPending}
                     className="w-full"
                     size="md"
                 >

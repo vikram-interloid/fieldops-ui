@@ -1,6 +1,6 @@
 'use client';
 
-import { PanelLeftClose, PanelLeftOpen, Zap } from 'lucide-react';
+import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 
 import { navItemsForRole } from '@/config/navigation';
 import { cn } from '@/lib/cn';
@@ -41,21 +41,20 @@ export function AppSidebar() {
                 bg-transparent text-white
             "
         >
-            {/* Brand */}
-            <div
-                className={cn(
-                    'flex items-center px-5 py-6',
-                    collapsed ? 'justify-center gap-0 px-0' : 'gap-3',
-                )}
-            >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-white/15 ring-1 ring-white/20">
-                    <Zap size={20} className="text-white" />
-                </div>
+            {/* Brand — logo stays put (constant left padding, no justify/gap
+                toggle) so it never drifts or scales while the width animates. */}
+            <div className="flex items-center px-3.5 py-6">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                    src="/Fieldops_logo.png"
+                    alt="FieldOps"
+                    className="h-10 w-10 shrink-0 rounded-4xl bg-white/15 object-contain p-1 ring-1 ring-white/20"
+                />
 
                 <div
                     style={{ transition: labelTransition }}
                     className={cn(
-                        'overflow-hidden whitespace-nowrap',
+                        'overflow-hidden whitespace-nowrap ps-3',
                         collapsed ? 'max-w-0 opacity-0' : 'max-w-40 opacity-100',
                     )}
                 >
@@ -75,7 +74,7 @@ export function AppSidebar() {
                 className="
                     absolute -right-3 top-8 z-20
                     flex h-6 w-6 items-center justify-center
-                    rounded-full bg-[var(--surface)]
+                    rounded-2xl bg-[var(--surface)]
                     text-[var(--text-secondary)] shadow-md
                     ring-1 ring-[var(--border)]
                     transition-colors hover:text-[var(--primary)]

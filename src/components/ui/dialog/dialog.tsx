@@ -10,9 +10,22 @@ export const Dialog = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
 
+/** True when an event originates inside a portaled Radix popper (Select,
+ * Dropdown, Popover, Tooltip). Those render outside the dialog's DOM subtree,
+ * so without this guard interacting with them dismisses the dialog. */
+function isInsidePopper(target: EventTarget | null): boolean {
+    return Boolean(
+        (target as HTMLElement | null)?.closest?.(
+            '[data-radix-select-content],[data-radix-popper-content-wrapper],[data-radix-menu-content],[data-radix-popover-content]',
+        ),
+    );
+}
+
 export function DialogContent({
     className,
     children,
+    onPointerDownOutside,
+    onInteractOutside,
     ...props
 }: ComponentProps<typeof DialogPrimitive.Content> & {
     children: ReactNode;
@@ -39,6 +52,14 @@ export function DialogContent({
                     `,
                     className,
                 )}
+                onPointerDownOutside={(e) => {
+                    if (isInsidePopper(e.target)) e.preventDefault();
+                    onPointerDownOutside?.(e);
+                }}
+                onInteractOutside={(e) => {
+                    if (isInsidePopper(e.target)) e.preventDefault();
+                    onInteractOutside?.(e);
+                }}
                 {...props}
             >
                 {children}

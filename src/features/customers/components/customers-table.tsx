@@ -51,7 +51,7 @@ export function CustomersTable() {
                 cell: ({ row }) => (
                     <div>
                         <Link
-                            href={`/customers/${row.original.id}`}
+                            href={`/customers/detail?id=${row.original.id}`}
                             className="font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--primary)] hover:underline"
                         >
                             {row.original.name}

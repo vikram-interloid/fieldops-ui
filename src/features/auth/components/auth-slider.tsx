@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { CheckCircle2, Zap } from 'lucide-react';
+import { CheckCircle2} from 'lucide-react';
 
 import { cn } from '@/lib/cn';
 
@@ -69,9 +69,13 @@ export function AuthSlider({ initialMode = 'login' }: { readonly initialMode?: M
                             isLogin ? 'translate-x-0' : 'translate-x-full',
                         )}
                     >
-                        <div className="relative flex items-center gap-3">
-                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/20">
-                                <Zap size={20} />
+                        <div className="relative flex items-center gap-2">
+                            <div>
+                                <img
+                                    src="/Fieldops_logo.png"
+                                    alt="FieldOps"
+                                    className="h-10 w-10 shrink-0 rounded-4xl bg-white/15 object-contain p-1 ring-1 ring-white/20"
+                                />
                             </div>
                             <span className="text-xl font-bold tracking-tight">
                                 FieldOps

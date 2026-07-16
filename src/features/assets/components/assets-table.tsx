@@ -21,7 +21,6 @@ import {
 } from '../data/assets';
 import { AssetDetailDialog } from './asset-detail-dialog';
 import { AssetFormDialog } from './asset-form-dialog';
-import { AssetImage } from './asset-image';
 import { AssetRowActions } from './asset-row-actions';
 
 const statusVariant: Record<AssetStatus, BadgeVariant> = {
@@ -55,18 +54,12 @@ export function AssetsTable() {
                     <AssetDetailDialog
                         asset={row.original}
                         trigger={
-                            <button className="flex items-center gap-3 text-left">
-                                <AssetImage
-                                    asset={row.original}
-                                    className="h-10 w-14 shrink-0 rounded-lg shadow-sm"
-                                />
-                                <span className="block">
-                                    <span className="block font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--primary)] hover:underline">
-                                        {row.original.name}
-                                    </span>
-                                    <span className="block text-xs text-[var(--text-secondary)]">
-                                        {row.original.category ?? '—'}
-                                    </span>
+                            <button className="block text-left">
+                                <span className="block font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--primary)] hover:underline">
+                                    {row.original.name}
+                                </span>
+                                <span className="block text-xs text-[var(--text-secondary)]">
+                                    {row.original.category ?? '—'}
                                 </span>
                             </button>
                         }

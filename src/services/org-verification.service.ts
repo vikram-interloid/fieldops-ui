@@ -1,0 +1,62 @@
+import { apiClient } from './api-client';
+
+export type OrgLocationSummary = {
+    name: string;
+    address?: string | null;
+    city?: string | null;
+    region?: string | null;
+    state?: string | null;
+    country?: string | null;
+    type?: string | null;
+};
+
+export type ReviewableOrg = {
+    id: number;
+    name: string;
+    industry?: string | null;
+    type: string;
+    region?: string | null;
+    categories?: string[];
+    verificationStatus: 'pending' | 'verified' | 'rejected';
+    verifiedAt?: string | null;
+    verificationNote?: string | null;
+    createdAt: string;
+    locations?: OrgLocationSummary[];
+};
+
+type ApiOrg = Omit<ReviewableOrg, 'verificationStatus'> & {
+    verificationStatus?: string | null;
+};
+
+function normalize(o: ApiOrg): ReviewableOrg {
+    const s = o.verificationStatus;
+    return {
+        ...o,
+        verificationStatus:
+            s === 'verified' || s === 'rejected' ? s : 'pending',
+    };
+}
+
+export const orgVerificationService = {
+    /** Platform-only: orgs to review, optionally filtered by status. */
+    async list(status?: string): Promise<ReviewableOrg[]> {
+        const q = status ? `?status=${encodeURIComponent(status)}` : '';
+        const res = await apiClient.get<ApiOrg[]>(
+            `/admin/organizations/review${q}`,
+        );
+        return res.map(normalize);
+    },
+
+    /** Platform-only: set an org's verification decision. */
+    async setStatus(
+        id: number,
+        status: 'verified' | 'rejected' | 'pending',
+        note?: string,
+    ): Promise<ReviewableOrg> {
+        const res = await apiClient.patch<ApiOrg>(
+            `/admin/organizations/${id}/verification`,
+            { status, note },
+        );
+        return normalize(res);
+    },
+};

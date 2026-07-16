@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { ArrowLeft, Mail, Pencil, Phone } from 'lucide-react';
 
 import { PageContainer } from '@/components/layout/page-container';
@@ -22,10 +22,10 @@ const statusVariant: Record<CustomerStatus, BadgeVariant> = {
 };
 
 export function CustomerDetailView() {
-    const params = useParams<{ id: string }>();
+    const id = useSearchParams().get('id');
     const mounted = useMounted();
     const customer = useCustomersStore((s) =>
-        s.items.find((c) => c.id === params.id),
+        id ? s.items.find((c) => c.id === id) : undefined,
     );
 
     return (

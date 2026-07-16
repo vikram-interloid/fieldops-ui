@@ -1,29 +1,13 @@
 import { ROLES, type Role } from '@/features/auth/roles';
 import type { LoginInput, RegisterInput } from '@/features/auth/schemas';
 import type { AuthSession, AuthUser } from '@/store/auth-store';
+import { type OtpPurpose, AuthApiResponse, SendOtpResponse } from '@/features/auth';
 
 import { apiClient } from './api-client';
 
-/** Shape returned by the NestJS AuthController (AuthResponse). */
-type AuthApiResponse = {
-    accessToken: string;
-    refreshToken: string;
-    user: {
-        id: number;
-        firstName: string;
-        lastName: string;
-        email: string;
-        roles?: string[];
-        customerName?: string | null;
-        technicianName?: string | null;
-        orgType?: string | null;
-        isOrgAdmin?: boolean | null;
-    };
-};
-
 /** Maps a backend role name (e.g. "Technician") to the frontend Role. */
 function toRole(roles?: string[]): Role | undefined {
-    const first = roles?.[0]?.toLowerCase();
+    const first = roles?.at(0)?.toLowerCase();
     return (ROLES as readonly string[]).includes(first ?? '')
         ? (first as Role)
         : undefined;
@@ -38,11 +22,17 @@ function toSession(res: AuthApiResponse): AuthSession {
         technicianName: res.user.technicianName ?? undefined,
         orgType:
             res.user.orgType === 'operator' ||
-            res.user.orgType === 'customer' ||
-            res.user.orgType === 'platform'
+                res.user.orgType === 'customer' ||
+                res.user.orgType === 'platform'
                 ? res.user.orgType
                 : undefined,
         isOrgAdmin: res.user.isOrgAdmin ?? undefined,
+        verificationStatus:
+            res.user.verificationStatus === 'verified' ||
+                res.user.verificationStatus === 'pending' ||
+                res.user.verificationStatus === 'rejected'
+                ? res.user.verificationStatus
+                : undefined,
     };
     return {
         user,
@@ -89,28 +79,27 @@ export const authService = {
         return toSession(res);
     },
 
-    /** Sends a 6-digit verification code to the email. Returns the code in dev
+    /** Sends a 6-digit verification otp to the email. Returns the otp in dev
      *  (`devOtp`) while there's no live mail transport. */
     async sendOtp(
         email: string,
-        purpose: 'register' | 'reset',
-    ): Promise<{ devOtp?: string }> {
-        return apiClient.post<{ devOtp?: string }>(
+        purpose: OtpPurpose,
+    ): Promise<SendOtpResponse> {
+        return apiClient.post(
             '/auth/send-otp',
             { email, purpose },
             { auth: false },
         );
     },
 
-    /** Validates a code without consuming it (used to gate wizard steps). */
     async verifyOtp(
         email: string,
-        code: string,
-        purpose: 'register' | 'reset',
+        otp: string,
+        purpose: OtpPurpose,
     ): Promise<void> {
         await apiClient.post(
             '/auth/verify-otp',
-            { email, code, purpose },
+            { email, otp, purpose },
             { auth: false },
         );
     },
@@ -118,12 +107,12 @@ export const authService = {
     /** Completes a password reset using the emailed OTP. */
     async resetPasswordWithOtp(
         email: string,
-        code: string,
+        otp: string,
         password: string,
     ): Promise<void> {
         await apiClient.post(
             '/auth/reset-password-otp',
-            { email, code, password },
+            { email, otp, password },
             { auth: false },
         );
     },

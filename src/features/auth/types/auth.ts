@@ -1,0 +1,16 @@
+export interface AuthApiResponse {
+    accessToken: string;
+    refreshToken: string;
+    user: {
+        id: number;
+        firstName: string;
+        lastName: string;
+        email: string;
+        roles?: string[];
+        customerName?: string | null;
+        technicianName?: string | null;
+        orgType?: string | null;
+        isOrgAdmin?: boolean | null;
+        verificationStatus?: string | null;
+    };
+};

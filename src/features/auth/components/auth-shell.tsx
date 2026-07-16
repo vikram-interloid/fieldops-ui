@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { CheckCircle2, Zap } from 'lucide-react';
+import { CheckCircle2} from 'lucide-react';
 
 import { AuthBackdrop } from './auth-backdrop';
 
@@ -19,8 +19,12 @@ export function AuthShell({ children }: { children: ReactNode }) {
                     {/* Brand panel (left) */}
                     <div className="relative hidden flex-col justify-between gap-10 overflow-hidden bg-[var(--sidebar-dark)] p-12 text-white md:flex">
                         <div className="relative flex items-center gap-3">
-                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/20">
-                                <Zap size={20} />
+                            <div>
+                                <img
+                                    src="/Fieldops_logo.png"
+                                    alt="FieldOps"
+                                    className="h-10 w-10 shrink-0 rounded-4xl bg-white/15 object-contain p-1 ring-1 ring-white/20"
+                                />
                             </div>
                             <span className="text-xl font-bold tracking-tight">
                                 FieldOps
@@ -52,8 +56,12 @@ export function AuthShell({ children }: { children: ReactNode }) {
                     <div className="auth-fields flex flex-col justify-center bg-[color-mix(in_srgb,var(--text-secondary)_5%,var(--surface))] p-8 sm:p-12">
                         {/* compact brand for mobile (left panel is hidden) */}
                         <div className="mb-6 flex items-center gap-2.5 md:hidden">
-                            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--primary)] text-white">
-                                <Zap size={18} />
+                            <div className="flex h-9 w-9 items-center justify-center rounded-4xl bg-[var(--primary)] text-white">
+                                <img
+                                    src="/Fieldops_logo.png"
+                                    alt="FieldOps"
+                                    className="h-8 w-8 shrink-0 rounded-4xl bg-white/15 object-contain p-0.5 ring-1 ring-white/20"
+                                />
                             </div>
                             <span className="text-lg font-bold tracking-tight text-[var(--text-primary)]">
                                 FieldOps

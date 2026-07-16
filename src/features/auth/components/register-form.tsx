@@ -31,6 +31,7 @@ import { useAuthStore } from '@/store/auth-store';
 import { registerSchema, type RegisterInput } from '../schemas';
 import { OtpInput } from './otp-input';
 import { PasswordInput } from './password-input';
+import { useRegister, useSendOtp, useVerifyOtp } from '../hooks';
 
 type OrgType = 'customer' | 'operator';
 type StepKey = 'account' | 'verify' | 'location' | 'coverage' | 'request';
@@ -79,10 +80,12 @@ export function RegisterForm({ onSwitch }: { readonly onSwitch?: () => void }) {
 
     // Email verification (OTP)
     const [otp, setOtp] = useState('');
-    const [sendingOtp, setSendingOtp] = useState(false);
-    const [verifyingOtp, setVerifyingOtp] = useState(false);
     const [otpError, setOtpError] = useState<string | null>(null);
     const [devOtp, setDevOtp] = useState<string | null>(null);
+
+    const sendOtpMutation = useSendOtp();
+    const verifyOtpMutation = useVerifyOtp();
+    const registerMutation = useRegister();
 
     const {
         register,
@@ -151,11 +154,10 @@ export function RegisterForm({ onSwitch }: { readonly onSwitch?: () => void }) {
     const goToVerify = async () => {
         const valid = await trigger(STEP_1_FIELDS);
         if (!valid) return;
-        setSendingOtp(true);
         setError(null);
         setOtpError(null);
         try {
-            const res = await authService.sendOtp(email, 'register');
+            const res = await authService.sendOtp(email, 'REGISTER');
             setDevOtp(res.devOtp ?? null);
             setOtp('');
             setStepIndex(1);
@@ -163,39 +165,31 @@ export function RegisterForm({ onSwitch }: { readonly onSwitch?: () => void }) {
             setError(
                 e instanceof Error ? e.message : 'Could not send code',
             );
-        } finally {
-            setSendingOtp(false);
         }
     };
 
     const resendOtp = async () => {
-        setSendingOtp(true);
         setOtpError(null);
         try {
-            const res = await authService.sendOtp(email, 'register');
+            const res = await authService.sendOtp(email, 'REGISTER');
             setDevOtp(res.devOtp ?? null);
             setOtp('');
         } catch (e) {
             setOtpError(e instanceof Error ? e.message : 'Could not resend');
-        } finally {
-            setSendingOtp(false);
         }
     };
 
     // Step 2 → validate the code (without consuming) before moving on.
     const verifyEmail = async (code = otp) => {
         if (code.length !== 6) return;
-        setVerifyingOtp(true);
         setOtpError(null);
         try {
-            await authService.verifyOtp(email, code, 'register');
+            await authService.verifyOtp(email, code, 'REGISTER');
             setStepIndex(2);
         } catch (e) {
             setOtpError(
                 e instanceof Error ? e.message : 'Invalid code',
             );
-        } finally {
-            setVerifyingOtp(false);
         }
     };
 
@@ -448,7 +442,7 @@ export function RegisterForm({ onSwitch }: { readonly onSwitch?: () => void }) {
                         <Button
                             type="button"
                             onClick={goToVerify}
-                            loading={sendingOtp}
+                            loading={sendOtpMutation.isPending}
                             className="w-full"
                             size="md"
                         >
@@ -472,7 +466,7 @@ export function RegisterForm({ onSwitch }: { readonly onSwitch?: () => void }) {
                             onChange={setOtp}
                             onComplete={(code) => verifyEmail(code)}
                             autoFocus
-                            disabled={verifyingOtp}
+                            disabled={verifyOtpMutation.isPending}
                         />
 
                         {otpError && (
@@ -502,7 +496,7 @@ export function RegisterForm({ onSwitch }: { readonly onSwitch?: () => void }) {
                             <Button
                                 type="button"
                                 onClick={() => verifyEmail()}
-                                loading={verifyingOtp}
+                                loading={verifyOtpMutation.isPending}
                                 disabled={otp.length !== 6}
                                 className="flex-1"
                                 size="md"
@@ -513,10 +507,10 @@ export function RegisterForm({ onSwitch }: { readonly onSwitch?: () => void }) {
                         <button
                             type="button"
                             onClick={resendOtp}
-                            disabled={sendingOtp}
+                            disabled={sendOtpMutation.isPending}
                             className="w-full text-center text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--primary)] disabled:opacity-50"
                         >
-                            {sendingOtp ? 'Sending…' : 'Resend code'}
+                            {sendOtpMutation.isPending ? 'Sending…' : 'Resend code'}
                         </button>
                     </div>
                 )}

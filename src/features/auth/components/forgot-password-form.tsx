@@ -11,6 +11,7 @@ import { authService } from '@/services/auth.service';
 
 import { OtpInput } from './otp-input';
 import { PasswordInput } from './password-input';
+import { OTP_PURPOSE } from '../constants';
 
 type Stage = 'email' | 'verify' | 'done';
 
@@ -28,7 +29,7 @@ export function ForgotPasswordForm() {
         setSubmitting(true);
         setError(null);
         try {
-            const res = await authService.sendOtp(email, 'reset');
+            const res = await authService.sendOtp(email, OTP_PURPOSE.RESET_PASSWORD);
             setDevOtp(res.devOtp ?? null);
             setCode('');
             setStage('verify');
