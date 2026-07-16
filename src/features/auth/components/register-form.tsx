@@ -24,7 +24,6 @@ import {
     SERVICE_CATEGORIES,
     type ServiceCategory,
 } from '@/features/operators/data/operators';
-import { authService } from '@/services/auth.service';
 import { casesService } from '@/services/cases.service';
 import { useAuthStore } from '@/store/auth-store';
 
@@ -81,7 +80,6 @@ export function RegisterForm({ onSwitch }: { readonly onSwitch?: () => void }) {
     // Email verification (OTP)
     const [otp, setOtp] = useState('');
     const [otpError, setOtpError] = useState<string | null>(null);
-    const [devOtp, setDevOtp] = useState<string | null>(null);
 
     const sendOtpMutation = useSendOtp();
     const verifyOtpMutation = useVerifyOtp();
@@ -157,8 +155,7 @@ export function RegisterForm({ onSwitch }: { readonly onSwitch?: () => void }) {
         setError(null);
         setOtpError(null);
         try {
-            const res = await authService.sendOtp(email, 'REGISTER');
-            setDevOtp(res.devOtp ?? null);
+            await sendOtpMutation.mutateAsync(email);
             setOtp('');
             setStepIndex(1);
         } catch (e) {
@@ -171,8 +168,7 @@ export function RegisterForm({ onSwitch }: { readonly onSwitch?: () => void }) {
     const resendOtp = async () => {
         setOtpError(null);
         try {
-            const res = await authService.sendOtp(email, 'REGISTER');
-            setDevOtp(res.devOtp ?? null);
+            await sendOtpMutation.mutateAsync(email);
             setOtp('');
         } catch (e) {
             setOtpError(e instanceof Error ? e.message : 'Could not resend');
@@ -184,7 +180,7 @@ export function RegisterForm({ onSwitch }: { readonly onSwitch?: () => void }) {
         if (code.length !== 6) return;
         setOtpError(null);
         try {
-            await authService.verifyOtp(email, code, 'REGISTER');
+            await verifyOtpMutation.mutateAsync({ email, otp: code });
             setStepIndex(2);
         } catch (e) {
             setOtpError(
@@ -204,7 +200,7 @@ export function RegisterForm({ onSwitch }: { readonly onSwitch?: () => void }) {
         setSubmitting(true);
         setError(null);
         try {
-            const session = await authService.register(values, otp);
+            const session = await registerMutation.mutateAsync(values);
             login(session);
 
             // Customer only — optionally file the first request. Non-fatal.
@@ -472,15 +468,6 @@ export function RegisterForm({ onSwitch }: { readonly onSwitch?: () => void }) {
                         {otpError && (
                             <p className="text-center text-sm text-[var(--danger)]">
                                 {otpError}
-                            </p>
-                        )}
-
-                        {devOtp && (
-                            <p className="text-center text-xs text-[var(--text-secondary)]">
-                                Dev mode — your code is{' '}
-                                <span className="font-mono font-semibold text-[var(--primary)]">
-                                    {devOtp}
-                                </span>
                             </p>
                         )}
 

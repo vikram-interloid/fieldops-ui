@@ -7,12 +7,6 @@ import type { RegisterInput } from "../schemas";
 
 export function useRegister() {
     return useMutation({
-        mutationFn: ({
-            input,
-            otp,
-        }: {
-            input: RegisterInput;
-            otp: string;
-        }) => authService.register(input, otp),
+        mutationFn: (input: RegisterInput) => authService.register(input),
     });
 }

@@ -1,7 +1,7 @@
 import { ROLES, type Role } from '@/features/auth/roles';
 import type { LoginInput, RegisterInput } from '@/features/auth/schemas';
 import type { AuthSession, AuthUser } from '@/store/auth-store';
-import { type OtpPurpose, AuthApiResponse, SendOtpResponse } from '@/features/auth';
+import { type OtpPurpose, AuthApiResponse } from '@/features/auth';
 
 import { apiClient } from './api-client';
 
@@ -52,7 +52,7 @@ export const authService = {
         return toSession(res);
     },
 
-    async register(input: RegisterInput, otp: string): Promise<AuthSession> {
+    async register(input: RegisterInput): Promise<AuthSession> {
         const res = await apiClient.post<AuthApiResponse>(
             '/auth/register',
             {
@@ -68,7 +68,6 @@ export const authService = {
                         : undefined,
                 region:
                     input.orgType === 'operator' ? input.region : undefined,
-                otp,
                 address: input.address || undefined,
                 city: input.city || undefined,
                 latitude: input.latitude,
@@ -79,13 +78,12 @@ export const authService = {
         return toSession(res);
     },
 
-    /** Sends a 6-digit verification otp to the email. Returns the otp in dev
-     *  (`devOtp`) while there's no live mail transport. */
+    /** Sends a 6-digit verification OTP to the email. */
     async sendOtp(
         email: string,
         purpose: OtpPurpose,
-    ): Promise<SendOtpResponse> {
-        return apiClient.post(
+    ): Promise<void> {
+        await apiClient.post<void>(
             '/auth/send-otp',
             { email, purpose },
             { auth: false },

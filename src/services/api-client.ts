@@ -138,7 +138,11 @@ async function request<T>(
     }
 
     if (res.status === 204) return undefined as T;
-    return (await res.json()) as T;
+
+    // Some successful endpoints (such as OTP send/verify) return 201 with an
+    // empty body. Parsing it as JSON would throw despite the successful status.
+    const body = await res.text();
+    return body.trim() ? (JSON.parse(body) as T) : (undefined as T);
 }
 
 export const apiClient = {

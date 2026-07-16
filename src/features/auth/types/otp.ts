@@ -10,13 +10,3 @@ export interface VerifyOtpRequest {
     otp: string;
     purpose: OtpPurpose;
 }
-
-export interface SendOtpResponse {
-    message: string;
-
-    devOtp?: string;
-}
-
-export interface VerifyOtpResponse {
-    verified: boolean;
-}

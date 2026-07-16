@@ -23,14 +23,12 @@ export function ForgotPasswordForm() {
     const [confirm, setConfirm] = useState('');
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [devOtp, setDevOtp] = useState<string | null>(null);
 
     const sendCode = async () => {
         setSubmitting(true);
         setError(null);
         try {
-            const res = await authService.sendOtp(email, OTP_PURPOSE.RESET_PASSWORD);
-            setDevOtp(res.devOtp ?? null);
+            await authService.sendOtp(email, OTP_PURPOSE.RESET_PASSWORD);
             setCode('');
             setStage('verify');
         } catch (err) {
@@ -60,6 +58,11 @@ export function ForgotPasswordForm() {
         setSubmitting(true);
         setError(null);
         try {
+            await authService.verifyOtp(
+                email,
+                code,
+                OTP_PURPOSE.RESET_PASSWORD,
+            );
             await authService.resetPasswordWithOtp(email, code, password);
             setStage('done');
         } catch (err) {
@@ -92,7 +95,7 @@ export function ForgotPasswordForm() {
                     href="/login"
                     className="inline-block text-sm font-medium text-[var(--primary)] hover:underline"
                 >
-                    ← Back to sign in
+                    Back to sign in
                 </Link>
             </div>
         );
@@ -127,15 +130,6 @@ export function ForgotPasswordForm() {
                     )}
 
                     <OtpInput value={code} onChange={setCode} autoFocus />
-
-                    {devOtp && (
-                        <p className="text-center text-xs text-[var(--text-secondary)]">
-                            Dev mode — your code is{' '}
-                            <span className="font-mono font-semibold text-[var(--primary)]">
-                                {devOtp}
-                            </span>
-                        </p>
-                    )}
 
                     <FormField label="New password" htmlFor="password" required>
                         <PasswordInput
