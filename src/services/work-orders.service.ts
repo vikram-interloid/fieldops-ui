@@ -16,7 +16,7 @@ import { apiClient } from './api-client';
 
 /** Raw work order shape returned by the NestJS API (numeric ids, nullable optionals). */
 type WorkOrderApi = {
-    id: number;
+    id: string;
     priority: string;
     status: string;
     serviceType?: string | null;
@@ -36,9 +36,9 @@ type WorkOrderApi = {
     resolvedAt?: string | null;
     slaPausedAt?: string | null;
     slaPausedMs?: number | null;
-    customerId?: number | null;
-    technicianId?: number | null;
-    assetId?: number | null;
+    customerId?: string | null;
+    technicianId?: string | null;
+    assetId?: string | null;
     customer?: { name: string } | null;
     technician?: { name: string } | null;
     asset?: { name: string } | null;
@@ -164,7 +164,7 @@ export const workOrdersService = {
 // ---- Detail mapping --------------------------------------------------------
 
 type WorkOrderEventApi = {
-    id: number;
+    id: string;
     type: string;
     fromValue?: string | null;
     toValue?: string | null;

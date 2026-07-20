@@ -4,13 +4,13 @@ import { apiClient } from './api-client';
 
 /** Raw delivery-point shape returned by the NestJS API (numeric id). */
 type DeliveryPointApi = {
-    id: number;
+    id: string;
     name: string;
 };
 
 /** Raw location shape returned by the NestJS API (numeric id, nested points). */
 type LocationApi = {
-    id: number;
+    id: string;
     name: string;
     address: string;
     city: string;
@@ -19,7 +19,7 @@ type LocationApi = {
 
 /** Raw customer shape returned by the NestJS API (numeric id, nullable optionals). */
 type CustomerApi = {
-    id: number;
+    id: string;
     name: string;
     contactName: string;
     email: string;

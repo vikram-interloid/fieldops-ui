@@ -8,7 +8,7 @@ import {
 import { apiClient } from './api-client';
 
 type ServiceAreaApi = {
-    id: number;
+    id: string;
     category: string;
     region?: string | null;
     postalPrefix?: string | null;
@@ -18,7 +18,7 @@ type ServiceAreaApi = {
 };
 
 type OperatorApi = {
-    id: number;
+    id: string;
     name: string;
     categories: string[];
     status: string;
@@ -27,7 +27,7 @@ type OperatorApi = {
     phone?: string | null;
     rating: number;
     region?: string | null;
-    tenantOrganizationId?: number | null;
+    tenantOrganizationId?: string | null;
     serviceAreas: ServiceAreaApi[];
 };
 

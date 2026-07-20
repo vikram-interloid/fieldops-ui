@@ -4,7 +4,7 @@ import { apiClient } from './api-client';
 
 /** Raw notification shape returned by the NestJS API (numeric id, ISO createdAt). */
 type NotificationApi = {
-    id: number;
+    id: string;
     title: string;
     message: string;
     type: 'info' | 'success' | 'warning' | 'danger';

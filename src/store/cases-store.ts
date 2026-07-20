@@ -19,7 +19,7 @@ type CasesState = {
     setStatus: (id: string, status: CaseStatus) => Promise<void>;
     convert: (id: string) => Promise<ServiceCase>;
     remove: (id: string) => Promise<void>;
-    assignOperator: (id: string, operatorOrgId: number) => Promise<void>;
+    assignOperator: (id: string, operatorOrgId: string) => Promise<void>;
 };
 
 export const useCasesStore = create<CasesState>()((set) => ({

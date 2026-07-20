@@ -4,7 +4,7 @@ import { apiClient } from './api-client';
 
 /** Raw part shape returned by the NestJS API (numeric id, nullable optionals). */
 type PartApi = {
-    id: number;
+    id: string;
     name: string;
     sku: string;
     category: string;

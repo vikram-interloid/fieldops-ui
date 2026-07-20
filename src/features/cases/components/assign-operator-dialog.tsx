@@ -28,7 +28,7 @@ export function AssignOperatorDialog({
     const [open, setOpen] = useState(false);
     const [loading, setLoading] = useState(false);
     const [operators, setOperators] = useState<InterestedOperator[]>([]);
-    const [busy, setBusy] = useState<number | null>(null);
+    const [busy, setBusy] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const assignOperator = useCasesStore((s) => s.assignOperator);
 
@@ -49,7 +49,7 @@ export function AssignOperatorDialog({
         if (next) void load();
     };
 
-    const onAssign = async (orgId: number) => {
+    const onAssign = async (orgId: string) => {
         setBusy(orgId);
         setError(null);
         try {

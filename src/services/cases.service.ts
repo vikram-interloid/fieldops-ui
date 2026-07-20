@@ -15,17 +15,17 @@ import { apiClient } from './api-client';
 
 /** Raw service case shape returned by the NestJS API (numeric id, nullable optionals). */
 type ServiceCaseApi = {
-    id: number;
-    customerId?: number | null;
+    id: string;
+    customerId?: string | null;
     subject: string;
     description: string;
     serviceType: string;
     priority: string;
     location: string;
     status: string;
-    workOrderId?: number | null;
-    interestedOperatorIds?: number[];
-    assignedOperatorOrgId?: number | null;
+    workOrderId?: string | null;
+    interestedOperatorIds?: string[];
+    assignedOperatorOrgId?: string | null;
     createdAt: string;
     customer?: { name: string } | null;
 };
@@ -96,7 +96,7 @@ export const casesService = {
     async assignableOperators(id: string): Promise<InterestedOperator[]> {
         const data = await apiClient.get<
             {
-                id: number;
+                id: string;
                 name: string;
                 region?: string | null;
                 interested?: boolean;
@@ -109,7 +109,7 @@ export const casesService = {
             interested: o.interested ?? false,
         }));
     },
-    async assignOperator(id: string, operatorOrgId: number): Promise<ServiceCase> {
+    async assignOperator(id: string, operatorOrgId: string): Promise<ServiceCase> {
         const data = await apiClient.post<ServiceCaseApi>(
             `/service-cases/${id}/assign-operator`,
             { operatorOrgId },
@@ -166,7 +166,7 @@ export type CaseDetail = {
 };
 
 type CaseEventApi = {
-    id: number;
+    id: string;
     type: string;
     fromValue?: string | null;
     toValue?: string | null;
@@ -178,7 +178,7 @@ type CaseEventApi = {
 
 type CaseDetailApi = ServiceCaseApi & {
     category?: string | null;
-    assignedOperatorOrgId?: number | null;
+    assignedOperatorOrgId?: string | null;
     operatorName?: string | null;
     events?: CaseEventApi[];
 };

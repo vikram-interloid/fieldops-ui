@@ -48,9 +48,10 @@ export function DashboardView() {
     const regions = regionsFrom(items);
 
     return (
-        <div className="space-y-5">
+        <div className="space-y-2">
             {/* Header row: view switcher, right-aligned. */}
-            <div className="flex flex-wrap items-center justify-end gap-3">
+            <div className="flex flex-wrap items-center justify-end gap-3 bg-amber-500">
+                <div className="bg-green-400 ">Hi</div>
                 <div className="inline-flex rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1">
                     {MODES.map((m) => {
                         const Icon = m.icon;
@@ -75,7 +76,7 @@ export function DashboardView() {
                 </div>
             </div>
 
-            <div className="flex flex-col gap-5 lg:flex-row-reverse">
+            <div className="flex flex-col gap-4 lg:flex-row-reverse">
                 {filtersOpen ? (
                     <DashboardFilterBar
                         filters={filters}

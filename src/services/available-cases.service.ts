@@ -11,13 +11,13 @@ export type AvailableCase = {
     status: string;
     category?: string;
     customerName?: string;
-    interestedOperatorIds: number[];
+    interestedOperatorIds: string[];
     workOrderId?: string;
     createdAt: string;
 };
 
 type AvailableCaseApi = {
-    id: number;
+    id: string;
     subject: string;
     description: string;
     serviceType: string;
@@ -26,8 +26,8 @@ type AvailableCaseApi = {
     status: string;
     category?: string | null;
     customer?: { name: string } | null;
-    interestedOperatorIds?: number[];
-    workOrderId?: number | null;
+    interestedOperatorIds?: string[];
+    workOrderId?: string | null;
     createdAt: string;
 };
 

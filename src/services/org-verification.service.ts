@@ -11,7 +11,7 @@ export type OrgLocationSummary = {
 };
 
 export type ReviewableOrg = {
-    id: number;
+    id: string;
     name: string;
     industry?: string | null;
     type: string;
@@ -49,7 +49,7 @@ export const orgVerificationService = {
 
     /** Platform-only: set an org's verification decision. */
     async setStatus(
-        id: number,
+        id: string,
         status: 'verified' | 'rejected' | 'pending',
         note?: string,
     ): Promise<ReviewableOrg> {

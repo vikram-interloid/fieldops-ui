@@ -12,7 +12,7 @@ type OrgVerificationState = {
     error?: string;
     fetch: () => Promise<void>;
     setStatus: (
-        id: number,
+        id: string,
         status: 'verified' | 'rejected' | 'pending',
         note?: string,
     ) => Promise<void>;

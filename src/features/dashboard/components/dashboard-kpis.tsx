@@ -86,11 +86,6 @@ export function DashboardKpis({ filters }: { filters: DashboardFilters }) {
             value: mounted ? String(scheduleCoverage) + '%' : '—',
             icon: CalendarCheck,
         },
-        {
-            title: 'Est. Field Hours',
-            value: mounted ? String(estimatedFieldHours) : '—',
-            icon: Clock3,
-        },
     ];
 
     return (

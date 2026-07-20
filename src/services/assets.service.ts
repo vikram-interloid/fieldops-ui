@@ -10,10 +10,10 @@ import { apiClient } from './api-client';
 
 /** Raw asset shape returned by the NestJS API (numeric ids, nullable optionals). */
 type AssetApi = {
-    id: number;
+    id: string;
     name: string;
     serial: string;
-    customerId?: number | null;
+    customerId?: string | null;
     health: number;
     warranty: string;
     status: string;
@@ -26,8 +26,8 @@ type AssetApi = {
     nextServiceDate?: string | null;
     notes?: string | null;
     photoUrl?: string | null;
-    locationId?: number | null;
-    deliveryPointId?: number | null;
+    locationId?: string | null;
+    deliveryPointId?: string | null;
     customer?: { name: string } | null;
     site?: { name: string } | null;
     deliveryPoint?: { name: string } | null;

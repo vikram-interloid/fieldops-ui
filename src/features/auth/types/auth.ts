@@ -2,7 +2,7 @@ export interface AuthApiResponse {
     accessToken: string;
     refreshToken: string;
     user: {
-        id: number;
+        id: string;
         firstName: string;
         lastName: string;
         email: string;

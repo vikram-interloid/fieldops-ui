@@ -44,7 +44,7 @@ export type Operator = {
     rating: number;
     region?: string;
     /** Set when the operator has graduated to its own tenant (future Option A). */
-    tenantOrganizationId?: number;
+    tenantOrganizationId?: string;
     serviceAreas: ServiceArea[];
 };
 

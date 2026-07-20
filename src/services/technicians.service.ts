@@ -5,7 +5,7 @@ import { apiClient } from './api-client';
 
 /** Raw technician shape returned by the NestJS API (numeric id, nullable optionals). */
 type TechnicianApi = {
-    id: number;
+    id: string;
     name: string;
     role: string;
     status: string;
@@ -99,7 +99,7 @@ export const techniciansService = {
 };
 
 type TechnicianEventApi = {
-    id: number;
+    id: string;
     type: string;
     fromValue?: string | null;
     toValue?: string | null;

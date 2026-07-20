@@ -12,7 +12,7 @@ export type OrgLocation = {
 };
 
 type LocationApi = {
-    id: number;
+    id: string;
     type: string;
     name: string;
     address?: string | null;

@@ -21,11 +21,11 @@ import { useOrgVerificationStore } from '@/store/org-verification-store';
 import type { ReviewableOrg } from '@/services/org-verification.service';
 
 const statusVariant: Record<ReviewableOrg['verificationStatus'], BadgeVariant> =
-    {
-        pending: 'warning',
-        verified: 'success',
-        rejected: 'danger',
-    };
+{
+    pending: 'warning',
+    verified: 'success',
+    rejected: 'danger',
+};
 
 type Filter = 'pending' | 'verified' | 'rejected' | 'all';
 const FILTERS: Filter[] = ['pending', 'verified', 'rejected', 'all'];
@@ -49,7 +49,7 @@ export function VerificationsView() {
     const setStatus = useOrgVerificationStore((s) => s.setStatus);
 
     const [filter, setFilter] = useState<Filter>('pending');
-    const [busyId, setBusyId] = useState<number | null>(null);
+    const [busyId, setBusyId] = useState<string | null>(null);
 
     useEffect(() => {
         if (!hydrated) void fetch();
@@ -69,7 +69,7 @@ export function VerificationsView() {
     );
 
     const decide = async (
-        id: number,
+        id: string,
         status: 'verified' | 'rejected' | 'pending',
     ) => {
         setBusyId(id);
@@ -91,8 +91,8 @@ export function VerificationsView() {
                             f === 'all'
                                 ? tenants.length
                                 : tenants.filter(
-                                      (o) => o.verificationStatus === f,
-                                  ).length;
+                                    (o) => o.verificationStatus === f,
+                                ).length;
                         const active = filter === f;
                         return (
                             <button
@@ -158,7 +158,7 @@ export function VerificationsView() {
                                         <Badge
                                             variant={
                                                 statusVariant[
-                                                    org.verificationStatus
+                                                org.verificationStatus
                                                 ]
                                             }
                                         >

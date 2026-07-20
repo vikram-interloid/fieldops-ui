@@ -26,13 +26,13 @@ export type ServiceCase = {
     createdAt: string;
     workOrderId?: string;
     /** Operator orgs that opted in, and the one dispatch assigned (org ids). */
-    interestedOperatorIds?: number[];
-    assignedOperatorOrgId?: number;
+    interestedOperatorIds?: string[];
+    assignedOperatorOrgId?: string;
 };
 
 /** An operator org a dispatcher can assign to a case. */
 export type InterestedOperator = {
-    orgId: number;
+    orgId: string;
     name: string;
     region?: string;
     /** True when this operator expressed interest in the case. */

@@ -9,6 +9,7 @@ export default function DashboardPage() {
     const role = useAuthStore((s) => s.role);
     const user = useAuthStore((s) => s.user);
     const isCustomer = role === 'customer';
+    console.log('DASHBOARD PAGE LOADED');
 
     return (
         <PageContainer>
