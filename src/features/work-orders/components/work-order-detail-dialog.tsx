@@ -204,10 +204,12 @@ function Timeline({ events }: { events: WorkOrderEvent[] }) {
 
 export function WorkOrderDetailDialog({
     workOrderId,
+    workOrderNo,
     open,
     onOpenChange,
 }: {
     workOrderId: string;
+    workOrderNo: string;
     open: boolean;
     onOpenChange: (open: boolean) => void;
 }) {
@@ -242,7 +244,7 @@ export function WorkOrderDetailDialog({
             <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">
-                        Work Order {workOrderId}
+                        Work Order {workOrderNo}
                         {detail && (
                             <>
                                 <Badge variant={statusVariant[detail.status]}>

@@ -49,7 +49,6 @@ export function WorkOrderRowActions({ workOrder }: { workOrder: WorkOrder }) {
                 </DropdownMenuTrigger>
 
                 <DropdownMenuContent>
-                    <DropdownMenuLabel>{workOrder.id}</DropdownMenuLabel>
                     <DropdownMenuItem onSelect={() => setDetailOpen(true)}>
                         <Eye size={16} />
                         View details
@@ -98,6 +97,7 @@ export function WorkOrderRowActions({ workOrder }: { workOrder: WorkOrder }) {
 
             <WorkOrderDetailDialog
                 workOrderId={workOrder.id}
+                workOrderNo={workOrder.workOrderNo}
                 open={detailOpen}
                 onOpenChange={setDetailOpen}
             />

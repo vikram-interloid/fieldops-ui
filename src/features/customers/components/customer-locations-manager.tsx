@@ -280,8 +280,11 @@ export function CustomerLocationsManager({
                 <h2 className="text-lg font-semibold text-[var(--text-primary)]">
                     Locations &amp; Delivery Points
                 </h2>
-                <Button onClick={() => setShowAdd((v) => !v)}>
-                    <Plus size={16} />
+                <Button 
+                onClick={() => setShowAdd((v) => !v)}
+                leftIcon={<Plus size={16} />}
+                >
+                    
                     Add Location
                 </Button>
             </div>

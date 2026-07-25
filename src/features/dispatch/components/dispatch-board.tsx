@@ -69,7 +69,7 @@ function DispatchCard({
                             size={14}
                             className="text-[var(--text-secondary)]"
                         />
-                        {job.id}
+                        {job.workOrderNo}
                     </span>
                     <Badge variant={priorityVariant[job.priority]}>
                         {job.priority}
@@ -140,9 +140,7 @@ export function DispatchBoard() {
     };
 
     return (
-        // One fixed-height container: columns scroll internally, so moving a
-        // card between statuses never grows the page or shifts other columns.
-        <div className="flex h-[calc(100vh-15rem)] min-h-[420px] gap-4 overflow-x-auto pb-2">
+        <div className="flex h-[calc(100vh-8rem)] min-h-[420px] gap-4 overflow-x-auto pb-2">
             {WORK_ORDER_STATUSES.map((status) => {
                 const jobs = items.filter((wo) => wo.status === status);
                 const isOver = overStatus === status;
@@ -155,7 +153,6 @@ export function DispatchBoard() {
                             if (overStatus !== status) setOverStatus(status);
                         }}
                         onDragLeave={(e) => {
-                            // Only clear when leaving the column, not its children.
                             if (
                                 !e.currentTarget.contains(
                                     e.relatedTarget as Node | null,

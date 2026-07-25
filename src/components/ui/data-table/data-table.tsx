@@ -41,35 +41,37 @@ import { ColumnVisibility } from './column-visibility';
 import { FilterViews } from './filter-views';
 import type { SavedView } from '@/store/table-views-store';
 
+import { PageBtn } from './data-table-page-button';
+
 type ExportColumn<T> = { key: keyof T; label: string };
 
 /** Compact icon button for the pagination controls. */
-function PageBtn({
-    label,
-    onClick,
-    disabled,
-    children,
-}: {
-    label: string;
-    onClick: () => void;
-    disabled: boolean;
-    children: ReactNode;
-}) {
-    return (
-        <button
-            type="button"
-            aria-label={label}
-            onClick={onClick}
-            disabled={disabled}
-            className={cn(
-                'flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] text-[var(--text-secondary)] transition-colors',
-                'hover:text-[var(--text-primary)] disabled:opacity-40',
-            )}
-        >
-            {children}
-        </button>
-    );
-}
+// function PageBtn({
+//     label,
+//     onClick,
+//     disabled,
+//     children,
+// }: {
+//     label: string;
+//     onClick: () => void;
+//     disabled: boolean;
+//     children: ReactNode;
+// }) {
+//     return (
+//         <button
+//             type="button"
+//             aria-label={label}
+//             onClick={onClick}
+//             disabled={disabled}
+//             className={cn(
+//                 'flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] text-[var(--text-secondary)] transition-colors',
+//                 'hover:text-[var(--text-primary)] disabled:opacity-40',
+//             )}
+//         >
+//             {children}
+//         </button>
+//     );
+// }
 
 type DataTableProps<T extends object> = {
     columns: ColumnDef<T>[];
@@ -77,20 +79,13 @@ type DataTableProps<T extends object> = {
     loading?: boolean;
     searchPlaceholder?: string;
     emptyMessage?: string;
-    /** Primary command-bar actions (e.g. a "New" button). */
     actions?: ReactNode;
-    /** Stable id per row — required for reliable selection. */
     getRowId?: (row: T) => string;
-    /** Enables row checkboxes + bulk delete. */
     onDeleteSelected?: (rows: T[]) => void;
-    /** Enables an "Export" command that downloads the visible rows. */
     exportFileName?: string;
     exportColumns?: ExportColumn<T>[];
-    /** Singular noun for footer/selection labels (e.g. "asset"). */
     recordLabel?: string;
-    /** Built-in filter views (preset pills). Each value is a ColumnFiltersState. */
     views?: SavedView[];
-    /** Stable id for persisting user-saved custom views. Required with `views`. */
     viewsKey?: string;
 };
 
@@ -113,8 +108,6 @@ export function DataTable<T extends object>({
     const [globalFilter, setGlobalFilter] = useState('');
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
     const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
-    // Columns flagged defaultHidden in their meta start collapsed (e.g. relation
-    // columns), revealed on demand via the column picker.
     const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(
         () =>
             Object.fromEntries(
@@ -122,7 +115,7 @@ export function DataTable<T extends object>({
                     .filter((c) => c.meta?.defaultHidden)
                     .map((c) => [
                         (c as { id?: string; accessorKey?: string }).id ??
-                            (c as { accessorKey?: string }).accessorKey,
+                        (c as { accessorKey?: string }).accessorKey,
                         false,
                     ])
                     .filter(([k]) => k),
@@ -132,8 +125,6 @@ export function DataTable<T extends object>({
     const selectable = Boolean(onDeleteSelected);
 
     const tableColumns = useMemo<ColumnDef<T>[]>(() => {
-        // Attach the matching filter function to any column that declares a
-        // filterVariant in its meta (unless it already set one explicitly).
         const withFilterFns = columns.map((c) => {
             const variant = c.meta?.filterVariant;
             if (!variant || c.filterFn) return c;
@@ -145,17 +136,17 @@ export function DataTable<T extends object>({
             enableSorting: false,
             header: ({ table }) => (
                 <Checkbox
+                    variant="header"
                     checked={table.getIsAllRowsSelected()}
                     indeterminate={table.getIsSomeRowsSelected()}
                     onCheckedChange={(v) => table.toggleAllRowsSelected(v)}
-                    ariaLabel="Select all"
                 />
             ),
             cell: ({ row }) => (
                 <Checkbox
+                    variant="row"
                     checked={row.getIsSelected()}
                     onCheckedChange={(v) => row.toggleSelected(v)}
-                    ariaLabel="Select row"
                 />
             ),
         };
@@ -220,15 +211,17 @@ export function DataTable<T extends object>({
                     {exportFileName && (
                         <ConfirmDialog
                             title="Export data?"
-                            description={`Download ${filteredRows.length} ${recordLabel}${
-                                filteredRows.length === 1 ? '' : 's'
-                            } (matching the current filters) as a CSV file.`}
+                            description={`Download ${filteredRows.length} ${recordLabel}${filteredRows.length === 1 ? '' : 's'
+                                } (matching the current filters) as a CSV file.`}
                             confirmLabel="Export"
                             confirmVariant="primary"
                             onConfirm={handleExport}
                             trigger={
-                                <Button variant="outline" size="sm">
-                                    <Download size={15} />
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    leftIcon={<Download size={15} />}
+                                >
                                     Export
                                 </Button>
                             }
@@ -247,8 +240,11 @@ export function DataTable<T extends object>({
                                     setRowSelection({});
                                 }}
                                 trigger={
-                                    <Button variant="danger" size="sm">
-                                        <Trash2 size={15} />
+                                    <Button
+                                        variant="danger"
+                                        size="sm"
+                                        leftIcon={<Trash2 size={15} />}
+                                    >
                                         Delete
                                     </Button>
                                 }
@@ -275,14 +271,15 @@ export function DataTable<T extends object>({
             </div>
 
             {/* Grid */}
-            <Card className="overflow-hidden p-0">
-                <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
-                        <thead className="bg-[color-mix(in_srgb,var(--text-secondary)_6%,transparent)]">
+            <Card className="rounded-2xl border bg-[var(--surface)] p-4 shadow-sm">
+                <div className="overflow-x-auto rounded-xl">
+                    <table
+                        className="w-full border-separate border-spacing-y-2">
+                        <thead>
                             {table.getHeaderGroups().map((headerGroup) => (
                                 <tr
                                     key={headerGroup.id}
-                                    className="border-b border-[var(--border)]"
+                                    className=" bg-[var(--surface-secondary)]"
                                 >
                                     {headerGroup.headers.map((header) => {
                                         const canSort =
@@ -297,8 +294,19 @@ export function DataTable<T extends object>({
                                             <th
                                                 key={header.id}
                                                 className={cn(
-                                                    'group/th px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] select-none',
-                                                    isSelect && 'w-10',
+                                                    `
+                                                    sticky
+                                                    top-0
+                                                    bg-green
+                                                    px-6
+                                                    py-4
+                                                    text-sm
+                                                    font-semibold
+                                                    text-[var(--text-secondary)]
+                                                    first:rounded-l-xl
+                                                    last:rounded-r-xl
+                                                    `,
+                                                    isSelect && "w-12"
                                                 )}
                                             >
                                                 <span className="inline-flex items-center gap-1">
@@ -307,21 +315,21 @@ export function DataTable<T extends object>({
                                                         className={cn(
                                                             'inline-flex items-center gap-1.5',
                                                             canSort &&
-                                                                'cursor-pointer hover:text-[var(--text-primary)]',
+                                                            'cursor-pointer hover:text-[var(--text-primary)]',
                                                         )}
                                                     >
                                                         {header.column.columnDef
                                                             .header
                                                             ? flexRender(
-                                                                  header.column
-                                                                      .columnDef
-                                                                      .header,
-                                                                  header.getContext(),
-                                                              )
+                                                                header.column
+                                                                    .columnDef
+                                                                    .header,
+                                                                header.getContext(),
+                                                            )
                                                             : (header.column
-                                                                  .columnDef.meta
-                                                                  ?.columnLabel ??
-                                                              header.column.id)}
+                                                                .columnDef.meta
+                                                                ?.columnLabel ??
+                                                                header.column.id)}
                                                         {canSort && (
                                                             <ArrowUpDown
                                                                 size={12}
@@ -343,16 +351,21 @@ export function DataTable<T extends object>({
                                 </tr>
                             ))}
                         </thead>
+                    </table>
+                </div>
+                <div className="overflow-x-auto">
+                    <table
+                        className="w-full border-separate border-spacing-y-2">
 
                         <tbody>
                             {loading &&
                                 Array.from({ length: 6 }).map((_, i) => (
                                     <tr
                                         key={i}
-                                        className="border-b border-[var(--border-subtle)] last:border-0"
+                                        className=" border-[var(--border-subtle)] last:border-0"
                                     >
                                         {tableColumns.map((_, j) => (
-                                            <td key={j} className="px-4 py-3">
+                                            <td key={j} className="px-4 py-4">
                                                 <Skeleton className="h-4 w-20" />
                                             </td>
                                         ))}
@@ -361,19 +374,36 @@ export function DataTable<T extends object>({
 
                             {!loading &&
                                 table.getRowModel().rows.map((row) => (
+
                                     <tr
                                         key={row.id}
                                         className={cn(
-                                            'border-b border-[var(--border-subtle)] last:border-0 transition-colors',
+                                            `
+                                            transition-all
+                                            duration-150
+                                            hover:-translate-y-px
+                                            `,
                                             row.getIsSelected()
-                                                ? 'bg-[color-mix(in_srgb,var(--primary)_8%,transparent)]'
-                                                : 'hover:bg-[color-mix(in_srgb,var(--primary)_5%,transparent)]',
+                                                ? "shadow-md"
+                                                : "hover:shadow-sm"
                                         )}
                                     >
                                         {row.getVisibleCells().map((cell) => (
                                             <td
                                                 key={cell.id}
-                                                className="px-4 py-3 text-[var(--text-primary)]"
+                                                className="
+                                                    bg-[var(--surface)]
+                                                    px-6
+                                                    py-4
+                                                    align-middle
+                                                    first:rounded-l-xl
+                                                    last:rounded-r-xl
+                                                    border-y
+                                                    border-[var(--border-subtle)]
+                                                    first:border-l
+                                                    last:border-r
+                                                    hover:bg-[color-mix(in_srgb,var(--primary)_3%,white)]
+                                                    "
                                             >
                                                 {flexRender(
                                                     cell.column.columnDef.cell,
@@ -405,17 +435,17 @@ export function DataTable<T extends object>({
                             {selectedCount > 0
                                 ? `${selectedCount} of ${filteredRows.length} selected`
                                 : (() => {
-                                      const total = filteredRows.length;
-                                      if (total === 0) return `0 ${recordLabel}s`;
-                                      const { pageIndex, pageSize } =
-                                          table.getState().pagination;
-                                      const start = pageIndex * pageSize + 1;
-                                      const end = Math.min(
-                                          start + pageSize - 1,
-                                          total,
-                                      );
-                                      return `${start}–${end} of ${total} ${recordLabel}${total === 1 ? '' : 's'}`;
-                                  })()}
+                                    const total = filteredRows.length;
+                                    if (total === 0) return `0 ${recordLabel}s`;
+                                    const { pageIndex, pageSize } =
+                                        table.getState().pagination;
+                                    const start = pageIndex * pageSize + 1;
+                                    const end = Math.min(
+                                        start + pageSize - 1,
+                                        total,
+                                    );
+                                    return `${start}–${end} of ${total} ${recordLabel}${total === 1 ? '' : 's'}`;
+                                })()}
                         </span>
 
                         <div className="flex items-center gap-3">

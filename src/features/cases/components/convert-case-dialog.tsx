@@ -44,7 +44,6 @@ export function ConvertCaseDialog({
         setError(undefined);
         try {
             await convert(serviceCase.id);
-            // Backend creates the work order atomically — refresh the list.
             const refreshWorkOrders = useWorkOrdersStore.getState().fetch;
             if (typeof refreshWorkOrders === 'function') {
                 await refreshWorkOrders();

@@ -5,13 +5,16 @@
     --primary: #009797;
     --primary-hover: #007f7f;
     --primary-light: #14b8b8;
+    --primary-soft: rgba(0, 151, 151, 0.08);
 
     /* Layout */
     --background: #eef0f1;
     --surface: #ffffff;
+    --surface-muted: #f8fafc;
+    --surface-hover: #f4f7fb;
 
-    /* Form fields — a soft shade off the white surface so inputs read as
-       distinct, tactile controls rather than blending into the card. */
+
+    /* Form fields */
     --field: #f1f4f9;
     --field-border: rgba(15, 23, 42, 0.08);
 
@@ -22,13 +25,21 @@
     /* Text */
     --text-primary: #0f172a;
     --text-secondary: #64748b;
+    --text-muted: #94a3b8;
 
     /* Status */
     --success: #22c55e;
     --warning: #f59e0b;
     --danger: #ef4444;
 
-    /* Border — neutral slate grey (never blue). */
+        /* Chart colors */
+    --chart-open: #3b82f6;
+    --chart-progress: #f59e0b;
+    --chart-completed: #22c55e;
+    --chart-overdue: #ef4444;
+    --chart-critical: #a855f7;
+
+    /* Border */
     --border: rgba(15, 23, 42, 0.12);
     --border-subtle: rgba(15, 23, 42, 0.07);
 }

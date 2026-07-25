@@ -148,8 +148,8 @@ export function ReportCards() {
                                 size="sm"
                                 variant="outline"
                                 onClick={report.onExport}
+                                leftIcon={<Download size={15} />}
                             >
-                                <Download size={15} />
                                 Export
                             </Button>
                         ) : (

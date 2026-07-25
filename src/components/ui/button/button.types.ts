@@ -3,7 +3,8 @@ export type ButtonVariant =
   | 'secondary'
   | 'outline'
   | 'ghost'
-  | 'danger';
+  | 'danger'
+  | 'success';
 
 export type ButtonSize =
   | 'sm'

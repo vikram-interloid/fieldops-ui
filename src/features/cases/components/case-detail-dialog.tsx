@@ -127,13 +127,15 @@ function Field({ label, value }: { label: string; value?: string }) {
 
 export function CaseDetailDialog({
     caseId,
+    caseNo,
     open,
     onOpenChange,
-}: {
+}: Readonly<{
     caseId: string;
     open: boolean;
+    caseNo: string;
     onOpenChange: (open: boolean) => void;
-}) {
+}>) {
     const [detail, setDetail] = useState<CaseDetail | null>(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -157,13 +159,13 @@ export function CaseDetailDialog({
             alive = false;
         };
     }, [open, caseId]);
-
+    
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle className="flex flex-wrap items-center gap-2">
-                        Case {caseId}
+                        Case {caseNo}
                         {detail && (
                             <>
                                 <Badge variant={caseStatusVariant[detail.status]}>
@@ -219,18 +221,18 @@ export function CaseDetailDialog({
                                 />
                                 <Field label="Location" value={detail.location} />
                             </div>
-                            <Field label="Operator" value={detail.operatorName} />
+                            <Field label="Operator" value={detail.operatorName ?? 'Not available'} />
                             <div>
                                 <p className="text-xs text-[var(--text-secondary)]">
                                     Work order
                                 </p>
-                                {detail.workOrderId ? (
-                                    <p className="flex items-center gap-1 text-sm font-medium text-[var(--success)]">
-                                        <Link2 size={13} />#{detail.workOrderId}
+                                {detail.workOrderNo? (
+                                    <p className="flex items-center gap-1 text-sm font-medium">
+                                        {detail.workOrderNo}
                                     </p>
                                 ) : (
                                     <p className="text-sm font-medium text-[var(--text-primary)]">
-                                        —
+                                       Not available 
                                     </p>
                                 )}
                             </div>

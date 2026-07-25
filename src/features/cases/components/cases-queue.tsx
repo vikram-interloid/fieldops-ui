@@ -67,12 +67,14 @@ function CaseActions({ c }: { c: ServiceCase }) {
                 size="sm"
                 variant="ghost"
                 onClick={() => setDetailOpen(true)}
+                leftIcon={<FileClock size={15} />}
             >
-                <FileClock size={15} />
+                
                 Details
             </Button>
             <CaseDetailDialog
                 caseId={c.id}
+                caseNo={c.caseNo}
                 open={detailOpen}
                 onOpenChange={setDetailOpen}
             />
@@ -83,8 +85,8 @@ function CaseActions({ c }: { c: ServiceCase }) {
                     <Button
                         size="sm"
                         variant={c.assignedOperatorOrgId ? 'ghost' : 'outline'}
+                        leftIcon={<Users size={15} />}
                     >
-                        <Users size={15} />
                         {assignLabel}
                     </Button>
                 }
@@ -105,8 +107,10 @@ function CaseActions({ c }: { c: ServiceCase }) {
                     <ConvertCaseDialog
                         serviceCase={c}
                         trigger={
-                            <Button size="sm">
-                                <ArrowRight size={15} />
+                            <Button 
+                            size="sm"
+                            leftIcon={<ArrowRight size={15} />}
+                            >
                                 Convert
                             </Button>
                         }
@@ -115,8 +119,8 @@ function CaseActions({ c }: { c: ServiceCase }) {
                         size="sm"
                         variant="ghost"
                         onClick={() => setStatus(c.id, 'Rejected')}
+                        leftIcon={<XCircle size={15} />}
                     >
-                        <XCircle size={15} />
                         Reject
                     </Button>
                 </>
@@ -149,14 +153,14 @@ function FeaturedCase({
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                        {primary && (
+                        {/* {primary && (
                             <span className="inline-flex items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] px-2 py-0.5 text-xs font-semibold text-[var(--primary)]">
                                 <Clock size={12} />
                                 Latest
                             </span>
-                        )}
+                        )} */}
                         <span className="text-xs font-medium text-[var(--text-secondary)]">
-                            {c.id}
+                            {c.caseNo}
                         </span>
                         <Badge variant={caseStatusVariant[c.status]}>
                             {c.status}
@@ -182,14 +186,11 @@ export function CasesQueue() {
     const mounted = useMounted();
     const cases = useCasesStore((s) => s.items);
     const loading = useCasesStore((s) => s.loading);
-    // Selected statuses; empty = all. Applied via the saved-view pills.
+    
     const [statuses, setStatuses] = useState<CaseStatus[]>([]);
 
     const sorted = [...cases].sort(byRecency);
-    // Spotlight the few most recent *open* cases as stacked bars. Once a case
-    // is converted or rejected it drops out of the spotlight and into the
-    // table below, and the next-most-recent open case takes its place — so
-    // there's never a lone, disappearing bar.
+
     const featured = sorted
         .filter((c) => c.status === 'New' || c.status === 'In Review')
         .slice(0, 3);
@@ -222,7 +223,7 @@ export function CasesQueue() {
             </Card>
         );
     }
-
+    
     return (
         <div className="space-y-5">
             {featured.length > 0 && (
@@ -295,7 +296,7 @@ export function CasesQueue() {
                                     className="border-b border-[var(--border-subtle)] transition-colors last:border-0 hover:bg-[color-mix(in_srgb,var(--primary)_5%,transparent)]"
                                 >
                                     <td className="whitespace-nowrap px-4 py-3 font-medium text-[var(--text-secondary)]">
-                                        {c.id}
+                                        {c.caseNo}
                                     </td>
                                     <td className="max-w-xs px-4 py-3">
                                         <span className="block truncate font-medium text-[var(--text-primary)]">
@@ -326,9 +327,8 @@ export function CasesQueue() {
                                     </td>
                                     <td className="whitespace-nowrap px-4 py-3">
                                         {c.workOrderId ? (
-                                            <span className="inline-flex items-center gap-1 text-[var(--success)]">
-                                                <Link2 size={13} />
-                                                {c.workOrderId}
+                                            <span className="inline-flex items-center gap-1">
+                                                {c.workOrderNo}
                                             </span>
                                         ) : (
                                             <span className="text-[var(--text-secondary)]">

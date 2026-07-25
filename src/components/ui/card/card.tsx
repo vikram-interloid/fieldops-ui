@@ -1,17 +1,17 @@
 'use client';
 
-import { ReactNode, createContext, useContext } from 'react';
+import {
+    type ComponentPropsWithoutRef,
+    type ReactNode,
+    createContext,
+    useContext
+} from 'react';
 import { cn } from '@/lib/cn';
 
 export type CardVariant = 'bordered' | 'floating';
 
 const CardVariantContext = createContext<CardVariant>('floating');
 
-/**
- * Sets the default visual style for every <Card> rendered inside it, so a whole
- * page can opt into the borderless "floating" look without threading a prop
- * through each component. An explicit `variant` on a Card still wins.
- */
 export function CardSurface({
     variant,
     children,
@@ -23,32 +23,71 @@ export function CardSurface({
     );
 }
 
-type CardProps = Readonly<{
-    children: ReactNode;
-    className?: string;
-    hover?: boolean;
-    variant?: CardVariant;
-}>;
+type CardProps = Readonly<
+    ComponentPropsWithoutRef<'div'> & {
+        children: ReactNode;
+        hover?: boolean;
+        variant?: CardVariant;
+    }
+>;
 
-export function Card({ children, className, hover = false, variant }: CardProps) {
+const baseStyles = `
+relative
+rounded-[var(--radius-lg)]
+border
+border-[var(--border)]
+p-[var(--surface-padding)]
+transition-[background-color,border-color,box-shadow,transform]
+duration-200
+ease-[cubic-bezier(0.22,1,0.36,1)]
+`;
+
+const surfaceStyles = `
+bg-[color-mix(in_srgb,var(--surface)_92%,transparent)]
+backdrop-blur-md
+`;
+
+const floatingStyles = `
+shadow-[var(--shadow-md)]
+`;
+
+const borderedStyles = `
+shadow-none
+`;
+
+const floatingHoverStyles = `
+hover:-translate-y-[2px]
+hover:shadow-[var(--shadow-hover)]
+hover:bg-[color-mix(in_srgb,var(--surface)_97%,transparent)]
+`;
+
+const borderedHoverStyles = `
+hover:border-[color-mix(in_srgb,var(--primary)_30%,var(--border))]
+`;
+
+export function Card({
+    children,
+    className,
+    hover = false,
+    variant,
+    ...props
+}: CardProps) {
     const contextVariant = useContext(CardVariantContext);
-    const floating = (variant ?? contextVariant) === 'floating';
+    const isFloating = (variant ?? contextVariant) === 'floating';
 
     return (
         <div
+            {...props}
             className={cn(
-                // Subtle "glass": slightly translucent surface + light backdrop
-                // blur, with a visible neutral border so every card reads as a
-                // distinct component (including in dark mode).
-                'p-6 rounded-[var(--radius-lg)] border border-[var(--border)] transition-all duration-300 ease-out',
-                'bg-[color-mix(in_srgb,var(--surface)_90%,transparent)] backdrop-blur-md',
-                floating
-                    ? 'shadow-[0_1px_2px_rgba(0,0,0,0.06),0_10px_28px_-8px_rgba(0,0,0,0.18)]'
-                    : 'shadow-sm',
+                baseStyles,
+                surfaceStyles,
+                isFloating
+                    ? floatingStyles
+                    : borderedStyles,
                 hover &&
-                    (floating
-                        ? 'hover:-translate-y-0.5 hover:shadow-[0_2px_6px_rgba(0,0,0,0.08),0_18px_38px_-12px_rgba(0,0,0,0.24)]'
-                        : 'hover:shadow-lg'),
+                (isFloating
+                    ? floatingHoverStyles
+                    : borderedHoverStyles),
                 className,
             )}
         >

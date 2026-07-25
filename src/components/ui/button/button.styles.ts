@@ -3,29 +3,86 @@ import { cva } from 'class-variance-authority';
 export const buttonStyles = cva(
   `
   inline-flex items-center justify-center gap-2
-  rounded-xl text-sm font-medium whitespace-nowrap
-  transition-all duration-200 ease-out
+  rounded-[var(--radius-lg)]
+  text-sm font-medium whitespace-nowrap
+  transition-[background-color,border-color,color,box-shadow,transform]
+  duration-200
+  ease-[cubic-bezier(.22,1,.36,1)]
   cursor-pointer select-none
   focus-visible:outline-none
-  focus-visible:ring-2 focus-visible:ring-[var(--primary)]
-  focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)]
-  active:scale-[0.97]
-  disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100
+  focus-visible:ring-2
+  focus-visible:ring-[var(--primary)]
+  focus-visible:ring-offset-2
+  focus-visible:ring-offset-[var(--background)]
+  active:translate-y-px
+  disabled:cursor-not-allowed
+  disabled:opacity-50
+  disabled:translate-y-0
+  disabled:hover:translate-y-0
+  [&_svg]:size-4
   [&_svg]:shrink-0
   `,
   {
     variants: {
       variant: {
         primary:
-          'bg-[var(--primary)] text-white shadow-sm shadow-[var(--primary)]/20 hover:bg-[var(--primary-hover)] hover:shadow-md hover:shadow-[var(--primary)]/30',
+          `
+        bg-[var(--primary)]
+        text-white
+        shadow-[var(--shadow-sm)]
+        hover:bg-[var(--primary-hover)]
+        hover:-translate-y-px
+        hover:shadow-[var(--shadow-md)]
+        active:translate-y-px
+        active:shadow-[var(--shadow-sm)]
+        `,
         secondary:
-          'border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[color-mix(in_srgb,var(--text-secondary)_10%,transparent)]',
+          `
+        border
+        border-[var(--border)]
+        bg-[var(--surface)]
+        text-[var(--text-primary)]
+        shadow-[var(--shadow-sm)]
+        hover:border-[color-mix(in_srgb,var(--primary)_20%,var(--border))]
+        hover:bg-[color-mix(in_srgb,var(--surface)_96%,white)]
+        hover:-translate-y-px
+        hover:shadow-[var(--shadow-md)]
+        `,
         outline:
-          'border border-[var(--border)] bg-transparent text-[var(--text-primary)] hover:bg-[color-mix(in_srgb,var(--primary)_8%,transparent)] hover:border-[var(--primary)]',
+          `
+        border
+        border-[var(--border)]
+        bg-transparent
+        text-[var(--text-primary)]
+        hover:border-[var(--primary)]
+        hover:bg-[color-mix(in_srgb,var(--primary)_6%,transparent)]
+        hover:-translate-y-px
+        `,
         ghost:
-          'bg-transparent text-[var(--text-primary)] hover:bg-[color-mix(in_srgb,var(--text-secondary)_12%,transparent)]',
+          `
+        bg-transparent
+        text-[var(--text-primary)]
+        hover:bg-[color-mix(in_srgb,var(--text-secondary)_12%,transparent)]
+        hover:text-[var(--primary)]
+        `,
         danger:
-          'bg-[var(--danger)] text-white shadow-sm hover:opacity-90',
+          `
+        bg-[var(--danger)]
+        text-white
+        shadow-[var(--shadow-sm)]
+        hover:brightness-105
+        hover:-translate-y-px
+        hover:shadow-[var(--shadow-md)]
+        `,
+        success:
+          `
+        bg-[var(--success)]
+        text-white
+        shadow-[var(--shadow-sm)]
+        hover:brightness-105
+        hover:-translate-y-px
+        hover:shadow-[var(--shadow-md)]
+        `,
       },
       size: {
         sm: 'h-8 px-3 text-xs',

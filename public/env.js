@@ -5,4 +5,4 @@
 //
 // Replace the placeholder with the deployed API base URL, e.g.:
 //   window.__ENV__ = { API_URL: "https://api.example.com" };
-window.__ENV__ = { API_URL: "http://localhost:3001" };
+window.__ENV__ = { API_URL: "https://api.fieldops.shop" };

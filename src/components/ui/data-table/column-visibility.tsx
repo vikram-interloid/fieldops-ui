@@ -63,8 +63,11 @@ export function ColumnVisibility<T>({ table }: { table: Table<T> }) {
     return (
         <Popover>
             <PopoverTrigger asChild>
-                <Button variant="outline" size="sm">
-                    <SlidersHorizontal size={15} />
+                <Button 
+                variant="outline"
+                size="sm"
+                leftIcon={<SlidersHorizontal size={15} />}
+                >
                     Columns
                 </Button>
             </PopoverTrigger>

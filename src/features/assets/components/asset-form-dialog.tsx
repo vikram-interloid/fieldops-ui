@@ -437,7 +437,10 @@ export function AssetFormDialog({
                                 >
                                     Back
                                 </Button>
-                                <Button type="button" onClick={confirmUpdate}>
+                                <Button 
+                                type="button"
+                                onClick={confirmUpdate}
+                                >
                                     Confirm Update
                                 </Button>
                             </>

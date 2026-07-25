@@ -112,8 +112,12 @@ export function OperatorsTable() {
                     <OperatorFormDialog
                         operator={row.original}
                         trigger={
-                            <Button variant="ghost" size="sm">
-                                <Pencil size={14} /> Edit
+                            <Button 
+                                variant="ghost"
+                                size="sm"
+                                leftIcon={<Pencil size={14} />}
+                                >
+                                 Edit
                             </Button>
                         }
                     />
@@ -137,8 +141,11 @@ export function OperatorsTable() {
             actions={
                 <OperatorFormDialog
                     trigger={
-                        <Button size="sm">
-                            <Plus size={15} /> New operator
+                        <Button 
+                        size="sm"
+                        leftIcon={<Plus size={15} />}
+                        >
+                            New operator
                         </Button>
                     }
                 />

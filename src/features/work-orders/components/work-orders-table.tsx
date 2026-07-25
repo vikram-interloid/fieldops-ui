@@ -57,8 +57,8 @@ export function WorkOrdersTable() {
 
         return [
             {
-                accessorKey: 'id',
-                header: 'WO #',
+                accessorKey: 'workOrderNo',
+                header: 'Workorder',
                 meta: { filterVariant: 'text', filterLabel: 'WO #' },
                 cell: ({ getValue }) => (
                     <span className="font-medium text-[var(--text-primary)]">
@@ -264,8 +264,11 @@ export function WorkOrdersTable() {
             actions={
                 <WorkOrderFormDialog
                     trigger={
-                        <Button size="sm">
-                            <Plus size={15} />
+                        <Button 
+                        size="sm"
+                        leftIcon={<Plus size={15} />}
+                        >
+                            
                             New Work Order
                         </Button>
                     }

@@ -13,6 +13,7 @@ export type AvailableCase = {
     customerName?: string;
     interestedOperatorIds: string[];
     workOrderId?: string;
+    workOrderNo?: string;
     createdAt: string;
 };
 
@@ -28,6 +29,7 @@ type AvailableCaseApi = {
     customer?: { name: string } | null;
     interestedOperatorIds?: string[];
     workOrderId?: string | null;
+    workOrder?: { workOrderNo: string } | null;
     createdAt: string;
 };
 
@@ -43,7 +45,7 @@ function fromApi(c: AvailableCaseApi): AvailableCase {
         category: c.category ?? undefined,
         customerName: c.customer?.name ?? undefined,
         interestedOperatorIds: c.interestedOperatorIds ?? [],
-        workOrderId: c.workOrderId != null ? String(c.workOrderId) : undefined,
+        workOrderNo: c.workOrder?.workOrderNo,
         createdAt: (c.createdAt ?? '').slice(0, 10),
     };
 }

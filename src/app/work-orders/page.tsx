@@ -4,7 +4,6 @@ import { WorkOrdersKpis } from '@/features/work-orders/components/work-orders-kp
 import { WorkOrdersTable } from '@/features/work-orders/components/work-orders-table';
 
 export default function WorkOrdersPage() {
-     console.log('WORK ORDERS PAGE LOADED');
     return (
         <PageContainer>
             <div className="space-y-6">

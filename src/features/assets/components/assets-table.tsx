@@ -249,8 +249,10 @@ export function AssetsTable() {
                 canManage ? (
                     <AssetFormDialog
                         trigger={
-                            <Button size="sm">
-                                <Plus size={15} />
+                            <Button 
+                            size="sm"
+                            leftIcon={<Plus size={15} />}
+                            >
                                 New Asset
                             </Button>
                         }

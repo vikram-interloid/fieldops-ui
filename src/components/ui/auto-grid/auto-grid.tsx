@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
 /** Reusable fluid-grid style for use on any container (e.g. animated wrappers). */
-export function autoGridStyle(min = 260, gap = '1.25rem'): CSSProperties {
+export function autoGridStyle(min = 260, gap = '14px'): CSSProperties {
     return {
         display: 'grid',
         gap,

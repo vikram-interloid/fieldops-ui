@@ -15,7 +15,8 @@ import { apiClient } from './api-client';
 
 /** Raw service case shape returned by the NestJS API (numeric id, nullable optionals). */
 type ServiceCaseApi = {
-    id: string;
+    id?: string;
+    caseNo: string;
     customerId?: string | null;
     subject: string;
     description: string;
@@ -24,6 +25,7 @@ type ServiceCaseApi = {
     location: string;
     status: string;
     workOrderId?: string | null;
+    workOrder?: { workOrderNo: string } | null;
     interestedOperatorIds?: string[];
     assignedOperatorOrgId?: string | null;
     createdAt: string;
@@ -36,6 +38,7 @@ export type { CaseFormInput };
 function fromApi(c: ServiceCaseApi): ServiceCase {
     return {
         id: String(c.id),
+        caseNo: c.caseNo,
         customerName: c.customer?.name ?? '',
         subject: c.subject,
         description: c.description,
@@ -45,6 +48,7 @@ function fromApi(c: ServiceCaseApi): ServiceCase {
         status: c.status as CaseStatus,
         createdAt: (c.createdAt ?? '').slice(0, 10),
         workOrderId: c.workOrderId != null ? String(c.workOrderId) : undefined,
+        workOrderNo: c.workOrder?.workOrderNo,
         interestedOperatorIds: c.interestedOperatorIds ?? [],
         assignedOperatorOrgId: c.assignedOperatorOrgId ?? undefined,
     };
@@ -122,6 +126,7 @@ export const casesService = {
         );
         return {
             id: String(d.id),
+            caseNo: d.caseNo,
             subject: d.subject,
             description: d.description,
             serviceType: d.serviceType,
@@ -132,6 +137,7 @@ export const casesService = {
             customerName: d.customer?.name ?? undefined,
             operatorName: d.operatorName ?? undefined,
             workOrderId: d.workOrderId != null ? String(d.workOrderId) : undefined,
+            workOrderNo: d.workOrder?.workOrderNo,
             createdAt: (d.createdAt ?? '').slice(0, 10),
             events: (d.events ?? []).map((e) => ({
                 id: String(e.id),
@@ -151,6 +157,7 @@ export const casesService = {
 
 export type CaseDetail = {
     id: string;
+    caseNo: string;
     subject: string;
     description: string;
     serviceType: string;
@@ -161,6 +168,7 @@ export type CaseDetail = {
     customerName?: string;
     operatorName?: string;
     workOrderId?: string;
+    workOrderNo?: string | null;
     createdAt: string;
     events: HistoryEvent[];
 };

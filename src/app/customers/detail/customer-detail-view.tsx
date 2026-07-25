@@ -86,8 +86,11 @@ export function CustomerDetailView() {
                                 <CustomerFormDialog
                                     customer={customer}
                                     trigger={
-                                        <Button variant="outline">
-                                            <Pencil size={15} />
+                                        <Button 
+                                        variant="outline"
+                                        leftIcon={<Pencil size={15} />}
+                                        >
+                                            
                                             Edit Customer
                                         </Button>
                                     }

@@ -8,7 +8,7 @@ export function PageContainer({
   children,
 }: PageContainerProps) {
   return (
-    <div className="w-full px-6 pb-6 pt-4">
+    <div className="w-full px-4 pb-2 pt-3">
       {children}
     </div>
   )

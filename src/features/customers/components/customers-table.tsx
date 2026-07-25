@@ -202,8 +202,11 @@ export function CustomersTable() {
             actions={
                 <CustomerFormDialog
                     trigger={
-                        <Button size="sm">
-                            <Plus size={15} />
+                        <Button 
+                        size="sm"
+                        leftIcon={<Plus size={15} />}
+                        >
+                            
                             New Customer
                         </Button>
                     }

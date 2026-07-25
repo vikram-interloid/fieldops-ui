@@ -18,8 +18,9 @@ export default function TechniciansPage() {
                     action={
                         <TechnicianFormDialog
                             trigger={
-                                <Button>
-                                    <Plus size={16} />
+                                <Button
+                                leftIcon={<Plus size={16} />}
+                                >
                                     Add Technician
                                 </Button>
                             }

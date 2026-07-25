@@ -34,10 +34,10 @@ export function formatEventTime(iso: string): string {
 export function EventTimeline({
     events,
     meta,
-}: {
+}: Readonly<{
     events: HistoryEvent[];
     meta: Record<string, EventMeta>;
-}) {
+}>) {
     if (events.length === 0) {
         return (
             <p className="text-sm text-[var(--text-secondary)]">No history yet.</p>

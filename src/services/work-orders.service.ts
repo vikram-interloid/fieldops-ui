@@ -17,6 +17,7 @@ import { apiClient } from './api-client';
 /** Raw work order shape returned by the NestJS API (numeric ids, nullable optionals). */
 type WorkOrderApi = {
     id: string;
+    workOrderNo: string;
     priority: string;
     status: string;
     serviceType?: string | null;
@@ -51,6 +52,7 @@ export type WorkOrderInput = WorkOrderFormInput;
 function fromApi(w: WorkOrderApi): WorkOrder {
     return {
         id: String(w.id),
+        workOrderNo: w.workOrderNo,
         customer: w.customer?.name ?? '',
         technician: w.technician?.name ?? '',
         priority: w.priority as WorkOrderPriority,

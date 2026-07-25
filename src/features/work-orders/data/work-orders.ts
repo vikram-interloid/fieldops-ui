@@ -28,12 +28,12 @@ export type ServiceType = (typeof SERVICE_TYPES)[number];
 
 export type WorkOrder = {
     id: string;
+    workOrderNo: string
     customer: string;
     priority: WorkOrderPriority;
     technician: string;
     status: WorkOrderStatus;
     due: string;
-    // Extended (enterprise) fields
     serviceType?: ServiceType;
     location?: string;
     contactName?: string;
@@ -42,20 +42,17 @@ export type WorkOrder = {
     scheduledDate?: string;
     estimatedHours?: number;
     description?: string;
-    /** Technician acceptance for the dispatch → accept workflow. */
     accepted?: boolean;
-    /** Percentage coordinates (0–100) for the map view. */
     lat?: number;
     lng?: number;
-    /** SLA tracking (ISO strings from the API; ms for accumulated pause). */
-    createdAt?: string;
+    createdAt: string;
     respondedAt?: string;
     resolvedAt?: string;
     slaPausedAt?: string;
     slaPausedMs?: number;
 };
 
-/** Zod schema powering the React Hook Form create/edit dialog. */
+
 export const workOrderFormSchema = z.object({
     customer: z.string().min(2, 'Customer name is required'),
     serviceType: z.enum(SERVICE_TYPES),
@@ -80,14 +77,3 @@ export const workOrderFormSchema = z.object({
 });
 
 export type WorkOrderFormInput = z.infer<typeof workOrderFormSchema>;
-
-export const workOrderSeed: WorkOrder[] = [
-    { id: 'WO-1001', customer: 'Pepsi', priority: 'High', technician: 'Arjun Mehta', status: 'Open', due: '2026-06-27' },
-    { id: 'WO-1002', customer: 'Nestle', priority: 'Low', technician: 'Priya Nair', status: 'Completed', due: '2026-06-24' },
-    { id: 'WO-1003', customer: 'Coca-Cola', priority: 'Critical', technician: 'Rahul Verma', status: 'In Progress', due: '2026-06-26' },
-    { id: 'WO-1004', customer: 'Unilever', priority: 'Medium', technician: 'Sneha Rao', status: 'Overdue', due: '2026-06-23' },
-    { id: 'WO-1005', customer: 'Amazon', priority: 'High', technician: 'Karan Singh', status: 'Open', due: '2026-06-28' },
-    { id: 'WO-1006', customer: 'Toyota', priority: 'Medium', technician: 'Meera Iyer', status: 'In Progress', due: '2026-06-29' },
-    { id: 'WO-1007', customer: 'IKEA', priority: 'Low', technician: 'Arjun Mehta', status: 'Completed', due: '2026-06-22' },
-    { id: 'WO-1008', customer: 'Bosch', priority: 'Critical', technician: 'Rahul Verma', status: 'Overdue', due: '2026-06-21' },
-];

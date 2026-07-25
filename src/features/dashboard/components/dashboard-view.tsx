@@ -1,8 +1,16 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { BarChart3, LayoutGrid, SlidersHorizontal } from 'lucide-react';
+import { useEffect, useState, useMemo, useRef } from 'react';
+import {
+    BarChart3,
+    LayoutGrid,
+    SlidersHorizontal,
+    Download,
+    RefreshCw,
+    Clock3
+} from 'lucide-react';
 
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 import { AnalyticsKpis } from '@/features/analytics/components/analytics-kpis';
 import { RevenueChart } from '@/features/analytics/components/revenue-chart';
@@ -21,6 +29,8 @@ import {
 } from './dashboard-filters';
 import { DashboardKpis } from './dashboard-kpis';
 import { DashboardOverview } from './dashboard-overview';
+import { toPng } from 'html-to-image';
+import { getWorkOrderMetrics } from '../analytics';
 
 type DashboardMode = 'overview' | 'analytics';
 
@@ -36,47 +46,106 @@ export function DashboardView() {
         useState<DashboardFilters>(defaultDashboardFilters);
     const [filtersOpen, setFiltersOpen] = useState(true);
 
-    // The dashboard is data-driven; make sure work orders are loaded even when
-    // the user lands here first.
     const hydrated = useWorkOrdersStore((s) => s.hydrated);
     const fetch = useWorkOrdersStore((s) => s.fetch);
     const items = useWorkOrdersStore((s) => s.items);
+
+    const metrics = useMemo(
+        () => getWorkOrderMetrics(items),
+        [items]
+    );
+
     useEffect(() => {
         if (!hydrated) void fetch();
     }, [hydrated, fetch]);
 
-    const regions = regionsFrom(items);
+    const regions = useMemo(() => regionsFrom(items), [items]);
+
+    const lastUpdated = new Date().toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+    });
+
+    const handleRefresh = () => {
+        void fetch();
+    };
+
+    const dashboardRef = useRef<HTMLDivElement>(null);
+
+    const exportImage = async () => {
+        if (!dashboardRef.current) return;
+
+        const dataUrl = await toPng(dashboardRef.current, {
+            cacheBust: true,
+            pixelRatio: 3,
+            backgroundColor: '#ededed',
+            canvasWidth: dashboardRef.current.scrollWidth,
+            canvasHeight: dashboardRef.current.scrollHeight,
+            skipAutoScale: true,
+        });
+
+        const link = document.createElement('a');
+        link.download = 'dashboard.png';
+        link.href = dataUrl;
+        link.click();
+    };
 
     return (
-        <div className="space-y-2">
-            {/* Header row: view switcher, right-aligned. */}
-            <div className="flex flex-wrap items-center justify-end gap-3 bg-amber-500">
-                <div className="bg-green-400 ">Hi</div>
-                <div className="inline-flex rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1">
-                    {MODES.map((m) => {
-                        const Icon = m.icon;
-                        const active = mode === m.value;
-                        return (
-                            <button
-                                key={m.value}
-                                type="button"
-                                onClick={() => setMode(m.value)}
-                                className={cn(
-                                    'flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors',
-                                    active
-                                        ? 'bg-[var(--primary)] text-white shadow-sm'
-                                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
-                                )}
-                            >
-                                <Icon size={16} />
-                                {m.label}
-                            </button>
-                        );
-                    })}
+        <div className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2 py-2">
+                <div className="flex flex-wrap itmes-center gap-3">
+                    <div className="flex items-center gap-2 text-sm text-[var(--text-secondary)] pl-2">
+                        <Clock3 size={16} />
+                        Last Updated
+                        <span className="font-medium text-[var(--text-primary)]">
+                            {lastUpdated}
+                        </span>
+                    </div>
+                    <Button
+                        variant='outline'
+                        size="sm"
+                        onClick={handleRefresh}
+                        leftIcon={<RefreshCw size={15} />}
+                    >
+                        Refresh
+                    </Button>
+
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={exportImage}
+                        leftIcon={<Download size={15} />}
+                    >
+                        Download
+                    </Button>
+                    <div className="inline-flex rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1">
+                        {MODES.map((m) => {
+                            const Icon = m.icon;
+                            const active = mode === m.value;
+                            return (
+                                <button
+                                    key={m.value}
+                                    type="button"
+                                    onClick={() => setMode(m.value)}
+                                    className={cn(
+                                        'flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors',
+                                        active
+                                            ? 'bg-[var(--primary)] text-white shadow-sm'
+                                            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                                    )}
+                                >
+                                    <Icon size={16} />
+                                    {m.label}
+                                </button>
+                            );
+                        })}
+                    </div>
                 </div>
             </div>
 
-            <div className="flex flex-col gap-4 lg:flex-row-reverse">
+            <div className="flex flex-col gap-4 lg:flex-row-reverse" ref={dashboardRef}>
                 {filtersOpen ? (
                     <DashboardFilterBar
                         filters={filters}
@@ -102,14 +171,14 @@ export function DashboardView() {
 
                 <div className="min-w-0 flex-1 space-y-5">
                     {mode === 'overview' ? (
-                        <>
-                            <DashboardKpis filters={filters} />
-                            <DashboardOverview filters={filters} />
-                        </>
+                        <DashboardOverview
+                            filters={filters}
+                            metrics={metrics}
+                        />
                     ) : (
                         <>
                             <AnalyticsKpis />
-                            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+                            <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
                                 <div className="lg:col-span-2">
                                     <RevenueChart />
                                 </div>

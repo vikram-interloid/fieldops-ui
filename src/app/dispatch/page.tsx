@@ -25,7 +25,7 @@ export default function DispatchPage() {
                     </div>
 
                     {availabilityOpen ? (
-                        <div className="h-[calc(100vh-15rem)] min-h-[420px] w-full shrink-0 2xl:w-80">
+                        <div className="h-[calc(100vh-9rem)] min-h-[420px] w-full shrink-0 2xl:w-80">
                             <TechnicianAvailability
                                 onCollapse={() => setAvailabilityOpen(false)}
                             />
