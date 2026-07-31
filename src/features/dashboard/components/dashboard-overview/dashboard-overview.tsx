@@ -1,8 +1,9 @@
-import { DashboardFilters } from '../dashboard-filters';
+import { useMemo } from 'react';
+
+import { DashboardFilters, matchesFilters } from '../dashboard-filters';
 import { DashboardKpis } from '../dashboard-kpis';
 
 import { RecentWorkOrdersWidget } from '../widgets/recent-work-orders';
-
 import { WorkOrderStatusWidget } from '../widgets/work-order-status';
 import { NeedsAttentionWidget } from '../widgets/needs-attention-widget';
 import { SlaPerformanceWidget } from '../widgets/sla-performance';
@@ -14,21 +15,24 @@ import { PriorityBreakdownWidget } from '../widgets/priority-breakdown';
 type DashboardOverviewProps = Readonly<{
     filters: DashboardFilters;
     metrics: WorkOrderMetrics;
-}>
+}>;
 
 export function DashboardOverview({
     filters,
 }: DashboardOverviewProps) {
+    const workOrders = useWorkOrdersStore((state) => state.items);
 
-    const workOrders = useWorkOrdersStore(
-        (state) => state.items,
+    // Apply active filters to all widgets
+    const filtered = useMemo(
+        () => workOrders.filter((o) => matchesFilters(o, filters)),
+        [workOrders, filters],
     );
 
-    const metrics = getWorkOrderMetrics(workOrders);
+    const metrics = useMemo(() => getWorkOrderMetrics(filtered), [filtered]);
 
     return (
         <>
-            <DashboardKpis />
+            <DashboardKpis filters={filters} />
 
             <div className="grid gap-4 lg:grid-cols-3">
                 <RecentWorkOrdersWidget
@@ -43,22 +47,15 @@ export function DashboardOverview({
                 <WorkOrderStatusWidget metrics={metrics} />
             </div>
 
-            {/* Existing components */}
-
             <div className="grid gap-4 lg:grid-cols-3">
-
                 <div className="lg:col-span-2">
-                    <SlaPerformanceWidget
-                    />
+                    <SlaPerformanceWidget />
                 </div>
 
                 <PriorityBreakdownWidget
                     metrics={metrics}
                 />
-
             </div>
-
-
         </>
     );
 }

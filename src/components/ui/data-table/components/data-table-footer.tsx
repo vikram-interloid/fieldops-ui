@@ -37,17 +37,17 @@ export function DataTableFooter<T extends object>({
                 gap-4
                 rounded-xl
                 border
-                border-(--border-primary)
-                bg-(--surface)
+                border-[var(--border)]
+                bg-[var(--surface)]
                 px-4
                 py-3
             "
         >
-            <div className="text-sm text-(--text-secondary)">
+            <div className="text-sm text-[var(--text-secondary)]">
                 {filteredCount === totalCount ? (
                     <>
                         Showing{" "}
-                        <span className="font-medium text-(--text-primary)">
+                        <span className="font-medium text-[var(--text-primary)]">
                             {totalCount}
                         </span>{" "}
                         {recordLabel}
@@ -56,11 +56,11 @@ export function DataTableFooter<T extends object>({
                 ) : (
                     <>
                         Showing{" "}
-                        <span className="font-medium text-(--text-primary)">
+                        <span className="font-medium text-[var(--text-primary)]">
                             {filteredCount}
                         </span>{" "}
                         of{" "}
-                        <span className="font-medium text-(--text-primary)">
+                        <span className="font-medium text-[var(--text-primary)]">
                             {totalCount}
                         </span>{" "}
                         {recordLabel}
@@ -71,7 +71,7 @@ export function DataTableFooter<T extends object>({
             {/* Centre */}
             <div className="text-sm">
                 {selectedCount > 0 && (
-                    <span className="font-medium text-(--primary)">
+                    <span className="font-medium text-[var(--primary)]">
                         {selectedCount} selected
                     </span>
                 )}

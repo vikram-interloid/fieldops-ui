@@ -1,22 +1,10 @@
 'use client';
 
-import {
-    Bar,
-    BarChart,
-    CartesianGrid,
-    ResponsiveContainer,
-    Tooltip,
-    XAxis,
-    YAxis,
-} from 'recharts';
+import { useMemo } from 'react';
+import type { EChartsOption } from 'echarts';
 
 import { Card } from '@/components/ui/card';
-import {
-    axisProps,
-    gridProps,
-    tooltipContentStyle,
-    tooltipCursor,
-} from '@/components/ui/chart/chart';
+import { Chart, getChartTheme } from '@/components/charts';
 import { useMounted } from '@/hooks/use-mounted';
 
 const data = [
@@ -30,6 +18,63 @@ const data = [
 
 export function RevenueChart() {
     const mounted = useMounted();
+
+    const option = useMemo<EChartsOption>(() => {
+        const theme = getChartTheme();
+
+        return {
+            animationDuration: 600,
+            grid: {
+                top: 20,
+                right: 16,
+                bottom: 35,
+                left: 48,
+            },
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: { type: 'shadow' },
+            },
+            xAxis: {
+                type: 'category',
+                data: data.map((d) => d.month),
+                axisLine: { show: false },
+                axisTick: { show: false },
+                axisLabel: { color: theme.text },
+            },
+            yAxis: {
+                type: 'value',
+                axisLine: { show: false },
+                axisTick: { show: false },
+                axisLabel: {
+                    color: theme.text,
+                    formatter: (v: number) => `$${v}K`,
+                },
+                splitLine: {
+                    lineStyle: { color: theme.border },
+                },
+            },
+            series: [
+                {
+                    type: 'bar',
+                    data: data.map((d) => d.value),
+                    barWidth: '55%',
+                    itemStyle: {
+                        color: {
+                            type: 'linear',
+                            x: 0, y: 0, x2: 0, y2: 1,
+                            colorStops: [
+                                { offset: 0, color: theme.primary },
+                                { offset: 1, color: theme.info },
+                            ],
+                        },
+                        borderRadius: [8, 8, 0, 0],
+                    },
+                    emphasis: { disabled: true },
+                },
+            ],
+        };
+    }, []);
+
     return (
         <Card hover className="h-full">
             <div className="space-y-4">
@@ -38,31 +83,7 @@ export function RevenueChart() {
                 </h3>
 
                 <div className="h-[240px]">
-                    {mounted && (
-                    <ResponsiveContainer width="100%" height="100%">
-                        <BarChart data={data}>
-                            <defs>
-                                <linearGradient id="revFill" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="0%" stopColor="#14b8b8" />
-                                    <stop offset="100%" stopColor="#009797" />
-                                </linearGradient>
-                            </defs>
-                            <CartesianGrid {...gridProps} />
-                            <XAxis dataKey="month" {...axisProps} />
-                            <YAxis {...axisProps} />
-                            <Tooltip
-                                contentStyle={tooltipContentStyle}
-                                cursor={tooltipCursor}
-                            />
-
-                            <Bar
-                                dataKey="value"
-                                fill="url(#revFill)"
-                                radius={[6, 6, 0, 0]}
-                            />
-                        </BarChart>
-                    </ResponsiveContainer>
-                    )}
+                    {mounted && <Chart option={option} height={240} />}
                 </div>
             </div>
         </Card>

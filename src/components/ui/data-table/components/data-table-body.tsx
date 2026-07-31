@@ -56,11 +56,14 @@ export function DataTableBody<T extends object>({
                 const isFirstRow = rowIndex === 0;
                 const isLastRow = rowIndex === rows.length - 1;
 
+                const isSelected = row.getIsSelected();
+
                 return (
                     <tr
                         key={row.id}
+                        onClick={row.getToggleSelectedHandler()}
                         className={cn(
-                            "group transition-colors",
+                            "group transition-colors cursor-pointer",
                             "border-b border-(--border-subtle)",
                         )}
                     >
@@ -72,7 +75,9 @@ export function DataTableBody<T extends object>({
                                 <td
                                     key={cell.id}
                                     className={cn(
-                                        "bg-(--surface)",
+                                        isSelected
+                                            ? "bg-(--surface-secondary)"
+                                            : "bg-(--surface)",
                                         "px-6 py-4 align-middle",
                                         "group-hover:bg-(--surface-secondary)",
                                         "transition-colors",

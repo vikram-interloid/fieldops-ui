@@ -1,15 +1,23 @@
 'use client';
 
 import {
+    ChevronDown,
     ChevronLeft,
     ChevronRight,
     ChevronsLeft,
     ChevronsRight,
+    Check,
 } from 'lucide-react';
 
 import type { DataTablePaginationProps } from '../types';
 
 import { PageBtn } from '../data-table-page-button';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu/dropdown-menu';
 
 export function DataTablePagination<T extends object>({
     table,
@@ -20,52 +28,72 @@ export function DataTablePagination<T extends object>({
     } = table.getState().pagination;
 
     const pageCount = Math.max(table.getPageCount(), 1);
+    const PAGE_SIZES = [10, 25, 50, 100];
 
     return (
         <div className="flex items-center gap-5">
-
-            <label className="flex items-center gap-2 text-sm">
-                <span className="text-(--text-secondary)">
+            <div className="flex items-center gap-2 text-sm">
+                <span className="text-[var(--text-secondary)]">
                     Rows
                 </span>
 
-                <select
-                    value={pageSize}
-                    onChange={(e) => table.setPageSize(Number(e.target.value))}
-                    className="
-                        h-9
-                        rounded-lg
-                        border
-                        border-(--border-primary)
-                        bg-(--surface)
-                        px-2
-                        text-sm
-                    "
-                >
-                    {[10, 25, 50, 100].map((size) => (
-                        <option
-                            key={size}
-                            value={size}
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <button
+                            type="button"
+                            className="
+                                flex
+                                h-9
+                                items-center
+                                gap-1.5
+                                rounded-lg
+                                border
+                                border-[var(--border)]
+                                bg-[var(--surface)]
+                                px-3
+                                py-1
+                                text-sm
+                                font-medium
+                                text-[var(--text-primary)]
+                                shadow-xs
+                                transition-colors
+                                hover:border-[var(--primary)]
+                                focus:outline-none
+                            "
                         >
-                            {size}
-                        </option>
-                    ))}
-                </select>
-            </label>
+                            <span>{pageSize}</span>
+                            <ChevronDown size={14} className="text-[var(--text-secondary)]" />
+                        </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="start" className="min-w-24">
+                        {PAGE_SIZES.map((size) => (
+                            <DropdownMenuItem
+                                key={size}
+                                onClick={() => table.setPageSize(size)}
+                                className="justify-between"
+                            >
+                                <span>{size}</span>
+                                {pageSize === size && (
+                                    <Check size={14} className="text-[var(--primary)]" />
+                                )}
+                            </DropdownMenuItem>
+                        ))}
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </div>
 
-            <span className="text-sm text-(--text-secondary)">
+            <span className="text-sm text-[var(--text-secondary)]">
                 Page{" "}
-                <span className="font-medium text-(--text-primary)">
+                <span className="font-medium text-[var(--text-primary)]">
                     {pageIndex + 1}
                 </span>{" "}
                 of{" "}
-                <span className="font-medium text-(--text-primary)">
+                <span className="font-medium text-[var(--text-primary)]">
                     {pageCount}
                 </span>
             </span>
 
             <div className="flex items-center gap-1">
-
                 <PageBtn
                     label="First page"
                     onClick={() => table.setPageIndex(0)}
@@ -101,9 +129,7 @@ export function DataTablePagination<T extends object>({
                 >
                     <ChevronsRight size={16} />
                 </PageBtn>
-
             </div>
-
         </div>
     );
 }

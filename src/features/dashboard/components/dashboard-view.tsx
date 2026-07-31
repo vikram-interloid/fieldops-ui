@@ -157,14 +157,16 @@ export function DashboardView() {
                     <button
                         type="button"
                         onClick={() => setFiltersOpen(true)}
-                        className="relative inline-flex items-center gap-2 self-start rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] px-3 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] lg:flex-col lg:gap-3 lg:px-2 lg:py-3"
+                        className="relative inline-flex items-center gap-2 self-start rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] px-3 py-2.5 text-sm font-medium text-[var(--text-secondary)] shadow-sm transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)] lg:flex-col lg:gap-3 lg:px-2.5 lg:py-4"
                     >
-                        <SlidersHorizontal size={16} />
+                        <SlidersHorizontal size={15} className={isFiltering(filters) ? 'text-[var(--primary)]' : ''} />
                         <span className="lg:[writing-mode:vertical-rl]">
                             Filters
                         </span>
                         {isFiltering(filters) && (
-                            <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[var(--primary)]" />
+                            <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--primary)] text-[9px] font-bold text-white">
+                                {filters.statuses.length + filters.priorities.length + filters.regions.length + (filters.search ? 1 : 0)}
+                            </span>
                         )}
                     </button>
                 )}

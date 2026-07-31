@@ -1,21 +1,10 @@
 'use client';
 
-import {
-    CartesianGrid,
-    Line,
-    LineChart,
-    ResponsiveContainer,
-    Tooltip,
-    XAxis,
-    YAxis,
-} from 'recharts';
+import { useMemo } from 'react';
+import type { EChartsOption } from 'echarts';
 
 import { Card } from '@/components/ui/card';
-import {
-    axisProps,
-    gridProps,
-    tooltipContentStyle,
-} from '@/components/ui/chart/chart';
+import { Chart, getChartTheme } from '@/components/charts';
 import { useMounted } from '@/hooks/use-mounted';
 
 const data = [
@@ -29,6 +18,72 @@ const data = [
 
 export function SlaTrendChart() {
     const mounted = useMounted();
+
+    const option = useMemo<EChartsOption>(() => {
+        const theme = getChartTheme();
+
+        return {
+            animationDuration: 600,
+            grid: {
+                top: 20,
+                right: 16,
+                bottom: 35,
+                left: 48,
+            },
+            tooltip: {
+                trigger: 'axis',
+                valueFormatter: (v: unknown) => `${String(v)}%`,
+            },
+            xAxis: {
+                type: 'category',
+                data: data.map((d) => d.month),
+                axisLine: { show: false },
+                axisTick: { show: false },
+                axisLabel: { color: theme.text },
+            },
+            yAxis: {
+                type: 'value',
+                min: 80,
+                max: 100,
+                axisLine: { show: false },
+                axisTick: { show: false },
+                axisLabel: {
+                    color: theme.text,
+                    formatter: (v: number) => `${v}%`,
+                },
+                splitLine: {
+                    lineStyle: { color: theme.border },
+                },
+            },
+            series: [
+                {
+                    type: 'line',
+                    data: data.map((d) => d.value),
+                    smooth: true,
+                    symbol: 'circle',
+                    symbolSize: 8,
+                    lineStyle: {
+                        width: 3,
+                        color: theme.success,
+                    },
+                    itemStyle: {
+                        color: theme.success,
+                    },
+                    areaStyle: {
+                        color: {
+                            type: 'linear',
+                            x: 0, y: 0, x2: 0, y2: 1,
+                            colorStops: [
+                                { offset: 0, color: `${theme.success}44` },
+                                { offset: 1, color: `${theme.success}00` },
+                            ],
+                        },
+                    },
+                },
+            ],
+        };
+    }, []);
+
     return (
         <Card hover className="h-full">
             <div className="space-y-4">
@@ -37,25 +92,7 @@ export function SlaTrendChart() {
                 </h3>
 
                 <div className="h-[240px]">
-                    {mounted && (
-                    <ResponsiveContainer width="100%" height="100%">
-                        <LineChart data={data}>
-                            <CartesianGrid {...gridProps} />
-                            <XAxis dataKey="month" {...axisProps} />
-                            <YAxis domain={[80, 100]} {...axisProps} />
-                            <Tooltip contentStyle={tooltipContentStyle} />
-
-                            <Line
-                                type="monotone"
-                                dataKey="value"
-                                stroke="#009797"
-                                strokeWidth={3}
-                                dot={{ r: 3, fill: '#009797' }}
-                                activeDot={{ r: 5 }}
-                            />
-                        </LineChart>
-                    </ResponsiveContainer>
-                    )}
+                    {mounted && <Chart option={option} height={240} />}
                 </div>
             </div>
         </Card>

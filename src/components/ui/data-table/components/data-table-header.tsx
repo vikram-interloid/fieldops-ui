@@ -51,10 +51,9 @@ export function DataTableHeader<T extends object>({
                                     'sticky right-0 z-20 bg-(--surface-secondary)'
                                 )}
                             >
-                                {header.isPlaceholder ? null : (
+                                {header.isPlaceholder ? null : sortable ? (
                                     <button
                                         type="button"
-                                        disabled={!sortable}
                                         onClick={header.column.getToggleSortingHandler()}
                                         className={cn(
                                             'flex w-full items-center gap-2',
@@ -68,11 +67,7 @@ export function DataTableHeader<T extends object>({
                                             (!meta?.align || meta.align === 'left') &&
                                             'justify-start',
 
-                                            sortable &&
-                                            'cursor-pointer select-none hover:text-[var(--primary)] transition-colors',
-
-                                            !sortable &&
-                                            'cursor-default'
+                                            'cursor-pointer select-none hover:text-[var(--primary)] transition-colors'
                                         )}
                                     >
                                         <span className="truncate">
@@ -81,20 +76,30 @@ export function DataTableHeader<T extends object>({
                                                 header.getContext()
                                             )}
                                         </span>
-                                        {sortable && (
-                                            <>
-                                                {sorted === 'asc' && (
-                                                    <ArrowUp className="h-4 w-4" />
-                                                )}
-                                                {sorted === 'desc' && (
-                                                    <ArrowDown className="h-4 w-4" />
-                                                )}
-                                                {!sorted && (
-                                                    <ArrowUpDown className="h-4 w-4 opacity-40" />
-                                                )}
-                                            </>
+                                        {sorted === 'asc' && (
+                                            <ArrowUp className="h-4 w-4" />
+                                        )}
+                                        {sorted === 'desc' && (
+                                            <ArrowDown className="h-4 w-4" />
+                                        )}
+                                        {!sorted && (
+                                            <ArrowUpDown className="h-4 w-4 opacity-40" />
                                         )}
                                     </button>
+                                ) : (
+                                    <div
+                                        className={cn(
+                                            'flex w-full items-center gap-2',
+                                            meta?.align === 'center' && 'justify-center',
+                                            meta?.align === 'right' && 'justify-end',
+                                            (!meta?.align || meta.align === 'left') && 'justify-start'
+                                        )}
+                                    >
+                                        {flexRender(
+                                            header.column.columnDef.header,
+                                            header.getContext()
+                                        )}
+                                    </div>
                                 )}
                             </th>
                         );

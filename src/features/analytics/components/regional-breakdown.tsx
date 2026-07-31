@@ -1,38 +1,14 @@
 'use client';
 
-import {
-    Bar,
-    BarChart,
-    CartesianGrid,
-    Cell,
-    ResponsiveContainer,
-    Tooltip,
-    XAxis,
-    YAxis,
-} from 'recharts';
+import { useMemo } from 'react';
+import type { EChartsOption } from 'echarts';
 import { MapPin } from 'lucide-react';
 
 import { Card } from '@/components/ui/card';
-import {
-    axisProps,
-    gridProps,
-    tooltipContentStyle,
-    tooltipCursor,
-} from '@/components/ui/chart/chart';
+import { Chart, getChartTheme } from '@/components/charts';
 import { useMounted } from '@/hooks/use-mounted';
 import { useWorkOrdersStore } from '@/store/work-orders-store';
 import { regionOf } from '@/features/dashboard/components/dashboard-filters';
-
-const PALETTE = [
-    '#009797',
-    '#14b8b8',
-    '#3b82f6',
-    '#8b5cf6',
-    '#f59e0b',
-    '#ef4444',
-    '#10b981',
-    '#6366f1',
-];
 
 /** Work-order volume by region — a geographic-style distribution view. */
 export function RegionalBreakdown() {
@@ -48,6 +24,68 @@ export function RegionalBreakdown() {
         .sort((a, b) => b.value - a.value)
         .slice(0, 8);
 
+    const option = useMemo<EChartsOption>(() => {
+        const theme = getChartTheme();
+
+        const PALETTE = [
+            theme.primary,
+            theme.info,
+            '#3b82f6',
+            '#8b5cf6',
+            theme.warning,
+            theme.danger,
+            theme.success,
+            '#6366f1',
+        ];
+
+        return {
+            animationDuration: 600,
+            grid: {
+                top: 8,
+                right: 16,
+                bottom: 8,
+                left: 8,
+                containLabel: true,
+            },
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: { type: 'shadow' },
+                valueFormatter: (v: unknown) => `${String(v)} orders`,
+            },
+            xAxis: {
+                type: 'value',
+                axisLine: { show: false },
+                axisTick: { show: false },
+                axisLabel: { color: theme.text },
+                splitLine: {
+                    lineStyle: { color: theme.border },
+                },
+            },
+            yAxis: {
+                type: 'category',
+                data: [...data].reverse().map((d) => d.region),
+                axisLine: { show: false },
+                axisTick: { show: false },
+                axisLabel: { color: theme.text },
+            },
+            series: [
+                {
+                    type: 'bar',
+                    data: [...data].reverse().map((d, i) => ({
+                        value: d.value,
+                        itemStyle: {
+                            color: PALETTE[i % PALETTE.length],
+                            borderRadius: [0, 6, 6, 0],
+                        },
+                    })),
+                    barWidth: '55%',
+                    emphasis: { disabled: true },
+                },
+            ],
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [data]);
+
     return (
         <Card hover className="h-full">
             <div className="space-y-4">
@@ -58,34 +96,7 @@ export function RegionalBreakdown() {
 
                 <div className="h-[240px]">
                     {mounted && data.length > 0 ? (
-                        <ResponsiveContainer width="100%" height="100%">
-                            <BarChart
-                                data={data}
-                                layout="vertical"
-                                margin={{ left: 8, right: 16 }}
-                            >
-                                <CartesianGrid {...gridProps} horizontal={false} />
-                                <XAxis type="number" {...axisProps} />
-                                <YAxis
-                                    type="category"
-                                    dataKey="region"
-                                    width={90}
-                                    {...axisProps}
-                                />
-                                <Tooltip
-                                    contentStyle={tooltipContentStyle}
-                                    cursor={tooltipCursor}
-                                />
-                                <Bar dataKey="value" radius={[0, 6, 6, 0]}>
-                                    {data.map((entry, i) => (
-                                        <Cell
-                                            key={entry.region}
-                                            fill={PALETTE[i % PALETTE.length]}
-                                        />
-                                    ))}
-                                </Bar>
-                            </BarChart>
-                        </ResponsiveContainer>
+                        <Chart option={option} height={240} />
                     ) : (
                         mounted && (
                             <div className="flex h-full items-center justify-center text-sm text-[var(--text-secondary)]">
