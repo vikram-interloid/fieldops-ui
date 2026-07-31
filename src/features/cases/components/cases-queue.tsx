@@ -15,7 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { FilterViews } from '@/components/ui/data-table/filter-views';
+import { FilterViews } from '@/components/ui/data-table/components/filter-views';
 import { Spinner } from '@/components/ui/spinner';
 import { priorityVariant } from '@/features/work-orders/lib/badges';
 import { cn } from '@/lib/cn';

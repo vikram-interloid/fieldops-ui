@@ -7,7 +7,7 @@ import { LayoutGrid, Search, Table2, Users } from 'lucide-react';
 import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { DataTable } from '@/components/ui/data-table/data-table';
-import { FilterViews } from '@/components/ui/data-table/filter-views';
+import { FilterViews } from '@/components/ui/data-table/components/filter-views';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';

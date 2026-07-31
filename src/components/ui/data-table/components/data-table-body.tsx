@@ -4,12 +4,12 @@ import { flexRender, Table } from '@tanstack/react-table';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/cn';
 
-type DataTableBodyProps<T extends object> = {
+type DataTableBodyProps<T extends object> = Readonly<{
     table: Table<T>;
     loading: boolean;
     emptyMessage: string;
     columnCount: number;
-};
+}>;
 
 export function DataTableBody<T extends object>({
     table,
@@ -51,42 +51,45 @@ export function DataTableBody<T extends object>({
     }
 
     return (
-        <tbody>
-            {rows.map((row) => (
-                <tr
-                    key={row.id}
-                    className={cn(
-                        "transition-all duration-150 hover:-translate-y-px",
-                        row.getIsSelected()
-                            ? "shadow-md"
-                            : "hover:shadow-sm"
-                    )}
-                >
-                    {row.getVisibleCells().map((cell) => (
-                        <td
-                            key={cell.id}
-                            className="
-                                bg-[var(--surface)]
-                                px-6
-                                py-4
-                                align-middle
-                                first:rounded-l-xl
-                                last:rounded-r-xl
-                                border-y
-                                border-[var(--border-subtle)]
-                                first:border-l
-                                last:border-r
-                                hover:bg-[color-mix(in_srgb,var(--primary)_3%,white)]
-                            "
-                        >
-                            {flexRender(
-                                cell.column.columnDef.cell,
-                                cell.getContext()
-                            )}
-                        </td>
-                    ))}
-                </tr>
-            ))}
+        <tbody className="space-y-2">
+            {rows.map((row, rowIndex) => {
+                const isFirstRow = rowIndex === 0;
+                const isLastRow = rowIndex === rows.length - 1;
+
+                return (
+                    <tr
+                        key={row.id}
+                        className={cn(
+                            "group transition-colors",
+                            "border-b border-(--border-subtle)",
+                        )}
+                    >
+                        {row.getVisibleCells().map((cell, cellIndex, cells) => {
+                            const isFirstCell = cellIndex === 0;
+                            const isLastCell = cellIndex === cells.length - 1;
+
+                            return (
+                                <td
+                                    key={cell.id}
+                                    className={cn(
+                                        "bg-(--surface)",
+                                        "px-6 py-4 align-middle",
+                                        "group-hover:bg-(--surface-secondary)",
+                                        "transition-colors",
+
+                                        isFirstRow && isFirstCell && "rounded-tl-4xl",
+                                        isFirstRow && isLastCell && "rounded-tr-4xl",
+                                        isLastRow && isFirstCell && "rounded-bl-2xl",
+                                        isLastRow && isLastCell && "rounded-br-2xl"
+                                    )}
+                                >
+                                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                </td>
+                            );
+                        })}
+                    </tr>
+                );
+            })}
         </tbody>
     );
 }

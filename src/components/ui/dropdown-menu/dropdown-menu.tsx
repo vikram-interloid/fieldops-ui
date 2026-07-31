@@ -13,7 +13,7 @@ export const DropdownMenuSeparator = function Separator({
 }: ComponentProps<typeof DropdownMenuPrimitive.Separator>) {
     return (
         <DropdownMenuPrimitive.Separator
-            className={cn('my-1 h-px bg-[var(--border)]', className)}
+            className={cn('my-1 h-px bg-(--border)', className)}
             {...props}
         />
     );
@@ -32,9 +32,9 @@ export function DropdownMenuContent({
                 align={align}
                 className={cn(
                     `
-                    z-50 min-w-[12rem] overflow-hidden
-                    rounded-xl border border-[var(--border)]
-                    bg-[var(--surface)] p-1.5 shadow-xl
+                    z-50 min-w-48 overflow-hidden
+                    rounded-xl border border-(--border)
+                    bg-surface p-1.5 shadow-xl
                     data-[state=open]:animate-[fadeInUp_0.15s_ease]
                     `,
                     className,
@@ -54,11 +54,11 @@ export function DropdownMenuItem({
             className={cn(
                 `
                 relative flex cursor-pointer select-none items-center gap-2
-                rounded-lg px-3 py-2 text-sm text-[var(--text-primary)]
+                rounded-lg px-3 py-2 text-sm text-(--text-primary)
                 outline-none transition-colors
                 focus:bg-[color-mix(in_srgb,var(--primary)_10%,transparent)]
-                focus:text-[var(--primary)]
-                data-[disabled]:pointer-events-none data-[disabled]:opacity-50
+                focus:text-primary
+                data-disabled:pointer-events-none
                 `,
                 className,
             )}
@@ -74,7 +74,7 @@ export function DropdownMenuLabel({
     return (
         <DropdownMenuPrimitive.Label
             className={cn(
-                'px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]',
+                'px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-(--text-secondary)',
                 className,
             )}
             {...props}

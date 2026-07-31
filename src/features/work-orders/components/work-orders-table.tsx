@@ -230,7 +230,7 @@ export function WorkOrdersTable() {
             },
             {
                 id: 'actions',
-                header: '',
+                header: 'Actions',
                 enableSorting: false,
                 enableHiding: false,
                 cell: ({ row }) => (
@@ -245,35 +245,35 @@ export function WorkOrdersTable() {
             columns={columns}
             data={mounted ? items : []}
             loading={!mounted || (loading && items.length === 0)}
-            views={WORK_ORDER_VIEWS}
-            viewsKey="work-orders"
-            searchPlaceholder="Search work orders..."
+            // views={WORK_ORDER_VIEWS}
+            // viewsKey="work-orders"
+            // searchPlaceholder="Search work orders..."
             recordLabel="work order"
             getRowId={(wo) => wo.id}
-            onDeleteSelected={(rows) => rows.forEach((r) => remove(r.id))}
-            exportFileName="work-orders.csv"
-            exportColumns={[
-                { key: 'id', label: 'WO #' },
-                { key: 'customer', label: 'Customer' },
-                { key: 'serviceType', label: 'Service Type' },
-                { key: 'priority', label: 'Priority' },
-                { key: 'technician', label: 'Technician' },
-                { key: 'status', label: 'Status' },
-                { key: 'due', label: 'SLA Due' },
-            ]}
-            actions={
-                <WorkOrderFormDialog
-                    trigger={
-                        <Button 
-                        size="sm"
-                        leftIcon={<Plus size={15} />}
-                        >
+            // onDeleteSelected={(rows) => rows.forEach((r) => remove(r.id))}
+            // exportFileName="work-orders.csv"
+            // exportColumns={[
+            //     { key: 'id', label: 'WO #' },
+            //     { key: 'customer', label: 'Customer' },
+            //     { key: 'serviceType', label: 'Service Type' },
+            //     { key: 'priority', label: 'Priority' },
+            //     { key: 'technician', label: 'Technician' },
+            //     { key: 'status', label: 'Status' },
+            //     { key: 'due', label: 'SLA Due' },
+            // ]}
+            // actions={
+            //     <WorkOrderFormDialog
+            //         trigger={
+            //             <Button 
+            //             size="sm"
+            //             leftIcon={<Plus size={15} />}
+            //             >
                             
-                            New Work Order
-                        </Button>
-                    }
-                />
-            }
+            //                 New Work Order
+            //             </Button>
+            //         }
+            //     />
+            // }
             emptyMessage="No work orders match your filters."
         />
     );
