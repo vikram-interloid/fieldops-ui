@@ -133,6 +133,82 @@ input[type='datetime-local']::-webkit-calendar-picker-indicator:hover {
   }
 }
 
+/* ── Page loader ─────────────────────────────────────────────────────────
+ * Used by the full-page loader and the route-change progress bar. Both are
+ * pure CSS so they keep animating while the main thread is busy rendering
+ * the incoming route.
+ */
+
+/* Ring that sweeps around the brand mark. */
+@keyframes loaderSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Soft halo behind the mark. */
+@keyframes loaderPulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.08);
+  }
+}
+
+/* Three dots rising in sequence under the mark. */
+@keyframes loaderBounce {
+  0%,
+  80%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-5px);
+  }
+}
+
+/* Indeterminate top bar: accelerates toward 90% and waits for the route. */
+@keyframes routeProgress {
+  0% {
+    transform: scaleX(0.02);
+  }
+  40% {
+    transform: scaleX(0.45);
+  }
+  75% {
+    transform: scaleX(0.75);
+  }
+  100% {
+    transform: scaleX(0.9);
+  }
+}
+
+/* Sheen travelling along the bar so it reads as active while it waits. */
+@keyframes routeProgressSheen {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(400%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-spin,
+  .loader-pulse,
+  .loader-bounce,
+  .route-progress-bar,
+  .route-progress-sheen {
+    animation: none !important;
+  }
+}
+
 /*
  * Shaded form treatment (used app-wide): the form container carries a subtle
  * shade of the surface, and the fields inside sit on the plain surface with a

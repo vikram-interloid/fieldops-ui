@@ -8,6 +8,18 @@ export type AuthUser = {
     lastName: string;
     email: string;
     phone?: string;
+    /** Profile photo — data URL or remote URL. Falls back to initials. */
+    avatarUrl?: string;
+    /** Job title / designation, e.g. "Dispatch Manager". */
+    jobTitle?: string;
+    /** Department or team, e.g. "Field Operations". */
+    department?: string;
+    /** Work location, e.g. "Austin, TX". */
+    location?: string;
+    /** IANA timezone label, e.g. "America/Chicago". */
+    timezone?: string;
+    /** Short about-me blurb shown on the profile. */
+    bio?: string;
     organizationName?: string;
     /** For technician role: which technician profile this user maps to. */
     technicianName?: string;

@@ -7,7 +7,8 @@ import {
     UserX,
 } from 'lucide-react';
 
-import { DashboardSection } from '../../../../../components/ui/panel/dashboard-section'; 
+import { DashboardSection } from '../../../../../components/ui/panel/dashboard-section';
+import { ListSkeleton } from '../../widget-skeletons';
 import { NeedsAttentionItem } from './needs-attention-item';
 
 import type { NeedsAttentionItem as Item } from './needs-attention-widget.types';
@@ -17,6 +18,7 @@ type Props = Readonly<{
     critical: number;
     unaccepted: number;
     dueToday: number;
+    loading?: boolean;
 }>;
 
 export function NeedsAttentionWidget({
@@ -24,6 +26,7 @@ export function NeedsAttentionWidget({
     critical,
     unaccepted,
     dueToday,
+    loading = false,
 }: Props) {
     const items: Item[] = [
         {
@@ -64,15 +67,20 @@ export function NeedsAttentionWidget({
         <DashboardSection
             title="Needs Attention"
             subtitle="Operational issues requiring action"
+            className=""
         >
-            <div className="space-y-3">
-                {items.map((item) => (
-                    <NeedsAttentionItem
-                        key={item.id}
-                        item={item}
-                    />
-                ))}
-            </div>
+            {loading ? (
+                <ListSkeleton rows={items.length} />
+            ) : (
+                <div className="flex h-full flex-col gap-2">
+                    {items.map((item) => (
+                        <NeedsAttentionItem
+                            key={item.id}
+                            item={item}
+                        />
+                    ))}
+                </div>
+            )}
         </DashboardSection>
     );
 }

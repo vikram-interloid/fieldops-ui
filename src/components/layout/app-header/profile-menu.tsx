@@ -11,6 +11,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { UserAvatar } from '@/components/ui/user-avatar';
 import { useMounted } from '@/hooks/use-mounted';
 import { authService } from '@/services/auth.service';
 import { useAuthStore } from '@/store/auth-store';
@@ -28,14 +29,7 @@ export function ProfileMenu() {
             ? `${user.firstName} ${user.lastName}`.trim()
             : 'Account';
     const email = mounted && user ? user.email : '';
-    const initials =
-        name
-            .split(' ')
-            .map((p) => p[0])
-            .filter(Boolean)
-            .slice(0, 2)
-            .join('')
-            .toUpperCase() || 'A';
+    const avatarUrl = mounted ? user?.avatarUrl : undefined;
 
     const handleLogout = () => {
         void authService.logout();
@@ -55,9 +49,7 @@ export function ProfileMenu() {
                         focus:outline-none
                     "
                 >
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--primary)] text-sm font-semibold text-white">
-                        {initials}
-                    </div>
+                    <UserAvatar name={name} src={avatarUrl} size={36} />
                     <div className="hidden text-left sm:block">
                         <p className="text-sm font-medium leading-tight text-[var(--text-primary)]">
                             {name}

@@ -52,22 +52,22 @@ function toggle<T>(list: T[], value: T): T[] {
 
 const STATUS_META: Record<
     string,
-    { dot: string; bg: string; activeBg: string; activeBorder: string }
+    { dot: string; activeBg: string; activeBorder: string; activeText: string }
 > = {
-    Open:          { dot: 'bg-[var(--chart-open)]',      bg: 'bg-blue-50',    activeBg: 'bg-blue-50',    activeBorder: 'border-blue-400' },
-    'In Progress': { dot: 'bg-[var(--warning)]',         bg: 'bg-amber-50',   activeBg: 'bg-amber-50',   activeBorder: 'border-amber-400' },
-    Overdue:       { dot: 'bg-[var(--danger)]',          bg: 'bg-red-50',     activeBg: 'bg-red-50',     activeBorder: 'border-red-400' },
-    Completed:     { dot: 'bg-[var(--success)]',         bg: 'bg-emerald-50', activeBg: 'bg-emerald-50', activeBorder: 'border-emerald-400' },
+    Open:          { dot: 'bg-[var(--chart-open)]', activeBg: 'bg-[color-mix(in_srgb,var(--chart-open)_16%,var(--surface))]', activeBorder: 'border-[color-mix(in_srgb,var(--chart-open)_55%,transparent)]', activeText: 'text-[var(--chart-open)]' },
+    'In Progress': { dot: 'bg-[var(--warning)]',    activeBg: 'bg-[color-mix(in_srgb,var(--warning)_16%,var(--surface))]',    activeBorder: 'border-[color-mix(in_srgb,var(--warning)_55%,transparent)]',    activeText: 'text-[var(--warning)]' },
+    Overdue:       { dot: 'bg-[var(--danger)]',     activeBg: 'bg-[color-mix(in_srgb,var(--danger)_16%,var(--surface))]',     activeBorder: 'border-[color-mix(in_srgb,var(--danger)_55%,transparent)]',     activeText: 'text-[var(--danger)]' },
+    Completed:     { dot: 'bg-[var(--success)]',    activeBg: 'bg-[color-mix(in_srgb,var(--success)_16%,var(--surface))]',    activeBorder: 'border-[color-mix(in_srgb,var(--success)_55%,transparent)]',    activeText: 'text-[var(--success)]' },
 };
 
 const PRIORITY_META: Record<
     string,
     { dot: string; activeBg: string; activeBorder: string; activeText: string }
 > = {
-    Low:      { dot: 'bg-[var(--success)]',  activeBg: 'bg-emerald-50', activeBorder: 'border-emerald-400', activeText: 'text-emerald-700' },
-    Medium:   { dot: 'bg-blue-400',          activeBg: 'bg-blue-50',    activeBorder: 'border-blue-400',    activeText: 'text-blue-700' },
-    High:     { dot: 'bg-[var(--warning)]',  activeBg: 'bg-amber-50',   activeBorder: 'border-amber-400',   activeText: 'text-amber-700' },
-    Critical: { dot: 'bg-[var(--danger)]',   activeBg: 'bg-red-50',     activeBorder: 'border-red-400',     activeText: 'text-red-700' },
+    Low:      { dot: 'bg-[var(--success)]',    activeBg: 'bg-[color-mix(in_srgb,var(--success)_16%,var(--surface))]',    activeBorder: 'border-[color-mix(in_srgb,var(--success)_55%,transparent)]',    activeText: 'text-[var(--success)]' },
+    Medium:   { dot: 'bg-[var(--chart-open)]', activeBg: 'bg-[color-mix(in_srgb,var(--chart-open)_16%,var(--surface))]', activeBorder: 'border-[color-mix(in_srgb,var(--chart-open)_55%,transparent)]', activeText: 'text-[var(--chart-open)]' },
+    High:     { dot: 'bg-[var(--warning)]',    activeBg: 'bg-[color-mix(in_srgb,var(--warning)_16%,var(--surface))]',    activeBorder: 'border-[color-mix(in_srgb,var(--warning)_55%,transparent)]',    activeText: 'text-[var(--warning)]' },
+    Critical: { dot: 'bg-[var(--danger)]',     activeBg: 'bg-[color-mix(in_srgb,var(--danger)_16%,var(--surface))]',     activeBorder: 'border-[color-mix(in_srgb,var(--danger)_55%,transparent)]',     activeText: 'text-[var(--danger)]' },
 };
 
 /* ─────────────────────────────────────────────────────────────────────────── */
@@ -343,7 +343,7 @@ export function DashboardFilterBar({
                                     className={cn(
                                         'flex-1 text-left font-medium',
                                         active
-                                            ? 'text-[var(--text-primary)]'
+                                            ? meta.activeText
                                             : 'text-[var(--text-secondary)]',
                                     )}
                                 >
@@ -352,7 +352,7 @@ export function DashboardFilterBar({
                                 {active && (
                                     <Check
                                         size={13}
-                                        className="shrink-0 text-[var(--primary)]"
+                                        className={cn('shrink-0', meta.activeText)}
                                     />
                                 )}
                             </button>

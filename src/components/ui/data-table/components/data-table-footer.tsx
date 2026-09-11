@@ -29,6 +29,9 @@ export function DataTableFooter<T extends object>({
     return (
         <footer
             className="
+                sticky
+                bottom-0
+                z-20
                 mt-4
                 flex
                 flex-wrap
@@ -41,6 +44,7 @@ export function DataTableFooter<T extends object>({
                 bg-[var(--surface)]
                 px-4
                 py-3
+                shadow-[0_-4px_12px_-6px_rgba(16,24,40,0.18)]
             "
         >
             <div className="text-sm text-[var(--text-secondary)]">

@@ -2,15 +2,16 @@
 
 import { useMemo, useState } from 'react';
 import type { ColumnDef } from '@tanstack/react-table';
-import { LayoutGrid, Search, Table2, Users } from 'lucide-react';
+import { LayoutGrid, Plus, Search, Table2, Users } from 'lucide-react';
 
 import { Badge, type BadgeVariant } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { DataTable } from '@/components/ui/data-table/data-table';
 import { FilterViews } from '@/components/ui/data-table/components/filter-views';
-import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
+import { TechnicianFormDialog } from './technician-form-dialog';
 import { FadeItem, Stagger } from '@/components/ui/motion';
 import { autoGridStyle } from '@/components/ui/auto-grid';
 import { cn } from '@/lib/cn';
@@ -103,7 +104,7 @@ export function TechniciansView() {
                     columnLabel: 'Status',
                 },
                 cell: ({ row }) => (
-                    <Badge variant={statusVariant[row.original.status]}>
+                    <Badge dot variant={statusVariant[row.original.status]}>
                         {row.original.status}
                     </Badge>
                 ),
@@ -150,6 +151,16 @@ export function TechniciansView() {
         [],
     );
 
+    const addButton = (
+        <TechnicianFormDialog
+            trigger={
+                <Button size="sm" leftIcon={<Plus size={15} />}>
+                    Add Technician
+                </Button>
+            }
+        />
+    );
+
     const layoutToggle = (
         <div className="inline-flex rounded-lg border border-[var(--border)] p-0.5">
             {(
@@ -181,10 +192,12 @@ export function TechniciansView() {
 
     return (
         <div className="space-y-4">
-            {/* Toolbar */}
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="min-h-8">
-                    {layout === 'grid' && (
+            {/* Grid-mode toolbar (table mode uses the DataTable's own bar) */}
+            {layout === 'grid' && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2">
+                    <div className="flex min-h-8 flex-wrap items-center gap-2">
+                        {addButton}
+                        <span className="mx-1 hidden h-6 w-px bg-[var(--border)] sm:block" />
                         <FilterViews
                             viewsKey="technicians-grid"
                             defaults={GRID_VIEWS}
@@ -194,29 +207,30 @@ export function TechniciansView() {
                                 setStatuses(v as TechnicianStatus[])
                             }
                         />
-                    )}
-                </div>
-                <div className="flex items-center gap-2">
-                    {layout === 'grid' && (
-                        <div className="relative w-full sm:w-64">
-                            <Search
-                                size={16}
-                                className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]"
-                            />
-                            <Input
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                                placeholder="Search technicians..."
-                                className="h-9 pl-9"
-                            />
+                    </div>
+                    <div className="flex items-center gap-2">
+                        {/* Grey outer shell with a white search bar inside */}
+                        <div className="flex items-center rounded-xl bg-[var(--surface-secondary)] p-1 transition-shadow focus-within:ring-2 focus-within:ring-[color-mix(in_srgb,var(--primary)_30%,transparent)]">
+                            <div className="relative flex h-8 w-full items-center rounded-lg border border-[var(--field-border)] bg-[var(--surface)] px-2.5 shadow-sm sm:w-64">
+                                <Search
+                                    size={15}
+                                    className="shrink-0 text-[var(--text-secondary)]"
+                                />
+                                <input
+                                    value={search}
+                                    onChange={(e) => setSearch(e.target.value)}
+                                    placeholder="Search technicians..."
+                                    className="h-full w-full bg-transparent pl-2 text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-secondary)]"
+                                />
+                            </div>
                         </div>
-                    )}
-                    {loading && items.length > 0 && (
-                        <Spinner size={16} label="Refreshing…" />
-                    )}
-                    {layoutToggle}
+                        {loading && items.length > 0 && (
+                            <Spinner size={16} label="Refreshing…" />
+                        )}
+                        {layoutToggle}
+                    </div>
                 </div>
-            </div>
+            )}
 
             {/* Content */}
             {layout === 'table' ? (
@@ -224,6 +238,7 @@ export function TechniciansView() {
                     columns={columns}
                     data={mounted ? items : []}
                     loading={isLoading}
+                    actions={addButton}
                     views={TABLE_VIEWS}
                     viewsKey="technicians"
                     searchPlaceholder="Search technicians..."
@@ -242,9 +257,17 @@ export function TechniciansView() {
                         { key: 'rating', label: 'Rating' },
                         { key: 'activeJobs', label: 'Active Jobs' },
                     ]}
+                    toolbarEnd={
+                        <>
+                            {loading && items.length > 0 && (
+                                <Spinner size={16} label="Refreshing…" />
+                            )}
+                            {layoutToggle}
+                        </>
+                    }
                 />
             ) : isLoading ? (
-                <div style={autoGridStyle(300)}>
+                <div style={autoGridStyle(300, '14px', 'auto-fill')}>
                     {Array.from({ length: 6 }).map((_, i) => (
                         <Card key={i}>
                             <Skeleton className="h-40 w-full" />
@@ -270,7 +293,7 @@ export function TechniciansView() {
                     </div>
                 </Card>
             ) : (
-                <Stagger style={autoGridStyle(300)}>
+                <Stagger style={autoGridStyle(300, '14px', 'auto-fill')}>
                     {filtered.map((technician) => (
                         <FadeItem key={technician.id}>
                             <TechnicianCard technician={technician} />

@@ -99,8 +99,8 @@ export function JobCard({ job }: { job: WorkOrder }) {
                         <Button
                             size="sm"
                             onClick={() => setStatus(job.id, 'Completed')}
+                            leftIcon={<CheckCircle2 size={15} />}
                         >
-                            <CheckCircle2 size={15} />
                             Complete Job
                         </Button>
                     )}

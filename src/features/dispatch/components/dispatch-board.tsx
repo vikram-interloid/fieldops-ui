@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight, GripVertical } from 'lucide-react';
 
 import { Card } from '@/components/ui/card';
@@ -28,16 +28,20 @@ import {
     priorityVariant,
     statusVariant,
 } from '@/features/work-orders/lib/badges';
+import { slaRisk } from '../lib/scheduling';
+import { SlaRiskChip } from './sla-risk-badge';
 
 const columnAccent: Record<WorkOrderStatus, BadgeVariant> = statusVariant;
 
 function DispatchCard({
     job,
+    now,
     onDragStart,
     onDragEnd,
     dragging,
 }: {
     job: WorkOrder;
+    now: number;
     onDragStart: () => void;
     onDragEnd: () => void;
     dragging: boolean;
@@ -82,6 +86,10 @@ function DispatchCard({
                     {job.technician}
                     {job.accepted && <Badge variant="success">Accepted</Badge>}
                 </p>
+
+                {now > 0 && job.status !== 'Completed' && (
+                    <SlaRiskChip risk={slaRisk(job, now)} showTime />
+                )}
 
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -131,6 +139,13 @@ export function DispatchBoard() {
 
     const [draggingId, setDraggingId] = useState<string | null>(null);
     const [overStatus, setOverStatus] = useState<WorkOrderStatus | null>(null);
+
+    // Stable reference clock for SLA-risk chips, captured once after mount.
+    const [now, setNow] = useState(0);
+    useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- one-shot clock capture after mount
+        setNow(Date.now());
+    }, []);
 
     const drop = (status: WorkOrderStatus, jobId: string) => {
         const job = items.find((wo) => wo.id === jobId);
@@ -193,6 +208,7 @@ export function DispatchBoard() {
                                     <DispatchCard
                                         key={job.id}
                                         job={job}
+                                        now={now}
                                         dragging={draggingId === job.id}
                                         onDragStart={() => setDraggingId(job.id)}
                                         onDragEnd={() => {

@@ -1,10 +1,8 @@
 import { useAuthStore } from '@/store/auth-store';
 import { RequestOptions } from '@/types/api';
-declare global {
-    interface Window {
-        __ENV__?: { API_URL?: string };
-    }
-}
+
+// `Window.__ENV__` is declared once, in runtime-env.
+import '@/lib/runtime-env';
 
 function resolveBaseUrl(): string {
     let url: string | undefined;

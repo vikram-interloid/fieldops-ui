@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import type {
     ColumnDef,
+    ColumnFiltersState,
     Table,
  } from "@tanstack/react-table";
+import type { SavedView } from "@/store/table-views-store";
 
 export type DataTableAlignment =
   | "left"
@@ -21,14 +23,29 @@ export type DataTableVariant =
 export interface DataTableProps<T extends object> {
     columns: DataTableColumnDef<T>[];
     data: T[];
-    toolbar?: DataTableToolbarOptions; 
+    toolbar?: DataTableToolbarOptions;
     loading?: boolean;
-    emptyMessage?: string; 
-    recordLabel?: string;  
-    getRowId?: (row: T) => string;  
-    className?: string; 
-    selection?: DataTableSelectionProps<T>; 
+    emptyMessage?: string;
+    recordLabel?: string;
+    getRowId?: (row: T) => string;
+    className?: string;
+    selection?: DataTableSelectionProps<T>;
     export?: DataTableExportProps<T>;
+
+    /* Convenience flat props used by feature tables. */
+    searchPlaceholder?: string;
+    actions?: ReactNode;
+    /** Extra controls rendered at the end (right) of the toolbar. */
+    toolbarEnd?: ReactNode;
+    onDeleteSelected?: (rows: T[]) => void;
+    exportFileName?: string;
+    exportColumns?: ExportColumn<T>[];
+
+    /* Saved filter-view presets (optional). */
+    views?: SavedView[];
+    viewsKey?: string;
+    /** Initial column filters — used to open on a default view. */
+    initialFilters?: ColumnFiltersState;
 }
 
 interface DataTableSelectionProps<T extends object> {
@@ -56,6 +73,13 @@ export interface DataTableToolbarProps<T extends object> {
     selectedCount?: number;
     onGlobalFilterChange?: (value: string) => void;
     onExport?: () => void;
+    onDeleteSelected?: () => void;
+    toolbarEnd?: ReactNode;
+    /* Saved views rendered inline in the same bar. */
+    views?: SavedView[];
+    viewsKey?: string;
+    columnFilters?: ColumnFiltersState;
+    onApplyView?: (value: ColumnFiltersState) => void;
 }
 
 export interface DataTableToolbarOptions {

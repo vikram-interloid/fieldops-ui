@@ -16,10 +16,10 @@ export function WorkOrdersKpis() {
         mounted ? String(items.filter((wo) => wo.status === status).length) : '—';
 
     const kpis = [
-        { title: 'Total Work Orders', value: mounted ? String(items.length) : '—', icon: ClipboardList },
-        { title: 'Open', value: count('Open'), icon: Clock },
-        { title: 'In Progress', value: count('In Progress'), icon: Loader },
-        { title: 'Overdue', value: count('Overdue'), icon: AlertTriangle },
+        { title: 'Total Work Orders', value: mounted ? String(items.length) : '—', icon: ClipboardList, tone: 'primary' as const },
+        { title: 'Open', value: count('Open'), icon: Clock, tone: 'info' as const },
+        { title: 'In Progress', value: count('In Progress'), icon: Loader, tone: 'warning' as const },
+        { title: 'Overdue', value: count('Overdue'), icon: AlertTriangle, tone: 'danger' as const },
     ];
 
     return (

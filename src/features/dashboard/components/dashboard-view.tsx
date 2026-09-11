@@ -5,19 +5,22 @@ import {
     BarChart3,
     LayoutGrid,
     SlidersHorizontal,
-    Download,
     RefreshCw,
     Clock3
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
-import { AnalyticsKpis } from '@/features/analytics/components/analytics-kpis';
-import { RevenueChart } from '@/features/analytics/components/revenue-chart';
-import { SlaTrendChart } from '@/features/analytics/components/sla-trend-chart';
-import { TechnicianPerformanceChart } from '@/features/analytics/components/technician-performance-chart';
-import { RegionalBreakdown } from '@/features/analytics/components/regional-breakdown';
-import { RegionStatusChart } from '@/features/analytics/components/region-status-chart';
+import {
+    AnalyticsKpisWidget,
+    RevenueWidget,
+    SlaTrendWidget,
+    SlaGaugeWidget,
+    ServiceTypeWidget,
+    TechnicianPerformanceWidget,
+    RegionalBreakdownWidget,
+    RegionStatusWidget,
+} from '@/features/analytics/components/widgets';
 import { useWorkOrdersStore } from '@/store/work-orders-store';
 
 import { DashboardFilterBar } from './dashboard-filter-bar';
@@ -27,9 +30,8 @@ import {
     regionsFrom,
     type DashboardFilters,
 } from './dashboard-filters';
-import { DashboardKpis } from './dashboard-kpis';
 import { DashboardOverview } from './dashboard-overview';
-import { toPng } from 'html-to-image';
+import { DashboardDownload } from './dashboard-download';
 import { getWorkOrderMetrics } from '../analytics';
 
 type DashboardMode = 'overview' | 'analytics';
@@ -72,24 +74,6 @@ export function DashboardView() {
 
     const dashboardRef = useRef<HTMLDivElement>(null);
 
-    const exportImage = async () => {
-        if (!dashboardRef.current) return;
-
-        const dataUrl = await toPng(dashboardRef.current, {
-            cacheBust: true,
-            pixelRatio: 3,
-            backgroundColor: '#ededed',
-            canvasWidth: dashboardRef.current.scrollWidth,
-            canvasHeight: dashboardRef.current.scrollHeight,
-            skipAutoScale: true,
-        });
-
-        const link = document.createElement('a');
-        link.download = 'dashboard.png';
-        link.href = dataUrl;
-        link.click();
-    };
-
     return (
         <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2 py-2">
@@ -112,14 +96,11 @@ export function DashboardView() {
 
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={exportImage}
-                        leftIcon={<Download size={15} />}
-                    >
-                        Download
-                    </Button>
+                    <DashboardDownload
+                        containerRef={dashboardRef}
+                        title="FieldOps Dashboard"
+                        fileName="fieldops-dashboard"
+                    />
                     <div className="inline-flex rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1">
                         {MODES.map((m) => {
                             const Icon = m.icon;
@@ -179,22 +160,45 @@ export function DashboardView() {
                         />
                     ) : (
                         <>
-                            <AnalyticsKpis />
+                            <div data-widget="Key Metrics">
+                                <AnalyticsKpisWidget filters={filters} />
+                            </div>
+
+                            {/* Headline health + revenue */}
                             <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                                <div className="lg:col-span-2">
-                                    <RevenueChart />
+                                <div className="min-w-0 lg:col-span-1" data-widget="SLA Gauge">
+                                    <SlaGaugeWidget filters={filters} />
                                 </div>
-                                <div className="lg:col-span-1">
-                                    <SlaTrendChart />
+                                <div className="min-w-0" data-widget="Revenue">
+                                    <RevenueWidget filters={filters} />
                                 </div>
-                                <div className="lg:col-span-1">
-                                    <TechnicianPerformanceChart />
-                                </div>
-                                <div className="lg:col-span-2">
-                                    <RegionalBreakdown />
+                                <div className="min-w-0 lg:col-span-1" data-widget="Service Types">
+                                    <ServiceTypeWidget filters={filters} />
                                 </div>
                             </div>
-                            <RegionStatusChart />
+
+                            {/* Trend + service mix */}
+                            <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
+                                <div className="min-w-0 lg:col-span-3" data-widget="SLA Trend">
+                                    <SlaTrendWidget filters={filters} />
+                                </div>
+                                <div className="min-w-0 lg:col-span-2" data-widget="Technician Performance">
+                                    <TechnicianPerformanceWidget filters={filters} />
+                                </div>
+
+                            </div>
+
+                            {/* Team + region distribution */}
+                            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+
+                                <div className="min-w-0" data-widget="Regional Breakdown">
+                                    <RegionalBreakdownWidget filters={filters} />
+                                </div>
+                                <div className="min-w-0" data-widget="Region Status">
+                                    <RegionStatusWidget filters={filters} />
+                                </div>
+                            </div>
+
                         </>
                     )}
                 </div>

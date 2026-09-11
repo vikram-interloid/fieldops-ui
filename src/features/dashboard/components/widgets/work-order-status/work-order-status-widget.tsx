@@ -1,6 +1,7 @@
 'use client';
 
 import { DashboardSection } from '../../../../../components/ui/panel/dashboard-section';
+import { ChartSkeleton } from '../../widget-skeletons';
 import { WorkOrderStatusChart } from './work-order-status-chart';
 
 import type { WorkOrderMetrics } from '@/features/dashboard/analytics';
@@ -8,10 +9,12 @@ import { WorkOrderStatusChartData } from './work-order-status.types';
 
 type Props = Readonly<{
     metrics: WorkOrderMetrics;
+    loading?: boolean;
 }>;
 
 export function WorkOrderStatusWidget({
     metrics,
+    loading = false,
 }: Props) {
     const data: WorkOrderStatusChartData[] = [
         {
@@ -37,7 +40,7 @@ export function WorkOrderStatusWidget({
             title="Work Order Status"
             subtitle="Current work order distribution"
         >
-            <WorkOrderStatusChart data={data} />
+            {loading ? <ChartSkeleton /> : <WorkOrderStatusChart data={data} />}
         </DashboardSection>
     );
 }

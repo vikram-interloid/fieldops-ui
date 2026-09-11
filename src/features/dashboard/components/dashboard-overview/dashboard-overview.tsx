@@ -21,6 +21,8 @@ export function DashboardOverview({
     filters,
 }: DashboardOverviewProps) {
     const workOrders = useWorkOrdersStore((state) => state.items);
+    const hydrated = useWorkOrdersStore((state) => state.hydrated);
+    const loading = !hydrated;
 
     // Apply active filters to all widgets
     const filtered = useMemo(
@@ -32,29 +34,42 @@ export function DashboardOverview({
 
     return (
         <>
-            <DashboardKpis filters={filters} />
-
-            <div className="grid gap-4 lg:grid-cols-3">
-                <RecentWorkOrdersWidget
-                    filters={filters}
-                />
-                <NeedsAttentionWidget
-                    overdue={metrics.overdue}
-                    critical={metrics.critical}
-                    unaccepted={metrics.unaccepted}
-                    dueToday={metrics.scheduledToday}
-                />
-                <WorkOrderStatusWidget metrics={metrics} />
+            <div data-widget="Key Metrics">
+                <DashboardKpis filters={filters} />
             </div>
 
             <div className="grid gap-4 lg:grid-cols-3">
-                <div className="lg:col-span-2">
+                <div className="min-w-0" data-widget="Recent Work Orders">
+                    <RecentWorkOrdersWidget
+                        filters={filters}
+                        loading={loading}
+                    />
+                </div>
+                <div className="min-w-0" data-widget="Needs Attention">
+                    <NeedsAttentionWidget
+                        overdue={metrics.overdue}
+                        critical={metrics.critical}
+                        unaccepted={metrics.unaccepted}
+                        dueToday={metrics.scheduledToday}
+                        loading={loading}
+                    />
+                </div>
+                <div className="min-w-0" data-widget="Work Order Status">
+                    <WorkOrderStatusWidget metrics={metrics} loading={loading} />
+                </div>
+            </div>
+
+            <div className="grid gap-4 lg:grid-cols-3">
+                <div className="lg:col-span-2" data-widget="SLA Performance">
                     <SlaPerformanceWidget />
                 </div>
 
-                <PriorityBreakdownWidget
-                    metrics={metrics}
-                />
+                <div className="min-w-0" data-widget="Priority Breakdown">
+                    <PriorityBreakdownWidget
+                        metrics={metrics}
+                        loading={loading}
+                    />
+                </div>
             </div>
         </>
     );

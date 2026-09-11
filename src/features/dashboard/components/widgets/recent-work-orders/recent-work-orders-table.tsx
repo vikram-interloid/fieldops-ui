@@ -46,7 +46,7 @@ export function RecentWorkOrdersTable({ filters }: { filters: DashboardFilters }
                                 'group flex w-full items-center gap-3 rounded-xl border px-3.5 py-3 text-left',
                                 'transition-all duration-150',
                                 order.status === 'Overdue'
-                                    ? 'border-red-100 bg-red-50/60 hover:border-red-200 hover:bg-red-50'
+                                    ? 'border-[color-mix(in_srgb,var(--danger)_35%,transparent)] bg-[color-mix(in_srgb,var(--danger)_12%,var(--surface))] hover:bg-[color-mix(in_srgb,var(--danger)_18%,var(--surface))]'
                                     : 'border-[var(--border-subtle)] bg-[var(--surface-muted)] hover:border-[var(--primary)] hover:bg-[var(--primary-soft)]',
                             )}
                         >
@@ -89,10 +89,10 @@ export function RecentWorkOrdersTable({ filters }: { filters: DashboardFilters }
 
                             {/* Right side */}
                             <div className="flex shrink-0 items-center gap-2">
-                                <Badge variant={priorityVariant[order.priority]} className="text-[10px]">
+                                <Badge dot variant={priorityVariant[order.priority]} className="text-[10px]">
                                     {order.priority}
                                 </Badge>
-                                <Badge variant={statusVariant[order.status]} className="hidden sm:inline-flex">
+                                <Badge dot variant={statusVariant[order.status]} className="hidden sm:inline-flex">
                                     {order.status}
                                 </Badge>
                                 <ChevronRight

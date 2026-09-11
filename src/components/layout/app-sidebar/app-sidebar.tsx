@@ -1,6 +1,6 @@
 'use client';
 
-import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { CircleChevronRight } from 'lucide-react/';
 
 import { navItemsForRole } from '@/config/navigation';
 import { cn } from '@/lib/cn';
@@ -16,16 +16,12 @@ export function AppSidebar() {
     const toggleSidebar = useUiStore((s) => s.toggleSidebar);
     const role = useAuthStore((s) => s.role);
     const orgType = useAuthStore((s) => s.user?.orgType);
-    // Use the default role until mounted to match server-rendered markup.
+
     const items = navItemsForRole(
         mounted ? role : 'admin',
         mounted ? orgType : undefined,
     );
 
-    // Inline transitions: a global `html.theme-ready *` rule sets a `transition`
-    // shorthand on every element (higher specificity than utility classes),
-    // which would otherwise override these and make the width snap instantly.
-    // Inline styles win, so the collapse/expand actually eases.
     const ease = 'cubic-bezier(0.4, 0, 0.2, 1)';
     const widthTransition = `width 380ms ${ease}`;
     const labelTransition = `max-width 380ms ${ease}, opacity 300ms ${ease}`;
@@ -37,14 +33,11 @@ export function AppSidebar() {
                 transition: widthTransition,
             }}
             className="
-                relative flex h-screen shrink-0 flex-col overflow-hidden
+                relative z-30 flex h-screen shrink-0 flex-col
                 bg-transparent text-white
             "
         >
-            {/* Brand — logo stays put (constant left padding, no justify/gap
-                toggle) so it never drifts or scales while the width animates. */}
             <div className="flex items-center px-3.5 py-6">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                     src="/Fieldops_logo.png"
                     alt="FieldOps"
@@ -67,27 +60,30 @@ export function AppSidebar() {
                 </div>
             </div>
 
-            {/* Collapse toggle */}
             <button
                 onClick={toggleSidebar}
                 aria-label="Toggle sidebar"
                 className="
-                    absolute -right-3 top-8 z-20
-                    flex h-6 w-6 items-center justify-center
-                    rounded-2xl bg-[var(--surface)]
-                    text-[var(--text-secondary)] shadow-md
-                    ring-1 ring-[var(--border)]
-                    transition-colors hover:text-[var(--primary)]
+                    absolute -right-3.5 top-14 z-40
+                    flex h-7 w-7 items-center justify-center
+                    rounded-full
+                    bg-[linear-gradient(90deg,var(--surface)_0_50%,var(--sidebar)_50%_100%)]
+                    shadow-md ring-1 ring-(--border)
+                    transition-transform duration-200 hover:scale-110
                 "
             >
-                {collapsed ? (
-                    <PanelLeftOpen size={14} />
-                ) : (
-                    <PanelLeftClose size={14} />
-                )}
+                <span className="text-black">
+                    <CircleChevronRight
+                        size={20}
+                        strokeWidth={2.5}
+                        className={cn(
+                            " bg-white rounded-4xl p-[2px]",
+                            collapsed ? "rotate-0" : "rotate-180"
+                        )}
+                    />
+                </span>
             </button>
 
-            {/* Navigation */}
             <nav className="flex flex-1 flex-col gap-1.5 px-3 py-2">
                 {items.map((item) => (
                     <SidebarItems
@@ -98,7 +94,6 @@ export function AppSidebar() {
                 ))}
             </nav>
 
-            {/* User card */}
             <div className="border-t border-white/10 p-3">
                 <div
                     className={cn(

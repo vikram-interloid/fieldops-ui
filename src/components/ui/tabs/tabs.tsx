@@ -24,14 +24,27 @@ function useTabs() {
 
 export function Tabs({
     defaultValue,
+    value: controlledValue,
+    onValueChange,
     children,
     className,
 }: {
     defaultValue: string;
+    /** Pass with `onValueChange` to drive the active tab from the parent. */
+    value?: string;
+    onValueChange?: (value: string) => void;
     children: ReactNode;
     className?: string;
 }) {
-    const [value, setValue] = useState(defaultValue);
+    const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
+    const isControlled = controlledValue !== undefined;
+    const value = isControlled ? controlledValue : uncontrolledValue;
+
+    const setValue = (next: string) => {
+        if (!isControlled) setUncontrolledValue(next);
+        onValueChange?.(next);
+    };
+
     return (
         <TabsContext.Provider value={{ value, setValue }}>
             <div className={className}>{children}</div>

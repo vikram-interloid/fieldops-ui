@@ -13,6 +13,9 @@
     --surface-secondary: #e5e7eb;
     --surface-muted: #f8fafc;
     --surface-hover: #f4f7fb;
+    --surface-container: #e2e4e6;
+    --surface-th: #ffffff;
+    --surface-tr: #e2e4e6;
 
     /* Form fields */
     --field: #f1f4f9;
@@ -31,8 +34,9 @@
     --success: #22c55e;
     --warning: #f59e0b;
     --danger: #ef4444;
+    --info: #3b82f6;
 
-        /* Chart colors */
+    /* Chart colors */
     --chart-open: #3b82f6;
     --chart-progress: #f59e0b;
     --chart-completed: #22c55e;
@@ -43,4 +47,5 @@
     --border: rgba(15, 23, 42, 0.12);
     --border-subtle: rgba(15, 23, 42, 0.07);
     --border-primary: rgb(210, 210, 210);
+    --sidebar-collapse-bg: black;
 }

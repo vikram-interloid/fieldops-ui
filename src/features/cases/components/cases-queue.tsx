@@ -47,7 +47,15 @@ function byRecency(a: ServiceCase, b: ServiceCase) {
     );
 }
 
-function CaseActions({ c }: { c: ServiceCase }) {
+function CaseActions({
+    c,
+    compact = false,
+}: {
+    c: ServiceCase;
+    /** In the table, keep the actions on one right-aligned line so columns
+        line up across rows; the featured cards are free to wrap. */
+    compact?: boolean;
+}) {
     const setStatus = useCasesStore((s) => s.setStatus);
     const [detailOpen, setDetailOpen] = useState(false);
     const terminal = c.status === 'Converted' || c.status === 'Rejected';
@@ -62,7 +70,12 @@ function CaseActions({ c }: { c: ServiceCase }) {
           : 'Assign operator';
 
     return (
-        <div className="flex shrink-0 flex-wrap gap-2">
+        <div
+            className={cn(
+                'flex shrink-0 gap-2',
+                compact ? 'flex-nowrap items-center justify-end' : 'flex-wrap',
+            )}
+        >
             <Button
                 size="sm"
                 variant="ghost"
@@ -311,6 +324,7 @@ export function CasesQueue() {
                                     </td>
                                     <td className="px-4 py-3">
                                         <Badge
+                                            dot
                                             variant={priorityVariant[c.priority]}
                                         >
                                             {c.priority}
@@ -318,6 +332,7 @@ export function CasesQueue() {
                                     </td>
                                     <td className="px-4 py-3">
                                         <Badge
+                                            dot
                                             variant={
                                                 caseStatusVariant[c.status]
                                             }
@@ -336,10 +351,8 @@ export function CasesQueue() {
                                             </span>
                                         )}
                                     </td>
-                                    <td className="px-4 py-3">
-                                        <div className="flex justify-end">
-                                            <CaseActions c={c} />
-                                        </div>
+                                    <td className="whitespace-nowrap px-4 py-3 text-right">
+                                        <CaseActions c={c} compact />
                                     </td>
                                 </tr>
                             ))}

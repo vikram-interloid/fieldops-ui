@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 
 import type { WorkOrder } from '@/features/work-orders/data/work-orders';
 import { useSlaStore } from '@/store/sla-store';
+import { mergeSlaTargets, useSettingsStore } from '@/store/settings-store';
 
 import {
     computeSla,
@@ -14,7 +15,14 @@ import {
 /** Live resolution-SLA countdown + status pill for a work order. Ticks every second. */
 export function SlaTimer({ workOrder }: { workOrder: WorkOrder }) {
     const policyFor = useSlaStore((s) => s.policyFor);
-    const policy = policyFor(workOrder.priority);
+    const customerSla = useSettingsStore((s) => s.customerSla);
+    // Apply a per-customer SLA override (Settings → Customer SLA) on top of the
+    // global priority policy; undefined override fields inherit the global.
+    const override = customerSla[workOrder.customer]?.[workOrder.priority];
+    const merged = mergeSlaTargets(policyFor(workOrder.priority), override);
+    const policy = merged
+        ? { priority: workOrder.priority, ...merged }
+        : undefined;
     const [now, setNow] = useState(() => Date.now());
 
     const isLive = !workOrder.resolvedAt && !workOrder.slaPausedAt;

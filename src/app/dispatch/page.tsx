@@ -1,15 +1,24 @@
 'use client';
 
 import { useState } from 'react';
-import { Users } from 'lucide-react';
+import { CalendarRange, LayoutGrid, MapPin, Users, Wand2 } from 'lucide-react';
 
 import { PageContainer } from '@/components/layout/page-container';
 import { PageHeader } from '@/components/layout/page-header';
+import { ViewToggle } from '@/components/ui/view-toggle';
 import { DispatchBoard } from '@/features/dispatch/components/dispatch-board';
+import { AutoScheduleView } from '@/features/dispatch/components/auto-schedule-view';
+import { TimelineBoard } from '@/features/dispatch/components/timeline-board';
 import { TechnicianAvailability } from '@/features/dispatch/components/technician-availability';
+import { WorkOrdersMap } from '@/features/work-orders/components/work-orders-map';
+import { useWorkOrdersStore } from '@/store/work-orders-store';
 
 export default function DispatchPage() {
     const [availabilityOpen, setAvailabilityOpen] = useState(true);
+    const [view, setView] = useState<'board' | 'timeline' | 'map' | 'auto'>(
+        'board',
+    );
+    const items = useWorkOrdersStore((s) => s.items);
 
     return (
         <PageContainer>
@@ -17,11 +26,31 @@ export default function DispatchPage() {
                 <PageHeader
                     title="Dispatch"
                     description="Drag a job between columns to reschedule it, or assign a technician from its menu."
+                    action={
+                        <ViewToggle
+                            value={view}
+                            onChange={setView}
+                            options={[
+                                { value: 'board', label: 'Board', icon: LayoutGrid },
+                                { value: 'timeline', label: 'Timeline', icon: CalendarRange },
+                                { value: 'auto', label: 'Auto-schedule', icon: Wand2 },
+                                { value: 'map', label: 'Map', icon: MapPin },
+                            ]}
+                        />
+                    }
                 />
 
                 <div className="flex flex-col gap-6 2xl:flex-row">
                     <div className="min-w-0 flex-1">
-                        <DispatchBoard />
+                        {view === 'board' && <DispatchBoard />}
+                        {view === 'timeline' && <TimelineBoard />}
+                        {view === 'auto' && <AutoScheduleView />}
+                        {view === 'map' && (
+                            <WorkOrdersMap
+                                workOrders={items}
+                                className="h-[calc(100vh-12rem)] min-h-[420px]"
+                            />
+                        )}
                     </div>
 
                     {availabilityOpen ? (

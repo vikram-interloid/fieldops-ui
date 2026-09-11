@@ -98,7 +98,7 @@ export function CustomersTable() {
                     filterOptions: CONTRACT_TYPES,
                 },
                 cell: ({ row }) => (
-                    <Badge variant={contractVariant[row.original.contractType]}>
+                    <Badge dot variant={contractVariant[row.original.contractType]}>
                         {row.original.contractType}
                     </Badge>
                 ),
@@ -127,7 +127,7 @@ export function CustomersTable() {
                     filterOptions: CUSTOMER_STATUSES,
                 },
                 cell: ({ row }) => (
-                    <Badge variant={statusVariant[row.original.status]}>
+                    <Badge dot variant={statusVariant[row.original.status]}>
                         {row.original.status}
                     </Badge>
                 ),

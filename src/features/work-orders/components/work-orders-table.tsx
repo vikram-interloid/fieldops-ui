@@ -1,8 +1,8 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
-import type { ColumnDef } from '@tanstack/react-table';
+import type { ColumnDef, ColumnFiltersState } from '@tanstack/react-table';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -23,6 +23,12 @@ import {
     type WorkOrder,
 } from '../data/work-orders';
 import { priorityVariant, statusVariant } from '../lib/badges';
+import { slaRisk } from '@/features/dispatch/lib/scheduling';
+import {
+    SlaRiskChip,
+    SLA_RISK_LABEL,
+    SLA_RISK_ORDER,
+} from '@/features/dispatch/components/sla-risk-badge';
 import { WorkOrderFormDialog } from './work-order-form-dialog';
 import { WorkOrderRowActions } from './work-order-row-actions';
 
@@ -41,6 +47,10 @@ const WORK_ORDER_VIEWS: SavedView[] = [
     statusView('Completed', ['Completed']),
 ];
 
+/** Open the grid on the "Active" view by default. */
+const DEFAULT_WORK_ORDER_FILTERS =
+    WORK_ORDER_VIEWS[1].value as ColumnFiltersState;
+
 export function WorkOrdersTable() {
     const mounted = useMounted();
     const items = useWorkOrdersStore((s) => s.items);
@@ -48,6 +58,14 @@ export function WorkOrdersTable() {
     const remove = useWorkOrdersStore((s) => s.remove);
     const customers = useCustomersStore((s) => s.items);
     const technicians = useTechniciansStore((s) => s.items);
+
+    // Stable reference clock for SLA-risk classification (reading Date.now()
+    // during render is impure), captured once after mount.
+    const [now, setNow] = useState(0);
+    useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- one-shot clock capture after mount
+        setNow(Date.now());
+    }, []);
 
     const columns = useMemo<ColumnDef<WorkOrder>[]>(() => {
         const customerByName = (name: string) =>
@@ -97,7 +115,7 @@ export function WorkOrdersTable() {
                     filterOptions: WORK_ORDER_PRIORITIES,
                 },
                 cell: ({ row }) => (
-                    <Badge variant={priorityVariant[row.original.priority]}>
+                    <Badge dot variant={priorityVariant[row.original.priority]}>
                         {row.original.priority}
                     </Badge>
                 ),
@@ -121,7 +139,7 @@ export function WorkOrdersTable() {
                     filterOptions: WORK_ORDER_STATUSES,
                 },
                 cell: ({ row }) => (
-                    <Badge variant={statusVariant[row.original.status]}>
+                    <Badge dot variant={statusVariant[row.original.status]}>
                         {row.original.status}
                     </Badge>
                 ),
@@ -134,6 +152,23 @@ export function WorkOrdersTable() {
                     <span className="text-[var(--text-secondary)]">
                         {getValue<string>()}
                     </span>
+                ),
+            },
+            {
+                id: 'slaRisk',
+                header: 'SLA Risk',
+                accessorFn: (wo) => SLA_RISK_LABEL[slaRisk(wo, now).tier],
+                meta: {
+                    filterVariant: 'enum',
+                    filterLabel: 'SLA Risk',
+                    filterOptions: SLA_RISK_ORDER.map((t) => SLA_RISK_LABEL[t]),
+                    columnLabel: 'SLA Risk',
+                },
+                // Sort by urgency (rank), not the label alphabetically.
+                sortingFn: (a, b) =>
+                    slaRisk(a.original, now).rank - slaRisk(b.original, now).rank,
+                cell: ({ row }) => (
+                    <SlaRiskChip risk={slaRisk(row.original, now)} showTime />
                 ),
             },
             {
@@ -238,42 +273,42 @@ export function WorkOrdersTable() {
                 ),
             },
         ];
-    }, [customers, technicians]);
+    }, [customers, technicians, now]);
 
     return (
         <DataTable
             columns={columns}
             data={mounted ? items : []}
             loading={!mounted || (loading && items.length === 0)}
-            // views={WORK_ORDER_VIEWS}
-            // viewsKey="work-orders"
-            // searchPlaceholder="Search work orders..."
+            views={WORK_ORDER_VIEWS}
+            viewsKey="work-orders"
+            initialFilters={DEFAULT_WORK_ORDER_FILTERS}
+            searchPlaceholder="Search work orders..."
             recordLabel="work order"
             getRowId={(wo) => wo.id}
-            // onDeleteSelected={(rows) => rows.forEach((r) => remove(r.id))}
-            // exportFileName="work-orders.csv"
-            // exportColumns={[
-            //     { key: 'id', label: 'WO #' },
-            //     { key: 'customer', label: 'Customer' },
-            //     { key: 'serviceType', label: 'Service Type' },
-            //     { key: 'priority', label: 'Priority' },
-            //     { key: 'technician', label: 'Technician' },
-            //     { key: 'status', label: 'Status' },
-            //     { key: 'due', label: 'SLA Due' },
-            // ]}
-            // actions={
-            //     <WorkOrderFormDialog
-            //         trigger={
-            //             <Button 
-            //             size="sm"
-            //             leftIcon={<Plus size={15} />}
-            //             >
-                            
-            //                 New Work Order
-            //             </Button>
-            //         }
-            //     />
-            // }
+            onDeleteSelected={(rows) => rows.forEach((r) => remove(r.id))}
+            exportFileName="work-orders.csv"
+            exportColumns={[
+                { key: 'id', label: 'WO #' },
+                { key: 'customer', label: 'Customer' },
+                { key: 'serviceType', label: 'Service Type' },
+                { key: 'priority', label: 'Priority' },
+                { key: 'technician', label: 'Technician' },
+                { key: 'status', label: 'Status' },
+                { key: 'due', label: 'SLA Due' },
+            ]}
+            actions={
+                <WorkOrderFormDialog
+                    trigger={
+                        <Button
+                            size="sm"
+                            leftIcon={<Plus size={15} />}
+                        >
+                            New Work Order
+                        </Button>
+                    }
+                />
+            }
             emptyMessage="No work orders match your filters."
         />
     );

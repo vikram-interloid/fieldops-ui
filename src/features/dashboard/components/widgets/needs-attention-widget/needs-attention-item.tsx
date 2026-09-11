@@ -8,68 +8,70 @@ type Props = Readonly<{
     item: Item;
 }>;
 
+/**
+ * Compact list row styled to match the Recent Work Orders widget: a left icon
+ * chip, title + description, and the count on the right. Severity is carried by
+ * the icon/count colour and a soft outline rather than a filled background.
+ */
+const SEVERITY: Record<
+    Item['severity'],
+    { border: string; ring: string; text: string; hover: string }
+> = {
+    danger: {
+        border: 'border-[color-mix(in_srgb,var(--danger)_35%,transparent)]',
+        ring: 'ring-[color-mix(in_srgb,var(--danger)_45%,transparent)]',
+        text: 'text-[var(--danger)]',
+        hover: 'hover:bg-[color-mix(in_srgb,var(--danger)_10%,var(--surface))]',
+    },
+    warning: {
+        border: 'border-[color-mix(in_srgb,var(--warning)_35%,transparent)]',
+        ring: 'ring-[color-mix(in_srgb,var(--warning)_45%,transparent)]',
+        text: 'text-[var(--warning)]',
+        hover: 'hover:bg-[color-mix(in_srgb,var(--warning)_10%,var(--surface))]',
+    },
+    info: {
+        border: 'border-[color-mix(in_srgb,var(--info)_35%,transparent)]',
+        ring: 'ring-[color-mix(in_srgb,var(--info)_45%,transparent)]',
+        text: 'text-[var(--info)]',
+        hover: 'hover:bg-[color-mix(in_srgb,var(--info)_10%,var(--surface))]',
+    },
+};
+
 export function NeedsAttentionItem({ item }: Props) {
     const Icon = item.icon;
+    const meta = SEVERITY[item.severity];
 
     return (
         <div
             className={cn(
-                'flex items-center justify-between rounded-lg border p-4',
-                item.severity === 'danger' &&
-                'border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-950/30',
-
-                item.severity === 'warning' &&
-                'border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/30',
-
-                item.severity === 'info' &&
-                'border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-950/30',
+                'group flex flex-1 items-center gap-3 rounded-xl border bg-[var(--surface-muted)]',
+                'px-3.5 py-3 transition-all duration-150',
+                meta.border,
+                meta.hover,
             )}
         >
-            <div className="flex items-center gap-3">
-                <div
-                    className={cn(
-                        'flex h-10 w-10 items-center justify-center rounded-lg',
-
-                        item.severity === 'danger' &&
-                        'bg-red-100 text-red-600',
-
-                        item.severity === 'warning' &&
-                        'bg-amber-100 text-amber-600',
-
-                        item.severity === 'info' &&
-                        'bg-blue-100 text-blue-600',
-                    )}
-                >
-                    <Icon className="size-5" />
-                </div>
-
-                <div className="min-w-0 flex-1">
-                    <p className="font-semibold text-[var(--text-primary)]">
-                        {item.title}
-                    </p>
-
-                    <p className="text-sm text-[var(--text-secondary)]">
-                        {item.description}
-                    </p>
-                </div>
-            </div>
-
-            <div
+            <span
                 className={cn(
-                    'flex h-10 min-w-10 items-center justify-center rounded-full px-3 text-lg font-bold',
-
-                    item.severity === 'danger' &&
-                    'bg-red-100 text-red-700',
-
-                    item.severity === 'warning' &&
-                    'bg-amber-100 text-amber-700',
-
-                    item.severity === 'info' &&
-                    'bg-blue-100 text-blue-700',
+                    'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ring-1',
+                    meta.ring,
+                    meta.text,
                 )}
             >
-                {item.value}
+                <Icon className="size-4" />
+            </span>
+
+            <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                    {item.title}
+                </p>
+                <p className="truncate text-xs text-[var(--text-secondary)]">
+                    {item.description}
+                </p>
             </div>
+
+            <span className={cn('shrink-0 text-lg font-bold tabular-nums', meta.text)}>
+                {item.value}
+            </span>
         </div>
     );
 }

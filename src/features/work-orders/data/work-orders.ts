@@ -26,6 +26,19 @@ export type WorkOrderStatus = (typeof WORK_ORDER_STATUSES)[number];
 export type WorkOrderPriority = (typeof WORK_ORDER_PRIORITIES)[number];
 export type ServiceType = (typeof SERVICE_TYPES)[number];
 
+/** Service site attached to a work order — the mappable location. */
+export type WorkOrderSite = {
+    id: string;
+    name: string;
+    address?: string;
+    city?: string;
+    state?: string;
+    postalCode?: string;
+    country?: string;
+    lat?: number;
+    lng?: number;
+};
+
 export type WorkOrder = {
     id: string;
     workOrderNo: string
@@ -43,8 +56,14 @@ export type WorkOrder = {
     estimatedHours?: number;
     description?: string;
     accepted?: boolean;
+    /**
+     * Legacy display coordinates from the placeholder map — NOT real
+     * geo positions. Use `site.lat`/`site.lng` for mapping.
+     */
     lat?: number;
     lng?: number;
+    /** Service site: the address and geocoded position to plot. */
+    site?: WorkOrderSite;
     createdAt: string;
     respondedAt?: string;
     resolvedAt?: string;

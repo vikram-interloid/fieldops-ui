@@ -1,16 +1,23 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Building2, MapPin, Navigation, Warehouse } from 'lucide-react';
 
 import { autoGridStyle } from '@/components/ui/auto-grid';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
+import { GoogleMap, type MapMarker } from '@/components/ui/google-map';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StatCard } from '@/components/ui/stat-card';
+import { buildSiteGeoIndex } from '@/features/work-orders/lib/work-order-location';
 import { useMounted } from '@/hooks/use-mounted';
 import { locationsService, type OrgLocation } from '@/services/locations.service';
 import { useCustomersStore } from '@/store/customers-store';
+import { useWorkOrdersStore } from '@/store/work-orders-store';
+
+function escapeHtml(value: string): string {
+    return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
 
 const typeLabel: Record<string, string> = {
     hq: 'Headquarters',
@@ -23,8 +30,45 @@ const typeLabel: Record<string, string> = {
 export function LocationsView() {
     const mounted = useMounted();
     const customers = useCustomersStore((s) => s.items);
+    const workOrders = useWorkOrdersStore((s) => s.items);
     const [facilities, setFacilities] = useState<OrgLocation[]>([]);
     const [loading, setLoading] = useState(true);
+
+    // Facilities carry their own coordinates; customer sites don't, so they
+    // borrow a position from a work order at the same site.
+    const markers = useMemo<MapMarker[]>(() => {
+        const geo = buildSiteGeoIndex(workOrders);
+        const out: MapMarker[] = [];
+
+        for (const f of facilities) {
+            if (typeof f.lat !== 'number' || typeof f.lng !== 'number') continue;
+            out.push({
+                id: `facility-${f.id}`,
+                lat: f.lat,
+                lng: f.lng,
+                title: f.name,
+                color: '#0f766e',
+                infoHtml: `<div style="font-family:system-ui,sans-serif"><strong>${escapeHtml(f.name)}</strong><br/>${escapeHtml([f.address, f.city].filter(Boolean).join(', '))}</div>`,
+            });
+        }
+
+        for (const c of customers) {
+            for (const l of c.locations ?? []) {
+                const coords = geo.bySite(l.name, l.city);
+                if (!coords) continue;
+                out.push({
+                    id: `site-${l.id}`,
+                    lat: coords.lat,
+                    lng: coords.lng,
+                    title: l.name,
+                    color: '#0369a1',
+                    infoHtml: `<div style="font-family:system-ui,sans-serif"><strong>${escapeHtml(l.name)}</strong><br/>${escapeHtml(c.name)}<br/>${escapeHtml([l.address, l.city].filter(Boolean).join(', '))}</div>`,
+                });
+            }
+        }
+
+        return out;
+    }, [facilities, customers, workOrders]);
 
     useEffect(() => {
         let active = true;
@@ -74,6 +118,14 @@ export function LocationsView() {
                     value={String(deliveryPointCount)}
                     icon={Navigation}
                 />
+            </div>
+
+            {/* Network map — facilities plus service sites with known coordinates */}
+            <div className="space-y-2">
+                <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+                    Network map
+                </h3>
+                <GoogleMap markers={markers} className="min-h-[380px]" />
             </div>
 
             {/* Org facilities */}

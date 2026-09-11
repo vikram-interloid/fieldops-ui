@@ -1,6 +1,7 @@
 'use client';
 
-import { DollarSign, Smile, ShieldCheck, Timer, ClipboardCheck, Users } from 'lucide-react';
+import { ShieldCheck, Timer, ClipboardCheck, Users } from 'lucide-react';
+import { useEffect, useMemo } from 'react';
 
 import { StatCard } from '@/components/ui/stat-card';
 import { FadeItem, Stagger } from '@/components/ui/motion';
@@ -8,16 +9,29 @@ import { autoGridStyle } from '@/components/ui/auto-grid';
 import { useWorkOrdersStore } from '@/store/work-orders-store';
 import { useSlaStore } from '@/store/sla-store';
 import { getWorkOrderMetrics } from '@/features/dashboard/analytics';
-import { useEffect } from 'react';
+import {
+    matchesFilters,
+    type DashboardFilters,
+} from '@/features/dashboard/components/dashboard-filters';
 
-export function AnalyticsKpis() {
-    const workOrders = useWorkOrdersStore((s) => s.items);
+type Props = Readonly<{
+    filters?: DashboardFilters;
+}>;
+
+export function AnalyticsKpisWidget({ filters }: Props) {
+    const rawWorkOrders = useWorkOrdersStore((s) => s.items);
     const summary = useSlaStore((s) => s.summary);
     const fetchSummary = useSlaStore((s) => s.fetchSummary);
 
     useEffect(() => {
         void fetchSummary();
     }, [fetchSummary]);
+
+    const workOrders = useMemo(() => {
+        return filters
+            ? rawWorkOrders.filter((o) => matchesFilters(o, filters))
+            : rawWorkOrders;
+    }, [rawWorkOrders, filters]);
 
     const metrics = getWorkOrderMetrics(workOrders);
 
@@ -42,7 +56,7 @@ export function AnalyticsKpis() {
         workOrders.map((o) => o.technician).filter(Boolean),
     ).size;
 
-    const slaCompliance = summary?.compliance ?? metrics.slaPercentage;
+    const slaCompliance = summary && !filters ? summary.compliance : metrics.slaPercentage;
 
     const kpis = [
         {

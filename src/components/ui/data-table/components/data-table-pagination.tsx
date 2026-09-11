@@ -45,12 +45,12 @@ export function DataTablePagination<T extends object>({
                                 flex
                                 h-9
                                 items-center
-                                gap-1.5
+                                gap-2
                                 rounded-lg
                                 border
                                 border-[var(--border)]
                                 bg-[var(--surface)]
-                                px-3
+                                px-2
                                 py-1
                                 text-sm
                                 font-medium
@@ -65,7 +65,7 @@ export function DataTablePagination<T extends object>({
                             <ChevronDown size={14} className="text-[var(--text-secondary)]" />
                         </button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start" className="min-w-24">
+                    <DropdownMenuContent align="start" className="min-w-12 px-1">
                         {PAGE_SIZES.map((size) => (
                             <DropdownMenuItem
                                 key={size}
@@ -73,9 +73,9 @@ export function DataTablePagination<T extends object>({
                                 className="justify-between"
                             >
                                 <span>{size}</span>
-                                {pageSize === size && (
+                                {/* {pageSize === size && (
                                     <Check size={14} className="text-[var(--primary)]" />
-                                )}
+                                )} */}
                             </DropdownMenuItem>
                         ))}
                     </DropdownMenuContent>

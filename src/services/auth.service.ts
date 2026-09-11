@@ -18,6 +18,7 @@ function toSession(res: AuthApiResponse): AuthSession {
         firstName: res.user.firstName,
         lastName: res.user.lastName,
         email: res.user.email,
+        avatarUrl: res.user.avatarUrl ?? undefined,
         customerName: res.user.customerName ?? undefined,
         technicianName: res.user.technicianName ?? undefined,
         orgType:

@@ -43,6 +43,18 @@ type WorkOrderApi = {
     customer?: { name: string } | null;
     technician?: { name: string } | null;
     asset?: { name: string } | null;
+    locationId?: string | null;
+    site?: {
+        id: string;
+        name: string;
+        address?: string | null;
+        city?: string | null;
+        state?: string | null;
+        postalCode?: string | null;
+        country?: string | null;
+        lat?: number | null;
+        lng?: number | null;
+    } | null;
 };
 
 /** Mirrors what the create/edit form (and store.add) accepts: names, not ids. */
@@ -69,7 +81,20 @@ function fromApi(w: WorkOrderApi): WorkOrder {
         accepted: w.accepted,
         lat: w.lat ?? undefined,
         lng: w.lng ?? undefined,
-        createdAt: w.createdAt ?? undefined,
+        site: w.site
+            ? {
+                  id: w.site.id,
+                  name: w.site.name,
+                  address: w.site.address ?? undefined,
+                  city: w.site.city ?? undefined,
+                  state: w.site.state ?? undefined,
+                  postalCode: w.site.postalCode ?? undefined,
+                  country: w.site.country ?? undefined,
+                  lat: w.site.lat ?? undefined,
+                  lng: w.site.lng ?? undefined,
+              }
+            : undefined,
+        createdAt: w.createdAt ?? '',
         respondedAt: w.respondedAt ?? undefined,
         resolvedAt: w.resolvedAt ?? undefined,
         slaPausedAt: w.slaPausedAt ?? undefined,
@@ -77,20 +102,20 @@ function fromApi(w: WorkOrderApi): WorkOrder {
     };
 }
 
-/** Resolves a customer name to its numeric id via the customers store. */
-function resolveCustomerId(name: string): number | undefined {
+/** Resolves a customer name to its (UUID) id via the customers store. */
+function resolveCustomerId(name: string): string | undefined {
     const match = useCustomersStore
         .getState()
         .items.find((c) => c.name === name);
-    return match ? Number(match.id) : undefined;
+    return match?.id;
 }
 
-/** Resolves a technician name to its numeric id via the technicians store. */
-function resolveTechnicianId(name: string): number | undefined {
+/** Resolves a technician name to its (UUID) id via the technicians store. */
+function resolveTechnicianId(name: string): string | undefined {
     const match = useTechniciansStore
         .getState()
         .items.find((t) => t.name === name);
-    return match ? Number(match.id) : undefined;
+    return match?.id;
 }
 
 /** Builds the API payload: scalar fields + resolved ids, dropping empty strings and name fields. */

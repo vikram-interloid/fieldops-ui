@@ -1,7 +1,18 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Building2, MapPin, Warehouse } from 'lucide-react';
+import {
+    Bell,
+    Building2,
+    CalendarClock,
+    Gauge,
+    MapPin,
+    ShieldCheck,
+    TrendingUp,
+    User,
+    UserCog,
+    Warehouse,
+} from 'lucide-react';
 
 import {
     locationsService,
@@ -11,12 +22,11 @@ import { type SlaPolicy } from '@/services/sla.service';
 import { useSlaStore } from '@/store/sla-store';
 
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { FormField } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { cn } from '@/lib/cn';
 import { useMounted } from '@/hooks/use-mounted';
 import { useAuthStore } from '@/store/auth-store';
 import {
@@ -24,31 +34,11 @@ import {
     type NotificationPrefs,
 } from '@/store/settings-store';
 
-function SectionShell({
-    title,
-    description,
-    children,
-}: {
-    title: string;
-    description: string;
-    children: React.ReactNode;
-}) {
-    return (
-        <Card className="max-w-2xl">
-            <div className="space-y-6">
-                <div>
-                    <h3 className="text-lg font-semibold text-[var(--text-primary)]">
-                        {title}
-                    </h3>
-                    <p className="text-sm text-[var(--text-secondary)]">
-                        {description}
-                    </p>
-                </div>
-                {children}
-            </div>
-        </Card>
-    );
-}
+import { SectionShell } from './section-shell';
+import { CustomerSlaTab } from './customer-sla-tab';
+import { BusinessHoursTab } from './business-hours-tab';
+import { EscalationTab } from './escalation-tab';
+import { SecurityTab } from './security-tab';
 
 function ProfileTab() {
     const user = useAuthStore((s) => s.user);
@@ -326,7 +316,12 @@ export function SettingsTabs() {
     const mounted = useMounted();
 
     if (!mounted) {
-        return <Skeleton className="h-[420px] w-full max-w-2xl" />;
+        return (
+            <div className="space-y-5">
+                <Skeleton className="h-14 w-full" />
+                <Skeleton className="h-[420px] w-full" />
+            </div>
+        );
     }
 
     return (
@@ -347,6 +342,7 @@ function SlaTab() {
     }, [policies.length, fetchPolicies]);
 
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- sync editable draft when the saved policies change
         setDraft(policies);
     }, [policies]);
 
@@ -433,28 +429,125 @@ function SlaTab() {
     );
 }
 
-function SettingsTabsInner() {
-    return (
-        <Tabs defaultValue="profile" className="space-y-6">
-            <TabsList>
-                <TabsTrigger value="profile">Profile</TabsTrigger>
-                <TabsTrigger value="organization">Organization</TabsTrigger>
-                <TabsTrigger value="sla">SLA</TabsTrigger>
-                <TabsTrigger value="notifications">Notifications</TabsTrigger>
-            </TabsList>
+type SettingsSection = {
+    id: string;
+    label: string;
+    group: 'Account' | 'Service levels' | 'Workspace';
+    Icon: typeof User;
+    render: () => React.ReactNode;
+};
 
-            <TabsContent value="profile">
-                <ProfileTab />
-            </TabsContent>
-            <TabsContent value="organization">
-                <OrganizationTab />
-            </TabsContent>
-            <TabsContent value="sla">
-                <SlaTab />
-            </TabsContent>
-            <TabsContent value="notifications">
-                <NotificationsTab />
-            </TabsContent>
-        </Tabs>
+const SECTIONS: SettingsSection[] = [
+    {
+        id: 'profile',
+        label: 'Profile',
+        group: 'Account',
+        Icon: User,
+        render: () => <ProfileTab />,
+    },
+    {
+        id: 'organization',
+        label: 'Organization',
+        group: 'Account',
+        Icon: Building2,
+        render: () => <OrganizationTab />,
+    },
+    {
+        id: 'sla',
+        label: 'SLA policies',
+        group: 'Service levels',
+        Icon: Gauge,
+        render: () => <SlaTab />,
+    },
+    {
+        id: 'customer-sla',
+        label: 'Customer SLA',
+        group: 'Service levels',
+        Icon: UserCog,
+        render: () => <CustomerSlaTab />,
+    },
+    {
+        id: 'business-hours',
+        label: 'Business hours',
+        group: 'Service levels',
+        Icon: CalendarClock,
+        render: () => <BusinessHoursTab />,
+    },
+    {
+        id: 'escalation',
+        label: 'Escalation',
+        group: 'Service levels',
+        Icon: TrendingUp,
+        render: () => <EscalationTab />,
+    },
+    {
+        id: 'security',
+        label: 'Security & access',
+        group: 'Workspace',
+        Icon: ShieldCheck,
+        render: () => <SecurityTab />,
+    },
+    {
+        id: 'notifications',
+        label: 'Notifications',
+        group: 'Workspace',
+        Icon: Bell,
+        render: () => <NotificationsTab />,
+    },
+];
+
+const SECTION_GROUPS: SettingsSection['group'][] = [
+    'Account',
+    'Service levels',
+    'Workspace',
+];
+
+function SettingsTabsInner() {
+    const [active, setActive] = useState<string>('profile');
+    const current = SECTIONS.find((s) => s.id === active) ?? SECTIONS[0];
+
+    return (
+        <div className="space-y-5">
+            {/* Top segmented navigator — grouped, full width, scrolls on overflow */}
+            <div className="overflow-x-auto">
+                <div className="flex w-max min-w-full items-stretch gap-1 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-1.5">
+                    {SECTION_GROUPS.map((group, groupIndex) => (
+                        <div key={group} className="flex items-center gap-1">
+                            {groupIndex > 0 && (
+                                <span
+                                    aria-hidden
+                                    className="mx-1 h-6 w-px shrink-0 bg-[var(--border-subtle)]"
+                                />
+                            )}
+                            {SECTIONS.filter((s) => s.group === group).map(
+                                (section) => {
+                                    const isActive = section.id === active;
+                                    return (
+                                        <button
+                                            key={section.id}
+                                            type="button"
+                                            title={`${group} · ${section.label}`}
+                                            onClick={() => setActive(section.id)}
+                                            className={cn(
+                                                'flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition-colors',
+                                                isActive
+                                                    ? 'bg-[var(--primary)] text-white shadow-sm'
+                                                    : 'text-[var(--text-secondary)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)]',
+                                            )}
+                                        >
+                                            <section.Icon size={16} />
+                                            {section.label}
+                                        </button>
+                                    );
+                                },
+                            )}
+                        </div>
+                    ))}
+                </div>
+            </div>
+
+            {/* Content — full width */}
+            <div className="min-w-0">{current.render()}</div>
+        </div>
     );
 }

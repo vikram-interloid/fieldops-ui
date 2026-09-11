@@ -134,7 +134,7 @@ export function AssetsTable() {
                     filterOptions: ASSET_STATUSES,
                 },
                 cell: ({ row }) => (
-                    <Badge variant={statusVariant[row.original.status]}>
+                    <Badge dot variant={statusVariant[row.original.status]}>
                         {row.original.status}
                     </Badge>
                 ),

@@ -1,0 +1,79 @@
+'use client';
+
+import { ExternalLink, MapPin } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+import { GoogleMap, type MapMarker } from '@/components/ui/google-map';
+
+import type { WorkOrder } from '../data/work-orders';
+import {
+    directionsUrl,
+    formatSiteAddress,
+    siteCoordinates,
+} from '../lib/work-order-location';
+
+/**
+ * Location block for a single work order: site name, postal address, a map of
+ * the service point, and a directions link.
+ */
+export function WorkOrderLocationPanel({ order }: { order: WorkOrder }) {
+    const coords = siteCoordinates(order);
+    const address = formatSiteAddress(order.site);
+    const directions = directionsUrl(order);
+    const siteName = order.site?.name ?? order.location;
+
+    const markers: MapMarker[] = coords
+        ? [
+              {
+                  id: order.id,
+                  lat: coords.lat,
+                  lng: coords.lng,
+                  title: siteName ?? order.workOrderNo,
+                  color: '#0f766e',
+              },
+          ]
+        : [];
+
+    return (
+        <div className="space-y-3">
+            <div className="flex items-start gap-2.5">
+                <MapPin
+                    size={16}
+                    className="mt-0.5 shrink-0 text-[var(--primary)]"
+                />
+                <div className="min-w-0">
+                    <p className="text-sm font-medium text-[var(--text-primary)]">
+                        {siteName || 'No site recorded'}
+                    </p>
+                    {address && (
+                        <p className="text-sm text-[var(--text-secondary)]">
+                            {address}
+                        </p>
+                    )}
+                </div>
+            </div>
+
+            {coords ? (
+                <GoogleMap markers={markers} className="min-h-[220px]" />
+            ) : (
+                <p className="rounded-xl border border-[var(--border)] p-4 text-sm text-[var(--text-secondary)]">
+                    This work order’s site has no coordinates, so it can’t be
+                    shown on a map.
+                </p>
+            )}
+
+            {directions && (
+                <Button
+                    variant="outline"
+                    size="sm"
+                    asChild
+                    leftIcon={<ExternalLink size={14} />}
+                >
+                    <a href={directions} target="_blank" rel="noopener noreferrer">
+                        Get directions
+                    </a>
+                </Button>
+            )}
+        </div>
+    );
+}

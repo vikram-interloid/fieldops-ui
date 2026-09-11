@@ -124,7 +124,7 @@ const columns: ColumnDef<Part>[] = [
         },
         cell: ({ getValue }) => {
             const status = getValue<StockStatus>();
-            return <Badge variant={stockVariant[status]}>{status}</Badge>;
+            return <Badge dot variant={stockVariant[status]}>{status}</Badge>;
         },
     },
 ];

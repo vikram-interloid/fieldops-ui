@@ -42,10 +42,10 @@ export function Checkbox({
                         'border-[var(--border)] bg-white hover:border-[var(--primary)]',
 
                     header:
-                        'border-[var(--border)] bg-white hover:border-[var(--primary)]',
+                        'border-[var(--border)] bg-(--surface-th) hover:border-[var(--primary)]',
 
                     row:
-                        'border-[var(--border)] bg-[var(--surface-secondary)] hover:border-[var(--primary)]',
+                        'border-[var(--border)] bg-(--surface-tr) hover:border-[var(--primary)]',
                 }[variant],
 
                 // Background when checked

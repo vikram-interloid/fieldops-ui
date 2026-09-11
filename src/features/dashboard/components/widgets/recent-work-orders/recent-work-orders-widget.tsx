@@ -7,6 +7,7 @@ import { useWorkOrdersStore } from '@/store/work-orders-store';
 import type { DashboardFilters } from '../../dashboard-filters';
 import { matchesFilters } from '../../dashboard-filters';
 
+import { TableSkeleton } from '../../widget-skeletons';
 import { RecentWorkOrdersTable } from './recent-work-orders-table';
 import { Button } from '@/components/ui/button';
 
@@ -15,10 +16,12 @@ import { useRouter } from 'next/navigation';
 
 type RecentWorkOrdersWidgetProps = Readonly<{
     filters: DashboardFilters;
+    loading?: boolean;
 }>;
 
 export function RecentWorkOrdersWidget({
     filters,
+    loading = false,
 }: RecentWorkOrdersWidgetProps) {
     const orders = useWorkOrdersStore((s) => s.items);
 
@@ -42,7 +45,11 @@ export function RecentWorkOrdersWidget({
                 </Button>
             }
         >
-            <RecentWorkOrdersTable filters={filters} />
+            {loading ? (
+                <TableSkeleton rows={5} columns={5} />
+            ) : (
+                <RecentWorkOrdersTable filters={filters} />
+            )}
         </DashboardSection>
     );
 }

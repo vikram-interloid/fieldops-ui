@@ -12,6 +12,7 @@ import { useWorkOrdersStore } from '@/store/work-orders-store';
 
 import { DashboardKpiCard } from '../../../components/ui/metric-card/dashboard-kpi-card';
 import { DashboardKpiGrid } from './dashboard-kpi-grid/dashboard-kpi-grid';
+import { KpiGridSkeleton } from './widget-skeletons';
 import { getWorkOrderMetrics } from '../analytics';
 import type { DashboardFilters } from './dashboard-filters';
 import { matchesFilters } from './dashboard-filters';
@@ -22,6 +23,7 @@ type Props = Readonly<{
 
 export function DashboardKpis({ filters }: Props) {
     const workOrders = useWorkOrdersStore((state) => state.items);
+    const hydrated = useWorkOrdersStore((state) => state.hydrated);
 
     const filtered = filters
         ? workOrders.filter((o) => matchesFilters(o, filters))
@@ -52,7 +54,7 @@ export function DashboardKpis({ filters }: Props) {
             value: metrics.overdue,
             icon: Timer,
             variant: metrics.overdue > 0 ? ('danger' as const) : ('success' as const),
-            subtitle: 'Require immediate action',
+            subtitle: 'Require action',
             trend: metrics.overdue > 0 ? `${metrics.overdue} overdue` : 'All on track',
             trendDirection: metrics.overdue > 0 ? ('down' as const) : ('up' as const),
         },
@@ -72,6 +74,10 @@ export function DashboardKpis({ filters }: Props) {
             trend: allCompletionRate !== completionRate ? `All: ${allCompletionRate}%` : undefined,
         },
     ];
+
+    if (!hydrated) {
+        return <KpiGridSkeleton cards={kpis.length} />;
+    }
 
     return (
         <DashboardKpiGrid>
