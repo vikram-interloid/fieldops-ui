@@ -78,7 +78,7 @@ export function ForgotPasswordForm() {
         return (
             <div className="space-y-6">
                 <div className="flex items-center gap-3">
-                    <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--success)_15%,transparent)] text-success">
+                    <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--success)_15%,transparent)] text-primary">
                         <CheckCircle2 size={20} />
                     </span>
                     <h2 className="text-2xl font-bold text-(--text-primary)">

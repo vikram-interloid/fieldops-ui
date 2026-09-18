@@ -2,15 +2,17 @@
 
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
-import { ChevronRight, X } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 
-import { navItemsForRole } from '@/config/navigation';
+import { navGroupsForRole } from '@/config/navigation';
 import { cn } from '@/lib/cn';
 import { useMounted } from '@/hooks/use-mounted';
 import { useUiStore } from '@/store/ui-store';
 import { useAuthStore } from '@/store/auth-store';
 
-import { SidebarItems } from './sidebar-item';
+import { SidebarHeader } from './sidebar-header';
+import { SidebarFooter } from './sidebar-footer';
+import { SidebarGroup } from './sidebar-group';
 
 export function AppSidebar() {
     const pathname = usePathname();
@@ -22,26 +24,8 @@ export function AppSidebar() {
 
     const role = useAuthStore((s) => s.role);
     const orgType = useAuthStore((s) => s.user?.orgType);
-    const user = useAuthStore((s) => s.user);
 
-    const userName =
-        mounted && user
-            ? `${user.firstName} ${user.lastName}`.trim() ||
-              user.customerName ||
-              user.organizationName ||
-              'User'
-            : 'User';
-    const initials =
-        mounted && user
-            ? `${user.firstName?.[0] ?? ''}${user.lastName?.[0] ?? ''}`.toUpperCase() ||
-              (user.customerName?.[0] ?? user.organizationName?.[0] ?? 'U').toUpperCase()
-            : 'U';
-    const userRole =
-        role === 'admin'
-            ? 'Operations Admin'
-            : role.charAt(0).toUpperCase() + role.slice(1);
-
-    const items = navItemsForRole(
+    const groups = navGroupsForRole(
         mounted ? role : 'admin',
         mounted ? orgType : undefined,
     );
@@ -76,14 +60,13 @@ export function AppSidebar() {
 
     const ease = 'cubic-bezier(0.4, 0, 0.2, 1)';
     const widthTransition = `width 380ms ${ease}`;
-    const labelTransition = `max-width 380ms ${ease}, opacity 300ms ${ease}`;
 
     return (
         <>
             {/* ── Desktop Persistent Sidebar (visible on lg: screens) ── */}
             <aside
                 style={{
-                    width: collapsed ? 68 : 248,
+                    width: collapsed ? 68 : 252,
                     transition: widthTransition,
                 }}
                 className="
@@ -91,34 +74,14 @@ export function AppSidebar() {
                     bg-transparent text-white lg:flex
                 "
             >
-                <div className="flex items-center px-3.5 py-6">
-                    <img
-                        src="/Fieldops_logo.png"
-                        alt="FieldOps"
-                        className="h-10 w-10 shrink-0 rounded-4xl bg-white/15 object-contain p-1 ring-1 ring-white/20"
-                    />
+                <SidebarHeader collapsed={collapsed} />
 
-                    <div
-                        style={{ transition: labelTransition }}
-                        className={cn(
-                            'overflow-hidden whitespace-nowrap ps-3',
-                            collapsed ? 'max-w-0 opacity-0' : 'max-w-40 opacity-100',
-                        )}
-                    >
-                        <h1 className="text-lg font-bold leading-tight tracking-tight">
-                            FieldOps
-                        </h1>
-                        <p className="text-xs text-white/60">
-                            Field Service Platform
-                        </p>
-                    </div>
-                </div>
-
+                {/* Toggle Collapse/Expand Button */}
                 <button
                     onClick={toggleSidebar}
-                    aria-label="Toggle sidebar"
+                    aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
                     className="
-                        absolute -right-3 top-15 z-40
+                        absolute -right-3 top-14 z-40
                         flex h-6 w-6 items-center justify-center
                         rounded-full
                         bg-surface
@@ -132,47 +95,31 @@ export function AppSidebar() {
                             size={18}
                             strokeWidth={3}
                             className={cn(
-                                'pl-px',
+                                'pl-px transition-transform duration-300',
                                 collapsed ? 'rotate-0' : 'rotate-180',
                             )}
                         />
                     </span>
                 </button>
 
-                <nav className="flex flex-1 flex-col gap-1.5 px-3 py-2">
-                    {items.map((item) => (
-                        <SidebarItems
-                            key={item.href}
-                            {...item}
+                {/* Navigation Groups Container */}
+                <nav
+                    className={cn(
+                        'flex flex-1 flex-col gap-1 px-3 py-1',
+                        collapsed ? 'overflow-visible' : 'overflow-y-auto overflow-x-hidden',
+                    )}
+                >
+                    {groups.map((group, idx) => (
+                        <SidebarGroup
+                            key={group.id}
+                            group={group}
                             collapsed={collapsed}
+                            isFirst={idx === 0}
                         />
                     ))}
                 </nav>
 
-                <div className="border-t border-white/10 p-3">
-                    <div
-                        className={cn(
-                            'flex items-center rounded-xl bg-white/10 p-3',
-                            collapsed ? 'justify-center gap-0' : 'gap-3',
-                        )}
-                    >
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/20 text-sm font-semibold">
-                            {initials}
-                        </div>
-                        <div
-                            style={{ transition: labelTransition }}
-                            className={cn(
-                                'overflow-hidden whitespace-nowrap',
-                                collapsed ? 'max-w-0 opacity-0' : 'max-w-40 opacity-100',
-                            )}
-                        >
-                            <p className="truncate text-sm font-medium">{userName}</p>
-                            <p className="truncate text-xs text-white/60">
-                                {userRole}
-                            </p>
-                        </div>
-                    </div>
-                </div>
+                <SidebarFooter collapsed={collapsed} />
             </aside>
 
             {/* ── Mobile Sidebar Drawer (visible on < lg: screens) ── */}
@@ -192,66 +139,31 @@ export function AppSidebar() {
             <aside
                 aria-label="Mobile Navigation"
                 className={cn(
-                    'fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col',
+                    'fixed inset-y-0 left-0 z-50 flex w-76 max-w-[85vw] flex-col',
                     'bg-[linear-gradient(160deg,var(--sidebar)_0%,var(--sidebar-dark)_100%)] text-white shadow-2xl',
                     'transition-transform duration-300 ease-out lg:hidden',
                     mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full',
                 )}
             >
-                {/* Mobile Drawer Header */}
-                <div className="flex items-center justify-between border-b border-white/10 px-4 py-4.5">
-                    <div className="flex items-center gap-3">
-                        <img
-                            src="/Fieldops_logo.png"
-                            alt="FieldOps"
-                            className="h-9 w-9 shrink-0 rounded-2xl bg-white/15 object-contain p-1 ring-1 ring-white/20"
-                        />
-                        <div>
-                            <h1 className="text-base font-bold leading-tight tracking-tight">
-                                FieldOps
-                            </h1>
-                            <p className="text-xs text-white/60">
-                                Field Service Platform
-                            </p>
-                        </div>
-                    </div>
-
-                    <button
-                        type="button"
-                        onClick={closeMobileSidebar}
-                        aria-label="Close navigation"
-                        className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/10 text-white/80 transition-colors hover:bg-white/20 hover:text-white"
-                    >
-                        <X size={18} />
-                    </button>
-                </div>
+                <SidebarHeader
+                    isMobile
+                    onCloseMobile={closeMobileSidebar}
+                />
 
                 {/* Mobile Navigation List */}
-                <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-1">
-                    {items.map((item) => (
-                        <SidebarItems
-                            key={item.href}
-                            {...item}
+                <nav className="flex-1 overflow-y-auto px-3 py-2 space-y-1">
+                    {groups.map((group, idx) => (
+                        <SidebarGroup
+                            key={group.id}
+                            group={group}
                             collapsed={false}
-                            onClick={closeMobileSidebar}
+                            onItemClick={closeMobileSidebar}
+                            isFirst={idx === 0}
                         />
                     ))}
                 </nav>
 
-                {/* Mobile User Profile Footer */}
-                <div className="border-t border-white/10 p-3">
-                    <div className="flex items-center gap-3 rounded-xl bg-white/10 p-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/20 text-sm font-semibold">
-                            {initials}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-medium">{userName}</p>
-                            <p className="truncate text-xs text-white/60">
-                                {userRole}
-                            </p>
-                        </div>
-                    </div>
-                </div>
+                <SidebarFooter collapsed={false} />
             </aside>
         </>
     );

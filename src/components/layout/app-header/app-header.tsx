@@ -1,27 +1,16 @@
 'use client';
 
 import { Menu } from 'lucide-react';
-import { usePathname } from 'next/navigation';
 
-import { navigation } from '@/config/navigation';
 import { useUiStore } from '@/store/ui-store';
+import { Breadcrumbs } from '../breadcrumbs';
 
 import { NotificationButton } from './notification-button';
 import { ProfileMenu } from './profile-menu';
 import { SearchBar } from './search-bar';
 import { ThemeToggle } from './theme-toggle';
 
-function usePageTitle() {
-    const pathname = usePathname();
-    const match = navigation.find(
-        (item) =>
-            pathname === item.href || pathname.startsWith(`${item.href}/`),
-    );
-    return match?.label ?? 'FieldOps';
-}
-
 export function AppHeader() {
-    const title = usePageTitle();
     const toggleMobileSidebar = useUiStore((s) => s.toggleMobileSidebar);
 
     return (
@@ -50,15 +39,13 @@ export function AppHeader() {
                     <Menu size={19} />
                 </button>
 
-                <div className="flex min-w-0 items-center gap-2">
+                <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                     <img
                         src="/Fieldops_logo.png"
                         alt="FieldOps"
                         className="h-7 w-7 shrink-0 rounded-lg bg-primary/10 object-contain p-0.5 lg:hidden"
                     />
-                    <h2 className="truncate text-base font-semibold text-(--text-primary) sm:text-lg">
-                        {title}
-                    </h2>
+                    <Breadcrumbs />
                 </div>
             </div>
 
