@@ -28,14 +28,14 @@ export function JobCard({ job }: { job: WorkOrder }) {
                 <div className="flex items-start justify-between gap-3">
                     <div>
                         <div className="flex items-center gap-2">
-                            <span className="font-semibold text-[var(--text-primary)]">
+                            <span className="font-semibold text-(--text-primary)">
                                 {job.id}
                             </span>
                             <Badge variant={priorityVariant[job.priority]}>
                                 {job.priority}
                             </Badge>
                         </div>
-                        <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
+                        <p className="mt-0.5 text-sm text-(--text-secondary)">
                             {job.customer}
                             {job.serviceType ? ` · ${job.serviceType}` : ''}
                         </p>
@@ -44,25 +44,25 @@ export function JobCard({ job }: { job: WorkOrder }) {
                 </div>
 
                 {job.description && (
-                    <p className="line-clamp-2 text-sm text-[var(--text-secondary)]">
+                    <p className="line-clamp-2 text-sm text-(--text-secondary)">
                         {job.description}
                     </p>
                 )}
 
-                <div className="grid grid-cols-1 gap-2 text-sm text-[var(--text-secondary)] sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-2 text-sm text-(--text-secondary) sm:grid-cols-2">
                     {job.location && (
                         <span className="flex items-center gap-1.5">
-                            <MapPin size={14} className="text-[var(--primary)]" />
+                            <MapPin size={14} className="text-primary" />
                             {job.location}
                         </span>
                     )}
                     <span className="flex items-center gap-1.5">
-                        <Calendar size={14} className="text-[var(--primary)]" />
+                        <Calendar size={14} className="text-primary" />
                         Due {job.due}
                     </span>
                     {job.estimatedHours != null && (
                         <span className="flex items-center gap-1.5">
-                            <Clock size={14} className="text-[var(--primary)]" />
+                            <Clock size={14} className="text-primary" />
                             ~{job.estimatedHours}h estimated
                         </span>
                     )}
@@ -106,7 +106,7 @@ export function JobCard({ job }: { job: WorkOrder }) {
                     )}
 
                     {isCompleted && (
-                        <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--success)]">
+                        <span className="inline-flex items-center gap-1.5 text-sm font-medium text-success">
                             <CheckCircle2 size={15} />
                             Completed
                         </span>

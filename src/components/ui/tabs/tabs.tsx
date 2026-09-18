@@ -62,7 +62,7 @@ export function TabsList({
     return (
         <div
             className={cn(
-                'inline-flex flex-wrap gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1',
+                'inline-flex flex-wrap gap-1 rounded-xl border border-(--border) bg-surface p-1',
                 className,
             )}
         >
@@ -87,8 +87,8 @@ export function TabsTrigger({
             className={cn(
                 'rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors',
                 isActive
-                    ? 'bg-[var(--primary)] text-white shadow-sm'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                    ? 'bg-primary text-white shadow-sm'
+                    : 'text-(--text-secondary) hover:text-(--text-primary)',
             )}
         >
             {children}

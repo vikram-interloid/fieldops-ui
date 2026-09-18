@@ -76,7 +76,7 @@ export function ListSkeleton({ rows = 4 }: { rows?: number }) {
             {Array.from({ length: rows }).map((_, i) => (
                 <div
                     key={i}
-                    className="flex items-center gap-3 rounded-xl border border-[var(--border)] p-3.5"
+                    className="flex items-center gap-3 rounded-xl border border-(--border) p-3.5"
                 >
                     <Skeleton className="h-9 w-9 shrink-0 rounded-lg" />
                     <div className="min-w-0 flex-1 space-y-2">
@@ -101,7 +101,7 @@ export function TableSkeleton({
     return (
         <div className="space-y-3">
             <div
-                className="grid gap-4 border-b border-[var(--border)] pb-3"
+                className="grid gap-4 border-b border-(--border) pb-3"
                 style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
             >
                 {Array.from({ length: columns }).map((_, i) => (

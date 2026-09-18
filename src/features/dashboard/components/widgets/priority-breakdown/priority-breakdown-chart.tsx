@@ -78,7 +78,7 @@ export function PriorityBreakdownChart({
                         option={option}
                         height={240} />
                 ) : (
-                    <div className="flex h-full items-center justify-center text-sm text-[var(--text-secondary)]">
+                    <div className="flex h-full items-center justify-center text-sm text-(--text-secondary)">
                         No work orders match these filters.
                     </div>
                 )}

@@ -14,13 +14,13 @@ import { priorityVariant } from '@/features/work-orders/lib/badges';
 import type { WorkOrderPriority } from '@/features/work-orders/data/work-orders';
 import type { AvailableCase } from '@/services/available-cases.service';
 
-function CaseMeta({ c }: { c: AvailableCase }) {
+function CaseMeta({ c }: Readonly<{ c: AvailableCase }>) {
     return (
         <>
-            <p className="line-clamp-2 text-sm text-[var(--text-secondary)]">
+            <p className="line-clamp-2 text-sm text-(--text-secondary)">
                 {c.description}
             </p>
-            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--text-secondary)]">
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-(--text-secondary)">
                 <span className="flex items-center gap-1">
                     <MapPin size={13} />
                     {c.location}
@@ -34,7 +34,7 @@ function CaseMeta({ c }: { c: AvailableCase }) {
                 {c.category && <Badge variant="neutral">{c.category}</Badge>}
                 <Badge variant="neutral">{c.serviceType}</Badge>
                 {c.customerName && (
-                    <span className="text-xs text-[var(--text-secondary)]">
+                    <span className="text-xs text-(--text-secondary)">
                         {c.customerName}
                     </span>
                 )}
@@ -43,10 +43,10 @@ function CaseMeta({ c }: { c: AvailableCase }) {
     );
 }
 
-function CardHead({ c }: { c: AvailableCase }) {
+function CardHead({ c }: Readonly<{ c: AvailableCase }>) {
     return (
         <div className="flex items-start justify-between gap-2">
-            <h3 className="font-semibold text-[var(--text-primary)]">
+            <h3 className="font-semibold text-(--text-primary)">
                 {c.subject}
             </h3>
             <Badge
@@ -102,21 +102,21 @@ export function AvailableCasesView() {
             {/* Assigned to this operator (any status) */}
             {assigned.length > 0 && (
                 <section className="space-y-3">
-                    <h2 className="text-sm font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+                    <h2 className="text-sm font-semibold uppercase tracking-wide text-(--text-secondary)">
                         Assigned to you ({assigned.length})
                     </h2>
                     <div style={autoGridStyle(340)}>
                         {assigned.map((c) => (
                             <Card
                                 key={c.id}
-                                className="flex flex-col gap-3 border-l-4 border-l-[var(--primary)]"
+                                className="flex flex-col gap-3 border-l-4 border-l-primary"
                             >
                                 <CardHead c={c} />
                                 <CaseMeta c={c} />
                                 <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
                                     <Badge variant="primary">{c.status}</Badge>
                                     {c.workOrderId && (
-                                        <span className="flex items-center gap-1 text-xs text-[var(--success)]">
+                                        <span className="flex items-center gap-1 text-xs text-success">
                                             <Link2 size={12} />
                                             Work order #{c.workOrderId}
                                         </span>
@@ -131,14 +131,14 @@ export function AvailableCasesView() {
             {/* Open, region-matched cases the operator can opt into */}
             <section className="space-y-3">
                 {assigned.length > 0 && (
-                    <h2 className="text-sm font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+                    <h2 className="text-sm font-semibold uppercase tracking-wide text-(--text-secondary)">
                         Available in your region ({items.length})
                     </h2>
                 )}
 
                 {items.length === 0 ? (
                     <Card>
-                        <div className="py-10 text-center text-sm text-[var(--text-secondary)]">
+                        <div className="py-10 text-center text-sm text-(--text-secondary)">
                             No open cases match your coverage area right now. New
                             matching requests will appear here.
                         </div>

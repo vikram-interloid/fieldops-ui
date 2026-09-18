@@ -212,25 +212,25 @@ export function GoogleMap({
     }, [markers, status, fallbackCenter, fallbackZoom, maxAutoZoom, onMarkerClick]);
 
     const shell =
-        'relative w-full overflow-hidden rounded-xl border border-[var(--border)]';
+        'relative w-full overflow-hidden rounded-xl border border-(--border)';
 
     return (
         <div className={cn(shell, 'min-h-[360px]', className)}>
             <div ref={containerRef} className="absolute inset-0" />
 
             {status === 'loading' && (
-                <div className="absolute inset-0 flex items-center justify-center bg-[var(--surface)]">
+                <div className="absolute inset-0 flex items-center justify-center bg-surface">
                     <Spinner center label="Loading map…" />
                 </div>
             )}
 
             {status === 'error' && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[var(--surface)] p-6 text-center">
-                    <MapPinOff size={24} className="text-[var(--text-secondary)]" />
-                    <p className="text-sm font-medium text-[var(--text-primary)]">
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-surface p-6 text-center">
+                    <MapPinOff size={24} className="text-(--text-secondary)" />
+                    <p className="text-sm font-medium text-(--text-primary)">
                         Map failed to load
                     </p>
-                    <p className="max-w-sm text-sm text-[var(--text-secondary)]">
+                    <p className="max-w-sm text-sm text-(--text-secondary)">
                         The map tiles could not be reached. Check your network connection.
                     </p>
                     {emptyState}
@@ -239,7 +239,7 @@ export function GoogleMap({
 
             {status === 'ready' && markers.length === 0 && (
                 <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center">
-                    <span className="rounded-lg bg-[var(--surface)] px-3 py-1.5 text-sm text-[var(--text-secondary)] shadow">
+                    <span className="rounded-lg bg-surface px-3 py-1.5 text-sm text-(--text-secondary) shadow">
                         No mappable locations
                     </span>
                 </div>

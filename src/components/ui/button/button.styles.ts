@@ -3,7 +3,7 @@ import { cva } from 'class-variance-authority';
 export const buttonStyles = cva(
   `
   inline-flex items-center justify-center gap-2
-  rounded-[var(--radius-lg)]
+  rounded-lg
   text-sm font-medium whitespace-nowrap
   transition-[background-color,border-color,color,box-shadow,transform]
   duration-200
@@ -11,7 +11,7 @@ export const buttonStyles = cva(
   cursor-pointer select-none
   focus-visible:outline-none
   focus-visible:ring-2
-  focus-visible:ring-[var(--primary)]
+  focus-visible:ring-primary
   focus-visible:ring-offset-2
   focus-visible:ring-offset-[var(--background)]
   active:translate-y-px
@@ -27,7 +27,7 @@ export const buttonStyles = cva(
       variant: {
         primary:
           `
-        bg-[var(--primary)]
+        bg-primary
         text-white
         shadow-[var(--shadow-sm)]
         hover:bg-[var(--primary-hover)]
@@ -39,9 +39,9 @@ export const buttonStyles = cva(
         secondary:
           `
         border
-        border-[var(--border)]
-        bg-[var(--surface)]
-        text-[var(--text-primary)]
+        border-(--border)
+        bg-surface
+        text-(--text-primary)
         shadow-[var(--shadow-sm)]
         hover:border-[color-mix(in_srgb,var(--primary)_20%,var(--border))]
         hover:bg-[color-mix(in_srgb,var(--surface)_96%,white)]
@@ -51,23 +51,23 @@ export const buttonStyles = cva(
         outline:
           `
         border
-        border-[var(--border)]
+        border-(--border)
         bg-transparent
-        text-[var(--text-primary)]
-        hover:border-[var(--primary)]
+        text-(--text-primary)
+        hover:border-primary
         hover:bg-[color-mix(in_srgb,var(--primary)_6%,transparent)]
         hover:-translate-y-px
         `,
         ghost:
           `
         bg-transparent
-        text-[var(--text-primary)]
+        text-(--text-primary)
         hover:bg-[color-mix(in_srgb,var(--text-secondary)_12%,transparent)]
-        hover:text-[var(--primary)]
+        hover:text-primary
         `,
         danger:
           `
-        bg-[var(--danger)]
+        bg-danger
         text-white
         shadow-[var(--shadow-sm)]
         hover:brightness-105
@@ -76,7 +76,7 @@ export const buttonStyles = cva(
         `,
         success:
           `
-        bg-[var(--success)]
+        bg-success
         text-white
         shadow-[var(--shadow-sm)]
         hover:brightness-105

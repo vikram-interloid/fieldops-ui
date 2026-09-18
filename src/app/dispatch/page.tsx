@@ -48,13 +48,13 @@ export default function DispatchPage() {
                         {view === 'map' && (
                             <WorkOrdersMap
                                 workOrders={items}
-                                className="h-[calc(100vh-12rem)] min-h-[420px]"
+                                className="h-[calc(100vh-12rem)] min-h-105"
                             />
                         )}
                     </div>
 
                     {availabilityOpen ? (
-                        <div className="h-[calc(100vh-9rem)] min-h-[420px] w-full shrink-0 2xl:w-80">
+                        <div className="h-[calc(100vh-9rem)] min-h-105 w-full shrink-0 2xl:w-80">
                             <TechnicianAvailability
                                 onCollapse={() => setAvailabilityOpen(false)}
                             />
@@ -63,7 +63,7 @@ export default function DispatchPage() {
                         <button
                             type="button"
                             onClick={() => setAvailabilityOpen(true)}
-                            className="inline-flex items-center gap-2 self-start rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] px-3 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] 2xl:flex-col 2xl:gap-3 2xl:px-2 2xl:py-3"
+                            className="inline-flex items-center gap-2 self-start rounded-xl border border-(--border-subtle) bg-surface px-3 py-2 text-sm font-medium text-(--text-secondary) transition-colors hover:text-(--text-primary) 2xl:flex-col 2xl:gap-3 2xl:px-2 2xl:py-3"
                         >
                             <Users size={16} />
                             <span className="2xl:[writing-mode:vertical-rl]">

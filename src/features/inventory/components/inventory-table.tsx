@@ -41,7 +41,7 @@ const columns: ColumnDef<Part>[] = [
             columnLabel: 'name',
         },
         cell: ({ getValue }) => (
-            <span className="font-medium text-[var(--text-primary)]">
+            <span className="font-medium text-(--text-primary)">
                 {getValue<string>()}
             </span>
         ),
@@ -55,7 +55,7 @@ const columns: ColumnDef<Part>[] = [
             columnLabel: 'sku',
         },
         cell: ({ getValue }) => (
-            <span className="text-[var(--text-secondary)]">
+            <span className="text-(--text-secondary)">
                 {getValue<string>()}
             </span>
         ),
@@ -70,7 +70,7 @@ const columns: ColumnDef<Part>[] = [
             filterOptions: PART_CATEGORIES,
         },
         cell: ({ getValue }) => (
-            <span className="text-[var(--text-secondary)]">
+            <span className="text-(--text-secondary)">
                 {getValue<string>()}
             </span>
         ),
@@ -84,7 +84,7 @@ const columns: ColumnDef<Part>[] = [
             columnLabel: 'location',
         },
         cell: ({ getValue }) => (
-            <span className="text-[var(--text-secondary)]">
+            <span className="text-(--text-secondary)">
                 {getValue<string>()}
             </span>
         ),
@@ -107,7 +107,7 @@ const columns: ColumnDef<Part>[] = [
             columnLabel: 'unit_price',
         },
         cell: ({ getValue }) => (
-            <span className="text-[var(--text-secondary)]">
+            <span className="text-(--text-secondary)">
                 ${getValue<number>().toFixed(2)}
             </span>
         ),

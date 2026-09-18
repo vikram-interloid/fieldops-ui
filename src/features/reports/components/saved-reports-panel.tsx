@@ -48,12 +48,12 @@ export function SavedReportsPanel({
                 <div className="py-10 text-center">
                     <CalendarClock
                         size={28}
-                        className="mx-auto mb-3 text-[var(--text-secondary)]"
+                        className="mx-auto mb-3 text-(--text-secondary)"
                     />
-                    <p className="font-medium text-[var(--text-primary)]">
+                    <p className="font-medium text-(--text-primary)">
                         No saved reports yet
                     </p>
-                    <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                    <p className="mt-1 text-sm text-(--text-secondary)">
                         Build a report and choose “Save report” to keep its
                         columns, filters, and format for next time.
                     </p>
@@ -67,12 +67,12 @@ export function SavedReportsPanel({
     return (
         <div className="space-y-4">
             {scheduledCount > 0 && (
-                <div className="flex items-start gap-2.5 rounded-xl border border-[var(--border)] bg-[color-mix(in_srgb,var(--warning)_10%,transparent)] p-3.5">
+                <div className="flex items-start gap-2.5 rounded-xl border border-(--border) bg-[color-mix(in_srgb,var(--warning)_10%,transparent)] p-3.5">
                     <Info
                         size={16}
-                        className="mt-0.5 shrink-0 text-[var(--warning)]"
+                        className="mt-0.5 shrink-0 text-warning"
                     />
-                    <p className="text-sm text-[var(--text-primary)]">
+                    <p className="text-sm text-(--text-primary)">
                         <span className="font-medium">
                             Schedules are saved but not yet delivered.
                         </span>{' '}
@@ -101,10 +101,10 @@ export function SavedReportsPanel({
                             <div className="flex flex-wrap items-start justify-between gap-4">
                                 <div className="min-w-0 flex-1">
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]">
+                                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary">
                                             <source.icon size={17} />
                                         </span>
-                                        <h3 className="font-semibold text-[var(--text-primary)]">
+                                        <h3 className="font-semibold text-(--text-primary)">
                                             {report.name}
                                         </h3>
                                         <Badge variant="neutral">
@@ -117,7 +117,7 @@ export function SavedReportsPanel({
                                         )}
                                     </div>
 
-                                    <p className="mt-2 text-sm text-[var(--text-secondary)]">
+                                    <p className="mt-2 text-sm text-(--text-secondary)">
                                         {source.label} ·{' '}
                                         {report.columns.length} column
                                         {report.columns.length === 1 ? '' : 's'} ·{' '}

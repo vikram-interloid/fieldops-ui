@@ -103,7 +103,7 @@ function ProfileTab() {
             <div className="flex items-center gap-3">
                 <Button onClick={save}>Save Changes</Button>
                 {saved && (
-                    <span className="text-sm text-[var(--success)]">
+                    <span className="text-sm text-success">
                         Saved!
                     </span>
                 )}
@@ -176,10 +176,10 @@ function OrganizationTab() {
             }
         >
             {!isOrgAdmin && (
-                <div className="flex items-start gap-3 rounded-xl border border-[color-mix(in_srgb,var(--warning)_40%,transparent)] bg-[color-mix(in_srgb,var(--warning)_10%,transparent)] p-3.5 text-xs text-[var(--text-secondary)] mb-4">
-                    <ShieldAlert size={16} className="mt-0.5 shrink-0 text-[var(--warning)]" />
+                <div className="flex items-start gap-3 rounded-xl border border-[color-mix(in_srgb,var(--warning)_40%,transparent)] bg-[color-mix(in_srgb,var(--warning)_10%,transparent)] p-3.5 text-xs text-(--text-secondary) mb-4">
+                    <ShieldAlert size={16} className="mt-0.5 shrink-0 text-warning" />
                     <div>
-                        <p className="font-semibold text-[var(--text-primary)]">
+                        <p className="font-semibold text-(--text-primary)">
                             View-only member access
                         </p>
                         <p className="mt-0.5">
@@ -231,7 +231,7 @@ function OrganizationTab() {
                 <div className="flex items-center gap-3">
                     <Button onClick={save}>Save Changes</Button>
                     {saved && (
-                        <span className="text-sm text-[var(--success)]">
+                        <span className="text-sm text-success">
                             Saved!
                         </span>
                     )}
@@ -270,7 +270,7 @@ function OrganizationLocations() {
             description="Sites linked to your organization, including your HQ."
         >
             {error && (
-                <p className="text-sm text-[var(--text-secondary)]">
+                <p className="text-sm text-(--text-secondary)">
                     Couldn’t load locations.
                 </p>
             )}
@@ -283,14 +283,14 @@ function OrganizationLocations() {
             )}
 
             {!error && locations?.length === 0 && (
-                <p className="text-sm text-[var(--text-secondary)]">
+                <p className="text-sm text-(--text-secondary)">
                     No locations yet. Add one during onboarding or from a
                     customer.
                 </p>
             )}
 
             {!error && locations && locations.length > 0 && (
-                <ul className="divide-y divide-[var(--border-subtle)]">
+                <ul className="divide-y divide-(--border-subtle)">
                     {locations.map((loc) => {
                         const meta =
                             LOCATION_META[loc.type] ??
@@ -300,19 +300,19 @@ function OrganizationLocations() {
                                 key={loc.id}
                                 className="flex items-start gap-3 py-3"
                             >
-                                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]">
+                                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary">
                                     <meta.Icon size={17} />
                                 </span>
                                 <div className="min-w-0 flex-1">
                                     <div className="flex items-center gap-2">
-                                        <p className="truncate font-medium text-[var(--text-primary)]">
+                                        <p className="truncate font-medium text-(--text-primary)">
                                             {loc.name}
                                         </p>
-                                        <span className="rounded-full bg-[color-mix(in_srgb,var(--text-secondary)_12%,transparent)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
+                                        <span className="rounded-full bg-[color-mix(in_srgb,var(--text-secondary)_12%,transparent)] px-2 py-0.5 text-[11px] font-medium text-(--text-secondary)">
                                             {meta.label}
                                         </span>
                                     </div>
-                                    <p className="truncate text-sm text-[var(--text-secondary)]">
+                                    <p className="truncate text-sm text-(--text-secondary)">
                                         {[loc.address, loc.city]
                                             .filter(Boolean)
                                             .join(', ') || '—'}
@@ -322,7 +322,7 @@ function OrganizationLocations() {
                                     </p>
                                 </div>
                                 {loc.lat != null && loc.lng != null && (
-                                    <span className="shrink-0 text-xs text-[var(--text-secondary)]">
+                                    <span className="shrink-0 text-xs text-(--text-secondary)">
                                         {loc.lat.toFixed(3)},{' '}
                                         {loc.lng.toFixed(3)}
                                     </span>
@@ -354,17 +354,17 @@ function NotificationsTab() {
             title="Notifications"
             description="Choose how you want to be notified."
         >
-            <div className="divide-y divide-[var(--border)]">
+            <div className="divide-y divide-(--border)">
                 {rows.map((row) => (
                     <div
                         key={row.key}
                         className="flex items-center justify-between py-4 first:pt-0 last:pb-0"
                     >
                         <div>
-                            <p className="text-sm font-medium text-[var(--text-primary)]">
+                            <p className="text-sm font-medium text-(--text-primary)">
                                 {row.label}
                             </p>
-                            <p className="text-xs text-[var(--text-secondary)]">
+                            <p className="text-xs text-(--text-secondary)">
                                 {row.desc}
                             </p>
                         </div>
@@ -386,7 +386,7 @@ export function SettingsTabs() {
         return (
             <div className="space-y-5">
                 <Skeleton className="h-14 w-full" />
-                <Skeleton className="h-[420px] w-full" />
+                <Skeleton className="h-105 w-full" />
             </div>
         );
     }
@@ -442,7 +442,7 @@ function SlaTab() {
             description="Response and resolution targets (in minutes) per priority. Work-order timers and dashboard compliance use these."
         >
             <div className="space-y-3">
-                <div className="grid grid-cols-[1fr_auto_auto] items-center gap-4 text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+                <div className="grid grid-cols-[1fr_auto_auto] items-center gap-4 text-xs font-semibold uppercase tracking-wide text-(--text-secondary)">
                     <span>Priority</span>
                     <span className="w-28 text-right">Response (min)</span>
                     <span className="w-28 text-right">Resolution (min)</span>
@@ -452,7 +452,7 @@ function SlaTab() {
                         key={p.priority}
                         className="grid grid-cols-[1fr_auto_auto] items-center gap-4"
                     >
-                        <span className="text-sm font-medium text-[var(--text-primary)]">
+                        <span className="text-sm font-medium text-(--text-primary)">
                             {p.priority}
                         </span>
                         <Input
@@ -489,7 +489,7 @@ function SlaTab() {
                     Save policies
                 </Button>
                 {saved && (
-                    <span className="text-sm text-[var(--success)]">Saved!</span>
+                    <span className="text-sm text-success">Saved!</span>
                 )}
             </div>
         </SectionShell>
@@ -577,13 +577,13 @@ function SettingsTabsInner() {
         <div className="space-y-5">
             {/* Top segmented navigator — grouped, full width, scrolls on overflow */}
             <div className="overflow-x-auto">
-                <div className="flex w-max min-w-full items-stretch gap-1 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-1.5">
+                <div className="flex w-max min-w-full items-stretch gap-1 rounded-2xl border border-(--border) bg-surface p-1.5">
                     {SECTION_GROUPS.map((group, groupIndex) => (
                         <div key={group} className="flex items-center gap-1">
                             {groupIndex > 0 && (
                                 <span
                                     aria-hidden
-                                    className="mx-1 h-6 w-px shrink-0 bg-[var(--border-subtle)]"
+                                    className="mx-1 h-6 w-px shrink-0 bg-(--border-subtle)"
                                 />
                             )}
                             {SECTIONS.filter((s) => s.group === group).map(
@@ -598,8 +598,8 @@ function SettingsTabsInner() {
                                             className={cn(
                                                 'flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition-colors',
                                                 isActive
-                                                    ? 'bg-[var(--primary)] text-white shadow-sm'
-                                                    : 'text-[var(--text-secondary)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)]',
+                                                    ? 'bg-primary text-white shadow-sm'
+                                                    : 'text-(--text-secondary) hover:bg-(--surface-secondary) hover:text-(--text-primary)',
                                             )}
                                         >
                                             <section.Icon size={16} />

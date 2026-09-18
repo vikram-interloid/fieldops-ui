@@ -41,7 +41,7 @@ export function RegionalBreakdownWidget({ filters }: Props) {
             title="Work Orders by Region"
             subtitle="Volume across service regions"
         >
-            <div className="h-[240px] overflow-y-auto pr-1">
+            <div className="h-60 overflow-y-auto pr-1">
                 {mounted && data.length > 0 ? (
                     <div style={{ height: Math.max(240, data.length * 40 + 24) }}>
                         <RegionalBreakdownChart
@@ -51,7 +51,7 @@ export function RegionalBreakdownWidget({ filters }: Props) {
                     </div>
                 ) : (
                     mounted && (
-                        <div className="flex h-full items-center justify-center text-sm text-[var(--text-secondary)]">
+                        <div className="flex h-full items-center justify-center text-sm text-(--text-secondary)">
                             No regional data matches filters.
                         </div>
                     )

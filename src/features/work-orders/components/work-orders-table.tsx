@@ -81,7 +81,7 @@ export function WorkOrdersTable({
                 header: 'work_order_no',
                 meta: { filterVariant: 'text', filterLabel: 'Work Order No.' },
                 cell: ({ getValue }) => (
-                    <span className="font-medium text-[var(--text-primary)]">
+                    <span className="font-medium text-(--text-primary)">
                         {getValue<string>()}
                     </span>
                 ),
@@ -103,7 +103,7 @@ export function WorkOrdersTable({
                     filterOptions: SERVICE_TYPES,
                 },
                 cell: ({ getValue }) => (
-                    <span className="text-[var(--text-secondary)]">
+                    <span className="text-(--text-secondary)">
                         {getValue<string>() ?? '—'}
                     </span>
                 ),
@@ -127,7 +127,7 @@ export function WorkOrdersTable({
                 header: 'technician',
                 meta: { filterVariant: 'text', filterLabel: 'Technician' },
                 cell: ({ getValue }) => (
-                    <span className="text-[var(--text-secondary)]">
+                    <span className="text-(--text-secondary)">
                         {getValue<string>()}
                     </span>
                 ),
@@ -151,7 +151,7 @@ export function WorkOrdersTable({
                 header: 'due_date',
                 meta: { filterVariant: 'date', filterLabel: 'Due Date' },
                 cell: ({ getValue }) => (
-                    <span className="text-[var(--text-secondary)]">
+                    <span className="text-(--text-secondary)">
                         {getValue<string>()}
                     </span>
                 ),
@@ -200,7 +200,7 @@ export function WorkOrdersTable({
                     columnLabel: 'Customer City',
                 },
                 cell: ({ getValue }) => (
-                    <span className="text-[var(--text-secondary)]">
+                    <span className="text-(--text-secondary)">
                         {getValue<string>() || '—'}
                     </span>
                 ),
@@ -218,7 +218,7 @@ export function WorkOrdersTable({
                     columnLabel: 'Customer Contact',
                 },
                 cell: ({ getValue }) => (
-                    <span className="text-[var(--text-secondary)]">
+                    <span className="text-(--text-secondary)">
                         {getValue<string>() || '—'}
                     </span>
                 ),
@@ -240,7 +240,7 @@ export function WorkOrdersTable({
                     return value ? (
                         <Badge variant="neutral">{value}</Badge>
                     ) : (
-                        <span className="text-[var(--text-secondary)]">—</span>
+                        <span className="text-(--text-secondary)">—</span>
                     );
                 },
             },
@@ -259,7 +259,7 @@ export function WorkOrdersTable({
                 cell: ({ getValue }) => {
                     const value = getValue<number | ''>();
                     return (
-                        <span className="text-[var(--text-secondary)]">
+                        <span className="text-(--text-secondary)">
                             {value === '' ? '—' : value}
                         </span>
                     );

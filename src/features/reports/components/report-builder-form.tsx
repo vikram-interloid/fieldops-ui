@@ -45,9 +45,9 @@ function Panel({
     children: React.ReactNode;
 }) {
     return (
-        <section className="form-fields min-w-0 space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[color-mix(in_srgb,var(--text-secondary)_5%,var(--surface))] p-4">
+        <section className="form-fields min-w-0 space-y-3 rounded-xl border border-(--border-subtle) bg-[color-mix(in_srgb,var(--text-secondary)_5%,var(--surface))] p-4">
             <div className="flex min-h-8 items-center justify-between gap-2">
-                <h4 className="text-sm font-semibold text-[var(--text-primary)]">
+                <h4 className="text-sm font-semibold text-(--text-primary)">
                     {title}
                 </h4>
                 {action}
@@ -183,7 +183,7 @@ export function ReportBuilderForm({ config, onChange, rowsBySource }: Props) {
                         </FormField>
                     </div>
 
-                    <p className="text-xs text-[var(--text-secondary)]">
+                    <p className="text-xs text-(--text-secondary)">
                         {source.description}
                     </p>
                 </div>
@@ -233,7 +233,7 @@ export function ReportBuilderForm({ config, onChange, rowsBySource }: Props) {
                                     toggleColumn(c.key);
                                 }
                             }}
-                            className="flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 text-sm text-[var(--text-primary)] hover:bg-[color-mix(in_srgb,var(--primary)_8%,transparent)]"
+                            className="flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 text-sm text-(--text-primary) hover:bg-[color-mix(in_srgb,var(--primary)_8%,transparent)]"
                         >
                             <Checkbox
                                 checked={config.columns.includes(c.key)}

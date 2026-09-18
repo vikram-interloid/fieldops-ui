@@ -57,19 +57,19 @@ function TechRow({
     tech,
     color,
     rank,
-}: {
+}: Readonly<{
     tech: Technician;
     color: string;
     rank?: number;
-}) {
+}>) {
     return (
         <div className="flex items-center gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-[color-mix(in_srgb,var(--primary)_6%,transparent)]">
             <div className="relative shrink-0">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--primary)_14%,transparent)] text-xs font-semibold text-[var(--primary)]">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--primary)_14%,transparent)] text-xs font-semibold text-primary">
                     {initials(tech.name)}
                 </div>
                 <span
-                    className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full ring-2 ring-[var(--surface)]"
+                    className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full ring-2 ring-surface"
                     style={{ backgroundColor: color }}
                 />
             </div>
@@ -77,24 +77,24 @@ function TechRow({
             <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
                     {rank != null && (
-                        <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                        <span className="text-xs font-semibold text-(--text-secondary)">
                             #{rank}
                         </span>
                     )}
-                    <span className="truncate text-sm font-medium text-[var(--text-primary)]">
+                    <span className="truncate text-sm font-medium text-(--text-primary)">
                         {tech.name}
                     </span>
                 </div>
-                <div className="truncate text-xs text-[var(--text-secondary)]">
+                <div className="truncate text-xs text-(--text-secondary)">
                     {tech.role}
                     {tech.activeJobs > 0 && ` · ${tech.activeJobs} active`}
                 </div>
             </div>
 
-            <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-[var(--text-primary)]">
+            <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-(--text-primary)">
                 <Star
                     size={13}
-                    className="fill-[var(--warning)] text-[var(--warning)]"
+                    className="fill-warning text-warning"
                 />
                 {tech.rating.toFixed(1)}
             </span>
@@ -109,18 +109,18 @@ function PresenceGroup({
     members,
     defaultOpen,
     ranked,
-}: {
+}: Readonly<{
     label: string;
     note: string;
     color: string;
     members: Technician[];
     defaultOpen: boolean;
     ranked: boolean;
-}) {
+}>) {
     const [open, setOpen] = useState(defaultOpen);
 
     return (
-        <div className="rounded-xl border border-[var(--border-subtle)]">
+        <div className="rounded-xl border border-(--border-subtle)">
             <button
                 type="button"
                 onClick={() => setOpen((v) => !v)}
@@ -130,20 +130,20 @@ function PresenceGroup({
                     className="h-2.5 w-2.5 shrink-0 rounded-full"
                     style={{ backgroundColor: color }}
                 />
-                <span className="text-sm font-semibold text-[var(--text-primary)]">
+                <span className="text-sm font-semibold text-(--text-primary)">
                     {label}
                 </span>
-                <span className="rounded-full bg-[color-mix(in_srgb,var(--text-secondary)_12%,transparent)] px-1.5 text-xs font-medium text-[var(--text-secondary)]">
+                <span className="rounded-full bg-[color-mix(in_srgb,var(--text-secondary)_12%,transparent)] px-1.5 text-xs font-medium text-(--text-secondary)">
                     {members.length}
                 </span>
                 <span className="ml-auto flex items-center gap-2">
-                    <span className="hidden text-xs text-[var(--text-secondary)] sm:inline">
+                    <span className="hidden text-xs text-(--text-secondary) sm:inline">
                         {note}
                     </span>
                     <ChevronDown
                         size={16}
                         className={cn(
-                            'text-[var(--text-secondary)] transition-transform',
+                            'text-(--text-secondary) transition-transform',
                             open && 'rotate-180',
                         )}
                     />
@@ -163,7 +163,7 @@ function PresenceGroup({
                 </div>
             )}
             {open && members.length === 0 && (
-                <p className="px-3 pb-3 text-xs text-[var(--text-secondary)]">
+                <p className="px-3 pb-3 text-xs text-(--text-secondary)">
                     Nobody here right now.
                 </p>
             )}
@@ -173,9 +173,9 @@ function PresenceGroup({
 
 export function TechnicianAvailability({
     onCollapse,
-}: {
+}: Readonly<{
     onCollapse?: () => void;
-}) {
+}>) {
     const mounted = useMounted();
     const technicians = useTechniciansStore((s) => s.items);
 
@@ -183,7 +183,7 @@ export function TechnicianAvailability({
         <Card className="flex h-full flex-col overflow-hidden">
             <div className="flex flex-1 flex-col space-y-4 overflow-hidden">
                 <div className="flex items-center justify-between">
-                    <h3 className="text-lg font-semibold text-[var(--text-primary)]">
+                    <h3 className="text-lg font-semibold text-(--text-primary)">
                         Technician Availability
                     </h3>
                     {onCollapse && (
@@ -191,7 +191,7 @@ export function TechnicianAvailability({
                             type="button"
                             onClick={onCollapse}
                             aria-label="Collapse availability"
-                            className="flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-[color-mix(in_srgb,var(--text-secondary)_12%,transparent)] hover:text-[var(--text-primary)]"
+                            className="flex h-7 w-7 items-center justify-center rounded-lg text-(--text-secondary) transition-colors hover:bg-[color-mix(in_srgb,var(--text-secondary)_12%,transparent)] hover:text-(--text-primary)"
                         >
                             <PanelRightClose size={16} />
                         </button>

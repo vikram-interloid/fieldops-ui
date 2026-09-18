@@ -29,7 +29,7 @@ export function DataTablePagination<T extends object>({
     return (
         <div className="flex flex-wrap items-center gap-4 sm:gap-6">
             <div className="flex items-center gap-2 text-xs sm:text-sm">
-                <span className="text-[var(--text-secondary)] font-medium">Rows</span>
+                <span className="text-(--text-secondary) font-medium">Rows</span>
 
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -42,21 +42,21 @@ export function DataTablePagination<T extends object>({
                                 gap-1.5
                                 rounded-lg
                                 border
-                                border-[var(--border)]
-                                bg-[var(--surface)]
+                                border-(--border)
+                                bg-surface
                                 px-2.5
                                 text-xs
                                 font-medium
-                                text-[var(--text-primary)]
+                                text-(--text-primary)
                                 shadow-xs
                                 transition-all
-                                hover:border-[var(--primary)]
-                                hover:bg-[var(--surface-hover)]
+                                hover:border-primary
+                                hover:bg-(--surface-hover)
                                 focus:outline-none
                             "
                         >
                             <span>{pageSize}</span>
-                            <ChevronDown size={13} className="text-[var(--text-muted)]" />
+                            <ChevronDown size={13} className="text-(--text-muted)" />
                         </button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="start" className="min-w-28 p-1">
@@ -68,7 +68,7 @@ export function DataTablePagination<T extends object>({
                             >
                                 <span>{size} rows</span>
                                 {pageSize === size && (
-                                    <Check size={13} className="text-[var(--primary)]" />
+                                    <Check size={13} className="text-primary" />
                                 )}
                             </DropdownMenuItem>
                         ))}
@@ -76,13 +76,13 @@ export function DataTablePagination<T extends object>({
                 </DropdownMenu>
             </div>
 
-            <span className="text-xs sm:text-sm text-[var(--text-secondary)]">
+            <span className="text-xs sm:text-sm text-(--text-secondary)">
                 Page{' '}
-                <span className="font-semibold text-[var(--text-primary)]">
+                <span className="font-semibold text-(--text-primary)">
                     {pageIndex + 1}
                 </span>{' '}
                 of{' '}
-                <span className="font-semibold text-[var(--text-primary)]">
+                <span className="font-semibold text-(--text-primary)">
                     {pageCount}
                 </span>
             </span>

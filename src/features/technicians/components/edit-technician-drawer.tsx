@@ -163,7 +163,7 @@ export function EditTechnicianDrawer({
             <DrawerContent>
                 <DrawerHeader>
                     <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-[var(--primary)]">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-primary">
                             <Wrench size={20} />
                         </div>
                         <div className="min-w-0 flex-1">
@@ -185,37 +185,37 @@ export function EditTechnicianDrawer({
                         {/* Context preview */}
                         <div className="rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-3.5">
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                                <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                                <span className="text-xs font-semibold uppercase tracking-wider text-(--text-secondary)">
                                     ID: {technician.id}
                                 </span>
                                 <Badge variant={statusVariant[technician.status]}>
                                     {technician.status}
                                 </Badge>
                             </div>
-                            <div className="mt-2 text-sm font-semibold text-[var(--text-primary)]">
+                            <div className="mt-2 text-sm font-semibold text-(--text-primary)">
                                 {technician.name}
                             </div>
-                            <div className="text-xs text-[var(--text-secondary)]">
+                            <div className="text-xs text-(--text-secondary)">
                                 {technician.role} • {technician.department ?? 'General'}
                             </div>
                         </div>
 
                         {error && (
-                            <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] p-3 text-xs font-medium text-[var(--danger)]">
+                            <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] p-3 text-xs font-medium text-danger">
                                 {error}
                             </div>
                         )}
 
                         {/* General Information */}
                         <div className="rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-4 space-y-3.5">
-                            <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                            <h4 className="text-xs font-bold uppercase tracking-wider text-(--text-secondary)">
                                 General Details
                             </h4>
                             <FormField label="Full Name" required>
                                 <div className="relative">
                                     <User
                                         size={15}
-                                        className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]"
+                                        className="absolute left-3 top-1/2 -translate-y-1/2 text-(--text-secondary)"
                                     />
                                     <Input
                                         value={form.name}
@@ -233,7 +233,7 @@ export function EditTechnicianDrawer({
                                 <div className="relative">
                                     <Briefcase
                                         size={15}
-                                        className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]"
+                                        className="absolute left-3 top-1/2 -translate-y-1/2 text-(--text-secondary)"
                                     />
                                     <Input
                                         value={form.role}
@@ -312,7 +312,7 @@ export function EditTechnicianDrawer({
 
                         {/* Contact Information */}
                         <div className="rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-4 space-y-3.5">
-                            <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                            <h4 className="text-xs font-bold uppercase tracking-wider text-(--text-secondary)">
                                 Contact & Employee Data
                             </h4>
                             <div className="grid grid-cols-2 gap-3">
@@ -320,7 +320,7 @@ export function EditTechnicianDrawer({
                                     <div className="relative">
                                         <Mail
                                             size={15}
-                                            className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]"
+                                            className="absolute left-3 top-1/2 -translate-y-1/2 text-(--text-secondary)"
                                         />
                                         <Input
                                             type="email"
@@ -340,7 +340,7 @@ export function EditTechnicianDrawer({
                                     <div className="relative">
                                         <Phone
                                             size={15}
-                                            className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]"
+                                            className="absolute left-3 top-1/2 -translate-y-1/2 text-(--text-secondary)"
                                         />
                                         <Input
                                             type="tel"
@@ -374,7 +374,7 @@ export function EditTechnicianDrawer({
 
                         {/* Skills & Capacity */}
                         <div className="rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-4 space-y-3.5">
-                            <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                            <h4 className="text-xs font-bold uppercase tracking-wider text-(--text-secondary)">
                                 Skills & Allocation
                             </h4>
                             <FormField
@@ -384,7 +384,7 @@ export function EditTechnicianDrawer({
                                 <div className="relative">
                                     <Tag
                                         size={15}
-                                        className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]"
+                                        className="absolute left-3 top-1/2 -translate-y-1/2 text-(--text-secondary)"
                                     />
                                     <Input
                                         value={form.skillsText}
@@ -415,7 +415,7 @@ export function EditTechnicianDrawer({
                                 type="button"
                                 variant="ghost"
                                 disabled={saving}
-                                className="w-full justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                                className="w-full justify-center text-(--text-secondary) hover:text-(--text-primary)"
                             >
                                 Cancel
                             </Button>

@@ -29,12 +29,12 @@ export function ReportHistoryPanel({ history, onClear }: Props) {
                 <div className="py-10 text-center">
                     <History
                         size={28}
-                        className="mx-auto mb-3 text-[var(--text-secondary)]"
+                        className="mx-auto mb-3 text-(--text-secondary)"
                     />
-                    <p className="font-medium text-[var(--text-primary)]">
+                    <p className="font-medium text-(--text-primary)">
                         Nothing generated yet
                     </p>
-                    <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                    <p className="mt-1 text-sm text-(--text-secondary)">
                         Every report you export is logged here with its row count
                         and timestamp.
                     </p>
@@ -47,10 +47,10 @@ export function ReportHistoryPanel({ history, onClear }: Props) {
         <Card>
             <div className="mb-4 flex items-center justify-between gap-3">
                 <div>
-                    <h3 className="font-semibold text-[var(--text-primary)]">
+                    <h3 className="font-semibold text-(--text-primary)">
                         Generated reports
                     </h3>
-                    <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
+                    <p className="mt-0.5 text-sm text-(--text-secondary)">
                         Last {history.length} run
                         {history.length === 1 ? '' : 's'}, newest first. Stored in
                         this browser only.
@@ -67,15 +67,15 @@ export function ReportHistoryPanel({ history, onClear }: Props) {
                 </Button>
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-[var(--border)]">
+            <div className="overflow-x-auto rounded-xl border border-(--border)">
                 <table className="w-full min-w-max text-sm">
                     <thead>
-                        <tr className="border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--text-secondary)_6%,transparent)]">
+                        <tr className="border-b border-(--border) bg-[color-mix(in_srgb,var(--text-secondary)_6%,transparent)]">
                             {['Report', 'Source', 'Format', 'Rows', 'Generated'].map(
                                 (h) => (
                                     <th
                                         key={h}
-                                        className="whitespace-nowrap px-3 py-2.5 text-left text-xs font-semibold text-[var(--text-secondary)]"
+                                        className="whitespace-nowrap px-3 py-2.5 text-left text-xs font-semibold text-(--text-secondary)"
                                     >
                                         {h}
                                     </th>
@@ -87,12 +87,12 @@ export function ReportHistoryPanel({ history, onClear }: Props) {
                         {history.map((entry) => (
                             <tr
                                 key={entry.id}
-                                className="border-b border-[var(--border)] last:border-0"
+                                className="border-b border-(--border) last:border-0"
                             >
-                                <td className="px-3 py-2.5 font-medium text-[var(--text-primary)]">
+                                <td className="px-3 py-2.5 font-medium text-(--text-primary)">
                                     {entry.name}
                                 </td>
-                                <td className="px-3 py-2.5 text-[var(--text-secondary)]">
+                                <td className="px-3 py-2.5 text-(--text-secondary)">
                                     {REPORT_SOURCES[entry.source]?.label ??
                                         entry.source}
                                 </td>
@@ -101,10 +101,10 @@ export function ReportHistoryPanel({ history, onClear }: Props) {
                                         {FORMAT_LABELS[entry.format]}
                                     </Badge>
                                 </td>
-                                <td className="px-3 py-2.5 tabular-nums text-[var(--text-primary)]">
+                                <td className="px-3 py-2.5 tabular-nums text-(--text-primary)">
                                     {entry.rowCount}
                                 </td>
-                                <td className="whitespace-nowrap px-3 py-2.5 text-[var(--text-secondary)]">
+                                <td className="whitespace-nowrap px-3 py-2.5 text-(--text-secondary)">
                                     {formatRunAt(entry.runAt)}
                                 </td>
                             </tr>

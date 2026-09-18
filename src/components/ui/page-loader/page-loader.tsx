@@ -39,8 +39,8 @@ export function PageLoader({
             className={cn(
                 'relative flex w-full flex-col items-center justify-center overflow-hidden',
                 variant === 'screen'
-                    ? 'fixed inset-0 z-50 h-screen w-screen bg-[var(--background)]'
-                    : 'min-h-[60vh] rounded-2xl bg-[var(--background)] py-12',
+                    ? 'fixed inset-0 z-50 h-screen w-screen bg-background'
+                    : 'min-h-[60vh] rounded-2xl bg-background py-12',
                 className,
             )}
         >
@@ -56,7 +56,7 @@ export function PageLoader({
                 <div className="loader-float-1 absolute -top-24 -left-20 h-96 w-96 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--primary)_40%,transparent)_0%,transparent_70%)] opacity-70 blur-2xl" />
 
                 {/* Moving Object 2: Deep Sky / Cyan Floating Orb */}
-                <div className="loader-float-2 absolute -bottom-28 -right-16 h-[26rem] w-[26rem] rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,#0284c7_35%,transparent)_0%,transparent_70%)] opacity-60 blur-3xl" />
+                <div className="loader-float-2 absolute -bottom-28 -right-16 h-104 w-104 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,#0284c7_35%,transparent)_0%,transparent_70%)] opacity-60 blur-3xl" />
 
                 {/* Moving Object 3: Indigo / Violet Accent Orb */}
                 <div className="loader-float-3 absolute top-1/4 -right-24 h-80 w-80 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,#6366f1_30%,transparent)_0%,transparent_70%)] opacity-50 blur-2xl" />
@@ -74,7 +74,7 @@ export function PageLoader({
                 <div className="absolute inset-0 backdrop-blur-[45px] bg-[color-mix(in_srgb,var(--background)_80%,transparent)]" />
 
                 {/* Subtle tech dot matrix pattern */}
-                <div className="absolute inset-0 bg-[radial-gradient(var(--text-secondary)_1px,transparent_1px)] [background-size:24px_24px] opacity-[0.06] dark:opacity-[0.1]" />
+                <div className="absolute inset-0 bg-[radial-gradient(var(--text-secondary)_1px,transparent_1px)] bg-size-[24px_24px] opacity-[0.06] dark:opacity-[0.1]" />
 
                 {/* Vignette edge blending */}
                 <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,var(--background)_100%)] opacity-50" />
@@ -99,7 +99,7 @@ export function PageLoader({
                     {/* Active SVG dynamic orbital track */}
                     <svg
                         aria-hidden
-                        className="loader-dash-rotate absolute inset-1 h-[88px] w-[88px]"
+                        className="loader-dash-rotate absolute inset-1 h-22 w-22"
                         viewBox="0 0 88 88"
                     >
                         <defs>
@@ -166,16 +166,16 @@ export function PageLoader({
                 <div className="flex flex-col items-center gap-3 text-center">
                     <div className="flex items-center gap-2">
                         <span className="relative flex h-2 w-2">
-                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--primary)] opacity-75" />
-                            <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--primary)]" />
+                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
+                            <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
                         </span>
-                        <span className="text-sm font-semibold tracking-wide text-[var(--text-primary)]">
+                        <span className="text-sm font-semibold tracking-wide text-(--text-primary)">
                             {label}
                         </span>
                     </div>
 
                     {description && (
-                        <p className="max-w-[240px] text-xs text-[var(--text-secondary)]">
+                        <p className="max-w-60 text-xs text-(--text-secondary)">
                             {description}
                         </p>
                     )}
@@ -190,7 +190,7 @@ export function PageLoader({
 
                     <span
                         aria-hidden
-                        className="text-[10px] font-semibold uppercase tracking-widest text-[var(--text-secondary)] opacity-70"
+                        className="text-[10px] font-semibold uppercase tracking-widest text-(--text-secondary) opacity-70"
                     >
                         Please wait
                     </span>

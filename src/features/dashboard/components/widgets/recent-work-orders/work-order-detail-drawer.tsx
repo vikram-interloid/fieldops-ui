@@ -52,15 +52,15 @@ function DetailRow({
 }>) {
     if (!value) return null;
     return (
-        <div className="flex items-start gap-3 py-2.5 border-b border-[var(--border-subtle)] last:border-0">
-            <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--primary-soft)] text-[var(--primary)]">
+        <div className="flex items-start gap-3 py-2.5 border-b border-(--border-subtle) last:border-0">
+            <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-(--primary-soft) text-primary">
                 <Icon size={14} />
             </div>
             <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                <p className="text-[11px] font-medium uppercase tracking-wider text-(--text-muted)">
                     {label}
                 </p>
-                <p className={cn('mt-0.5 text-sm font-medium text-[var(--text-primary)] break-words', className)}>
+                <p className={cn('mt-0.5 text-sm font-medium text-(--text-primary) break-words', className)}>
                     {value}
                 </p>
             </div>
@@ -70,7 +70,7 @@ function DetailRow({
 
 function SectionLabel({ children }: Readonly<{ children: React.ReactNode }>) {
     return (
-        <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-(--text-muted)">
             {children}
         </p>
     );
@@ -96,8 +96,8 @@ export function WorkOrderDetailDrawer({ order, onClose }: Props) {
             {order && (
                 <DialogContent className="max-w-2xl gap-0 p-0">
                     {/* Header */}
-                    <div className="space-y-1 border-b border-[var(--border-subtle)] px-6 py-5 pr-14">
-                        <p className="text-xs font-semibold uppercase tracking-widest text-[var(--text-muted)]">
+                    <div className="space-y-1 border-b border-(--border-subtle) px-6 py-5 pr-14">
+                        <p className="text-xs font-semibold uppercase tracking-widest text-(--text-muted)">
                             Work Order
                         </p>
                         <DialogTitle className="text-xl font-bold">
@@ -131,7 +131,7 @@ export function WorkOrderDetailDrawer({ order, onClose }: Props) {
 
                         {/* Customer section */}
                         <SectionLabel>Customer</SectionLabel>
-                        <div className="mb-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-muted)] px-4 py-1">
+                        <div className="mb-4 rounded-xl border border-(--border-subtle) bg-(--surface-muted) px-4 py-1">
                             <DetailRow icon={User} label="Customer" value={order.customer} />
                             {order.contactName && (
                                 <DetailRow icon={User} label="Contact" value={order.contactName} />
@@ -143,7 +143,7 @@ export function WorkOrderDetailDrawer({ order, onClose }: Props) {
                                     value={
                                         <a
                                             href={`tel:${order.contactPhone}`}
-                                            className="text-[var(--primary)] hover:underline"
+                                            className="text-primary hover:underline"
                                         >
                                             {order.contactPhone}
                                         </a>
@@ -157,7 +157,7 @@ export function WorkOrderDetailDrawer({ order, onClose }: Props) {
                                     value={
                                         <a
                                             href={`mailto:${order.contactEmail}`}
-                                            className="text-[var(--primary)] hover:underline"
+                                            className="text-primary hover:underline"
                                         >
                                             {order.contactEmail}
                                         </a>
@@ -168,13 +168,13 @@ export function WorkOrderDetailDrawer({ order, onClose }: Props) {
 
                         {/* Location section — site address + map */}
                         <SectionLabel>Location</SectionLabel>
-                        <div className="mb-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-muted)] p-4">
+                        <div className="mb-4 rounded-xl border border-(--border-subtle) bg-(--surface-muted) p-4">
                             <WorkOrderLocationPanel order={order} />
                         </div>
 
                         {/* Assignment section */}
                         <SectionLabel>Assignment</SectionLabel>
-                        <div className="mb-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-muted)] px-4 py-1">
+                        <div className="mb-4 rounded-xl border border-(--border-subtle) bg-(--surface-muted) px-4 py-1">
                             <DetailRow icon={User} label="Technician" value={order.technician} />
                             <DetailRow icon={Wrench} label="Service Type" value={order.serviceType} />
                             <DetailRow
@@ -186,14 +186,14 @@ export function WorkOrderDetailDrawer({ order, onClose }: Props) {
 
                         {/* Schedule section */}
                         <SectionLabel>Schedule</SectionLabel>
-                        <div className="mb-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-muted)] px-4 py-1">
+                        <div className="mb-4 rounded-xl border border-(--border-subtle) bg-(--surface-muted) px-4 py-1">
                             <DetailRow icon={Calendar} label="Created" value={fmt(order.createdAt)} />
                             <DetailRow icon={Calendar} label="Scheduled" value={fmt(order.scheduledDate)} />
                             <DetailRow
                                 icon={Calendar}
                                 label="Due Date"
                                 value={
-                                    <span className={order.status === 'Overdue' ? 'text-[var(--danger)]' : ''}>
+                                    <span className={order.status === 'Overdue' ? 'text-danger' : ''}>
                                         {fmt(order.due)}
                                     </span>
                                 }
@@ -207,12 +207,12 @@ export function WorkOrderDetailDrawer({ order, onClose }: Props) {
                         {order.description && (
                             <>
                                 <SectionLabel>Description</SectionLabel>
-                                <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-muted)] px-4 py-3">
+                                <div className="rounded-xl border border-(--border-subtle) bg-(--surface-muted) px-4 py-3">
                                     <div className="flex gap-3">
-                                        <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--primary-soft)] text-[var(--primary)]">
+                                        <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-(--primary-soft) text-primary">
                                             <FileText size={14} />
                                         </div>
-                                        <p className="text-sm leading-relaxed text-[var(--text-primary)]">
+                                        <p className="text-sm leading-relaxed text-(--text-primary)">
                                             {order.description}
                                         </p>
                                     </div>
@@ -222,15 +222,15 @@ export function WorkOrderDetailDrawer({ order, onClose }: Props) {
                     </div>
 
                     {/* Footer */}
-                    <div className="border-t border-[var(--border-subtle)] px-6 py-4">
-                        <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
+                    <div className="border-t border-(--border-subtle) px-6 py-4">
+                        <div className="flex items-center justify-between text-xs text-(--text-muted)">
                             <span>ID: {order.id}</span>
                             <span
                                 className={cn(
                                     'font-semibold',
                                     order.accepted
-                                        ? 'text-[var(--success)]'
-                                        : 'text-[var(--warning)]',
+                                        ? 'text-success'
+                                        : 'text-warning',
                                 )}
                             >
                                 {order.accepted ? '✓ Accepted' : '⏳ Pending Acceptance'}

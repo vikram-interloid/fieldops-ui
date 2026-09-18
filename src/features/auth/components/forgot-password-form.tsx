@@ -78,22 +78,22 @@ export function ForgotPasswordForm() {
         return (
             <div className="space-y-6">
                 <div className="flex items-center gap-3">
-                    <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--success)_15%,transparent)] text-[var(--success)]">
+                    <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--success)_15%,transparent)] text-success">
                         <CheckCircle2 size={20} />
                     </span>
-                    <h2 className="text-2xl font-bold text-[var(--text-primary)]">
+                    <h2 className="text-2xl font-bold text-(--text-primary)">
                         Password updated
                     </h2>
                 </div>
                 <div className="space-y-2">
-                    <p className="text-sm text-[var(--text-secondary)]">
+                    <p className="text-sm text-(--text-secondary)">
                         Your password has been reset. You can now sign in with
                         your new password.
                     </p>
                 </div>
                 <Link
                     href="/login"
-                    className="inline-block text-sm font-medium text-[var(--primary)] hover:underline"
+                    className="inline-block text-sm font-medium text-primary hover:underline"
                 >
                     Back to sign in
                 </Link>
@@ -106,16 +106,16 @@ export function ForgotPasswordForm() {
             <div className="space-y-6">
                 <div className="space-y-3">
                     <div className="flex items-center gap-3">
-                        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]">
+                        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary">
                             <ShieldCheck size={20} />
                         </span>
-                        <h2 className="text-2xl font-bold text-[var(--text-primary)]">
+                        <h2 className="text-2xl font-bold text-(--text-primary)">
                             Enter code &amp; new password
                         </h2>
                     </div>
-                    <p className="text-sm text-[var(--text-secondary)]">
+                    <p className="text-sm text-(--text-secondary)">
                         We sent a 6-digit code to{' '}
-                        <span className="font-medium text-[var(--text-primary)]">
+                        <span className="font-medium text-(--text-primary)">
                             {email}
                         </span>
                         .
@@ -124,7 +124,7 @@ export function ForgotPasswordForm() {
 
                 <form onSubmit={onResetSubmit} className="space-y-5">
                     {error && (
-                        <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_40%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-4 py-3 text-sm text-[var(--danger)]">
+                        <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_40%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-4 py-3 text-sm text-danger">
                             {error}
                         </div>
                     )}
@@ -171,7 +171,7 @@ export function ForgotPasswordForm() {
                             setStage('email');
                         }}
                         disabled={submitting}
-                        className="font-medium text-[var(--text-secondary)] hover:text-[var(--primary)] disabled:opacity-50"
+                        className="font-medium text-(--text-secondary) hover:text-primary disabled:opacity-50"
                     >
                         Wrong email? Change it
                     </button>
@@ -179,7 +179,7 @@ export function ForgotPasswordForm() {
                         type="button"
                         onClick={() => void sendCode()}
                         disabled={submitting}
-                        className="font-medium text-[var(--text-secondary)] hover:text-[var(--primary)] disabled:opacity-50"
+                        className="font-medium text-(--text-secondary) hover:text-primary disabled:opacity-50"
                     >
                         Resend code
                     </button>
@@ -192,21 +192,21 @@ export function ForgotPasswordForm() {
         <div className="space-y-7">
             <div className="space-y-3">
                 <div className="flex items-center gap-3">
-                    <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]">
+                    <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary">
                         <KeyRound size={20} />
                     </span>
-                    <h2 className="text-2xl font-bold text-[var(--text-primary)]">
+                    <h2 className="text-2xl font-bold text-(--text-primary)">
                         Forgot password?
                     </h2>
                 </div>
-                <p className="text-sm text-[var(--text-secondary)]">
+                <p className="text-sm text-(--text-secondary)">
                     Enter your email and we’ll send you a verification code.
                 </p>
             </div>
 
             <form onSubmit={onSendSubmit} className="space-y-5">
                 {error && (
-                    <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_40%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-4 py-3 text-sm text-[var(--danger)]">
+                    <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_40%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-4 py-3 text-sm text-danger">
                         {error}
                     </div>
                 )}
@@ -233,11 +233,11 @@ export function ForgotPasswordForm() {
                 </Button>
             </form>
 
-            <p className="text-center text-sm text-[var(--text-secondary)]">
+            <p className="text-center text-sm text-(--text-secondary)">
                 Remembered it?{' '}
                 <Link
                     href="/login"
-                    className="font-medium text-[var(--primary)] hover:underline"
+                    className="font-medium text-primary hover:underline"
                 >
                     Sign in
                 </Link>

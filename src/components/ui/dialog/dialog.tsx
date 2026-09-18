@@ -44,8 +44,8 @@ export function DialogContent({
                     `
                     fixed left-1/2 top-1/2 z-50
                     w-full max-w-lg -translate-x-1/2 -translate-y-1/2
-                    rounded-2xl border border-[var(--border)]
-                    bg-[var(--surface)] p-6 shadow-2xl
+                    rounded-2xl border border-(--border)
+                    bg-surface p-6 shadow-2xl
                     duration-200
                     data-[state=open]:animate-[fadeInUp_0.25s_ease]
                     focus:outline-none
@@ -66,10 +66,10 @@ export function DialogContent({
                 <DialogPrimitive.Close
                     className="
                         absolute right-4 top-4 rounded-lg p-1
-                        text-[var(--text-secondary)]
+                        text-(--text-secondary)
                         transition-colors
                         hover:bg-[color-mix(in_srgb,var(--text-secondary)_12%,transparent)]
-                        hover:text-[var(--text-primary)]
+                        hover:text-(--text-primary)
                         focus:outline-none
                     "
                 >
@@ -92,7 +92,7 @@ export function DialogTitle({
     return (
         <DialogPrimitive.Title
             className={cn(
-                'text-lg font-semibold text-[var(--text-primary)]',
+                'text-lg font-semibold text-(--text-primary)',
                 className,
             )}
             {...props}
@@ -106,7 +106,7 @@ export function DialogDescription({
 }: ComponentProps<typeof DialogPrimitive.Description>) {
     return (
         <DialogPrimitive.Description
-            className={cn('text-sm text-[var(--text-secondary)]', className)}
+            className={cn('text-sm text-(--text-secondary)', className)}
             {...props}
         />
     );

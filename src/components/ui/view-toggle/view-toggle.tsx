@@ -27,7 +27,7 @@ export function ViewToggle<T extends string>({
     return (
         <div
             className={cn(
-                'inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-1',
+                'inline-flex items-center gap-1 rounded-lg border border-(--border) bg-surface p-1',
                 className,
             )}
             role="tablist"
@@ -45,8 +45,8 @@ export function ViewToggle<T extends string>({
                         className={cn(
                             'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
                             active
-                                ? 'bg-[var(--primary)] text-white shadow-sm'
-                                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                                ? 'bg-primary text-white shadow-sm'
+                                : 'text-(--text-secondary) hover:text-(--text-primary)',
                         )}
                     >
                         {Icon && <Icon size={14} />}

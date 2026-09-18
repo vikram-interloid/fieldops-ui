@@ -16,15 +16,15 @@ export function CustomerLink({ name }: { name?: string | null }) {
     );
 
     if (!name) {
-        return <span className="text-[var(--text-secondary)]">—</span>;
+        return <span className="text-(--text-secondary)">—</span>;
     }
     if (!customer) {
-        return <span className="text-[var(--text-primary)]">{name}</span>;
+        return <span className="text-(--text-primary)">{name}</span>;
     }
     return (
         <Link
             href={`/customers/detail?id=${customer.id}`}
-            className="font-medium text-[var(--primary)] transition-colors hover:underline"
+            className="font-medium text-primary transition-colors hover:underline"
         >
             {name}
         </Link>

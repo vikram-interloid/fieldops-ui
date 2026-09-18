@@ -186,7 +186,7 @@ function isActive(variant: FilterVariant, v: unknown): boolean {
     return false;
 }
 
-export function ColumnFilter<T>({ column }: { column: Column<T, unknown> }) {
+export function ColumnFilter<T>({ column }: Readonly<{ column: Column<T, unknown> }>) {
     const variant = column.columnDef.meta?.filterVariant;
     const [open, setOpen] = useState(false);
     const value = column.getFilterValue();
@@ -203,20 +203,20 @@ export function ColumnFilter<T>({ column }: { column: Column<T, unknown> }) {
                     className={cn(
                         'flex h-6 w-6 items-center justify-center rounded-md transition-all duration-150',
                         active
-                            ? 'bg-[var(--primary-soft)] text-[var(--primary)] ring-1 ring-[var(--primary)] opacity-100'
-                            : 'text-[var(--text-muted)] opacity-0 group-hover/th:opacity-100 hover:text-[var(--text-primary)] hover:bg-[color-mix(in_srgb,var(--text-secondary)_12%,transparent)]',
+                            ? 'bg-(--primary-soft) text-primary ring-1 ring-primary opacity-100'
+                            : 'text-(--text-muted) opacity-0 group-hover/th:opacity-100 hover:text-(--text-primary) hover:bg-[color-mix(in_srgb,var(--text-secondary)_12%,transparent)]',
                     )}
                 >
-                    <Filter size={12} className={active ? 'fill-[var(--primary)]' : ''} />
+                    <Filter size={12} className={active ? 'fill-primary' : ''} />
                 </button>
             </PopoverTrigger>
             <PopoverContent
                 align="start"
                 onClick={(e) => e.stopPropagation()}
-                className="w-64 space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 shadow-lg"
+                className="w-64 space-y-3 rounded-xl border border-(--border) bg-surface p-3 shadow-lg"
             >
-                <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                <div className="flex items-center justify-between border-b border-(--border-subtle) pb-2">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-(--text-secondary)">
                         Filter {column.columnDef.meta?.filterLabel ?? ''}
                     </span>
                     {active && (
@@ -226,7 +226,7 @@ export function ColumnFilter<T>({ column }: { column: Column<T, unknown> }) {
                                 column.setFilterValue(undefined);
                                 setOpen(false);
                             }}
-                            className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--danger)]"
+                            className="inline-flex items-center gap-1 text-xs font-medium text-(--text-secondary) transition-colors hover:text-danger"
                         >
                             <X size={12} />
                             Clear
@@ -245,7 +245,7 @@ export function ColumnFilter<T>({ column }: { column: Column<T, unknown> }) {
 
 /* --- enum: checkbox multi-select -------------------------------------- */
 
-function EnumControl<T>({ column }: { column: Column<T, unknown> }) {
+function EnumControl<T>({ column }: Readonly<{ column: Column<T, unknown> }>) {
     const selected = (column.getFilterValue() as string[]) ?? [];
     const fixed = column.columnDef.meta?.filterOptions;
     const options =
@@ -265,7 +265,7 @@ function EnumControl<T>({ column }: { column: Column<T, unknown> }) {
     return (
         <div className="max-h-56 space-y-0.5 overflow-y-auto pr-0.5">
             {options.length === 0 && (
-                <p className="py-2 text-xs text-[var(--text-secondary)]">
+                <p className="py-2 text-xs text-(--text-secondary)">
                     No values available.
                 </p>
             )}
@@ -276,14 +276,14 @@ function EnumControl<T>({ column }: { column: Column<T, unknown> }) {
                         key={opt}
                         type="button"
                         onClick={() => toggle(opt, !isChecked)}
-                        className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-hover)]"
+                        className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-xs font-medium text-(--text-primary) transition-colors hover:bg-(--surface-hover)"
                     >
                         <span
                             className={cn(
                                 'flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border transition-colors',
                                 isChecked
-                                    ? 'border-[var(--primary)] bg-[var(--primary)] text-white shadow-xs'
-                                    : 'border-[var(--border)] bg-[var(--surface)]',
+                                    ? 'border-primary bg-primary text-white shadow-xs'
+                                    : 'border-(--border) bg-surface',
                             )}
                         >
                             {isChecked && <Check size={11} strokeWidth={2.5} />}
@@ -305,7 +305,7 @@ const TEXT_OPS: { value: TextFilterValue['op']; label: string }[] = [
     { value: 'startsWith', label: 'Starts with' },
 ];
 
-function TextControl<T>({ column }: { column: Column<T, unknown> }) {
+function TextControl<T>({ column }: Readonly<{ column: Column<T, unknown> }>) {
     const current = (column.getFilterValue() as TextFilterValue) ?? {
         op: 'contains',
         value: '',
@@ -353,7 +353,7 @@ const NUMBER_OPS: { value: NumberFilterValue['op']; label: string }[] = [
     { value: 'between', label: 'Between' },
 ];
 
-function NumberControl<T>({ column }: { column: Column<T, unknown> }) {
+function NumberControl<T>({ column }: Readonly<{ column: Column<T, unknown> }>) {
     const current = (column.getFilterValue() as NumberFilterValue) ?? {
         op: '=',
         value: '',
@@ -415,7 +415,7 @@ const DATE_PRESETS: { value: DateFilterValue['preset']; label: string }[] = [
     { value: 'between', label: 'Custom range' },
 ];
 
-function DateControl<T>({ column }: { column: Column<T, unknown> }) {
+function DateControl<T>({ column }: Readonly<{ column: Column<T, unknown> }>) {
     const current = column.getFilterValue() as DateFilterValue | undefined;
     const set = (preset: DateFilterValue['preset']) =>
         column.setFilterValue({ preset, from: current?.from, to: current?.to });
@@ -430,8 +430,8 @@ function DateControl<T>({ column }: { column: Column<T, unknown> }) {
                         className={cn(
                             'rounded-lg px-2 py-1.5 text-xs font-medium transition-all duration-150',
                             current?.preset === p.value
-                                ? 'bg-[var(--primary)] text-white shadow-xs'
-                                : 'bg-[var(--surface-muted)] text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]',
+                                ? 'bg-primary text-white shadow-xs'
+                                : 'bg-(--surface-muted) text-(--text-secondary) border border-(--border-subtle) hover:bg-(--surface-hover) hover:text-(--text-primary)',
                         )}
                     >
                         {p.label}
@@ -439,8 +439,8 @@ function DateControl<T>({ column }: { column: Column<T, unknown> }) {
                 ))}
             </div>
             {current?.preset === 'between' && (
-                <div className="space-y-2 pt-1 border-t border-[var(--border-subtle)]">
-                    <label className="block text-xs font-medium text-[var(--text-secondary)]">
+                <div className="space-y-2 pt-1 border-t border-(--border-subtle)">
+                    <label className="block text-xs font-medium text-(--text-secondary)">
                         From
                         <Input
                             type="date"
@@ -454,7 +454,7 @@ function DateControl<T>({ column }: { column: Column<T, unknown> }) {
                             className="mt-1 h-8.5 text-xs"
                         />
                     </label>
-                    <label className="block text-xs font-medium text-[var(--text-secondary)]">
+                    <label className="block text-xs font-medium text-(--text-secondary)">
                         To
                         <Input
                             type="date"

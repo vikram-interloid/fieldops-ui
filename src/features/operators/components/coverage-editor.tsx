@@ -15,7 +15,7 @@ import {
 } from '../data/operators';
 
 /** Add/remove coverage areas (category + region/postal) for an operator. */
-export function CoverageEditor({ operator }: { operator: Operator }) {
+export function CoverageEditor({ operator }: Readonly<{ operator: Operator }>) {
     const addArea = useOperatorsStore((s) => s.addArea);
     const removeArea = useOperatorsStore((s) => s.removeArea);
     // Read the live operator from the store so the list updates after add/remove.
@@ -47,13 +47,13 @@ export function CoverageEditor({ operator }: { operator: Operator }) {
     };
 
     return (
-        <div className="mt-2 space-y-3 border-t border-[var(--border-subtle)] pt-4">
-            <h4 className="text-sm font-semibold text-[var(--text-primary)]">
+        <div className="mt-2 space-y-3 border-t border-(--border-subtle) pt-4">
+            <h4 className="text-sm font-semibold text-(--text-primary)">
                 Coverage areas
             </h4>
 
             {areas.length === 0 && (
-                <p className="text-sm text-[var(--text-secondary)]">
+                <p className="text-sm text-(--text-secondary)">
                     No coverage yet. Add the categories & regions this operator
                     serves — routing uses these to match cases.
                 </p>
@@ -65,7 +65,7 @@ export function CoverageEditor({ operator }: { operator: Operator }) {
                         key={a.id}
                         className="flex items-center justify-between rounded-lg bg-[color-mix(in_srgb,var(--text-secondary)_6%,transparent)] px-3 py-2 text-sm"
                     >
-                        <span className="text-[var(--text-primary)]">
+                        <span className="text-(--text-primary)">
                             <span className="font-medium">
                                 {CATEGORY_LABELS[
                                     a.category as ServiceCategory
@@ -79,7 +79,7 @@ export function CoverageEditor({ operator }: { operator: Operator }) {
                         <button
                             type="button"
                             onClick={() => removeArea(operator.id, a.id)}
-                            className="text-[var(--text-secondary)] hover:text-[var(--danger)]"
+                            className="text-(--text-secondary) hover:text-danger"
                             aria-label="Remove coverage"
                         >
                             <X size={15} />
@@ -89,14 +89,14 @@ export function CoverageEditor({ operator }: { operator: Operator }) {
             </ul>
 
             <div className="grid grid-cols-[1fr_1fr_auto_auto] items-end gap-2">
-                <label className="text-xs text-[var(--text-secondary)]">
+                <label className="text-xs text-(--text-secondary)">
                     Category
                     <select
                         value={category}
                         onChange={(e) =>
                             setCategory(e.target.value as ServiceCategory)
                         }
-                        className="mt-1 h-10 w-full rounded-lg border border-[var(--field-border)] bg-[var(--field)] px-2 text-sm text-[var(--text-primary)] shadow-[0_1px_2px_rgba(16,24,40,0.06),0_4px_12px_-4px_rgba(16,24,40,0.12)] focus:border-[var(--primary)] focus:outline-none"
+                        className="mt-1 h-10 w-full rounded-lg border border-(--field-border) bg-(--field) px-2 text-sm text-(--text-primary) shadow-[0_1px_2px_rgba(16,24,40,0.06),0_4px_12px_-4px_rgba(16,24,40,0.12)] focus:border-primary focus:outline-none"
                     >
                         {SERVICE_CATEGORIES.map((c) => (
                             <option key={c} value={c}>
@@ -105,7 +105,7 @@ export function CoverageEditor({ operator }: { operator: Operator }) {
                         ))}
                     </select>
                 </label>
-                <label className="text-xs text-[var(--text-secondary)]">
+                <label className="text-xs text-(--text-secondary)">
                     Region
                     <Input
                         className="mt-1"
@@ -114,7 +114,7 @@ export function CoverageEditor({ operator }: { operator: Operator }) {
                         placeholder="West Zone"
                     />
                 </label>
-                <label className="text-xs text-[var(--text-secondary)]">
+                <label className="text-xs text-(--text-secondary)">
                     PIN prefix
                     <Input
                         className="mt-1 w-24"

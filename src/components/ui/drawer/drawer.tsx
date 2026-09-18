@@ -41,8 +41,8 @@ export function DrawerContent({
                     `
                     fixed inset-y-2.5 right-2.5 z-50
                     flex h-[calc(100vh-1.25rem)] w-[calc(100vw-1.25rem)] max-w-lg sm:max-w-xl flex-col
-                    rounded-2xl border border-[var(--border)]
-                    bg-[var(--surface)] shadow-2xl
+                    rounded-2xl border border-(--border)
+                    bg-surface shadow-2xl
                     data-[state=open]:animate-[slideInRight_0.35s_cubic-bezier(0.16,1,0.3,1)]
                     data-[state=closed]:animate-[slideOutRight_0.25s_cubic-bezier(0.16,1,0.3,1)_forwards]
                     focus:outline-none overflow-hidden
@@ -63,10 +63,10 @@ export function DrawerContent({
                 <DialogPrimitive.Close
                     className="
                         absolute right-4 top-4 rounded-lg p-1.5
-                        text-[var(--text-secondary)]
+                        text-(--text-secondary)
                         transition-colors
                         hover:bg-[color-mix(in_srgb,var(--text-secondary)_12%,transparent)]
-                        hover:text-[var(--text-primary)]
+                        hover:text-(--text-primary)
                         focus:outline-none
                     "
                 >
@@ -88,7 +88,7 @@ export function DrawerHeader({
     return (
         <div
             className={cn(
-                'border-b border-[var(--border-subtle)] px-6 py-5 pr-14',
+                'border-b border-(--border-subtle) px-6 py-5 pr-14',
                 className,
             )}
         >
@@ -104,7 +104,7 @@ export function DrawerTitle({
     return (
         <DialogPrimitive.Title
             className={cn(
-                'text-lg font-bold text-[var(--text-primary)]',
+                'text-lg font-bold text-(--text-primary)',
                 className,
             )}
             {...props}
@@ -118,7 +118,7 @@ export function DrawerDescription({
 }: ComponentProps<typeof DialogPrimitive.Description>) {
     return (
         <DialogPrimitive.Description
-            className={cn('text-sm text-[var(--text-secondary)] mt-1', className)}
+            className={cn('text-sm text-(--text-secondary) mt-1', className)}
             {...props}
         />
     );
@@ -148,7 +148,7 @@ export function DrawerFooter({
     return (
         <div
             className={cn(
-                'flex flex-col gap-2.5 border-t border-[var(--border-subtle)] bg-[var(--surface)] p-5',
+                'flex flex-col gap-2.5 border-t border-(--border-subtle) bg-surface p-5',
                 className,
             )}
         >

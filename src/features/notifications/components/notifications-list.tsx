@@ -55,8 +55,8 @@ export function NotificationsList() {
                         className={cn(
                             'rounded-lg px-3 py-1.5 text-xs font-medium transition-colors',
                             filter === 'all'
-                                ? 'bg-[var(--primary)] text-white'
-                                : 'border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                                ? 'bg-primary text-white'
+                                : 'border border-(--border) text-(--text-secondary) hover:text-(--text-primary)',
                         )}
                     >
                         All ({items.length})
@@ -66,8 +66,8 @@ export function NotificationsList() {
                         className={cn(
                             'rounded-lg px-3 py-1.5 text-xs font-medium transition-colors',
                             filter === 'unread'
-                                ? 'bg-[var(--primary)] text-white'
-                                : 'border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                                ? 'bg-primary text-white'
+                                : 'border border-(--border) text-(--text-secondary) hover:text-(--text-primary)',
                         )}
                     >
                         Unread ({unreadCount})
@@ -88,9 +88,9 @@ export function NotificationsList() {
                     <div className="flex flex-col items-center gap-2 py-10 text-center">
                         <Bell
                             size={28}
-                            className="text-[var(--text-secondary)]"
+                            className="text-(--text-secondary)"
                         />
-                        <p className="text-sm text-[var(--text-secondary)]">
+                        <p className="text-sm text-(--text-secondary)">
                             You’re all caught up.
                         </p>
                     </div>
@@ -105,7 +105,7 @@ export function NotificationsList() {
                                 className={cn(
                                     'flex items-start gap-4 p-4 transition-colors',
                                     !n.read &&
-                                        'border-l-2 border-l-[var(--primary)]',
+                                        'border-l-2 border-l-primary',
                                 )}
                             >
                                 <span
@@ -119,17 +119,17 @@ export function NotificationsList() {
                                 </span>
                                 <div className="min-w-0 flex-1">
                                     <div className="flex items-center gap-2">
-                                        <p className="font-medium text-[var(--text-primary)]">
+                                        <p className="font-medium text-(--text-primary)">
                                             {n.title}
                                         </p>
                                         {!n.read && (
-                                            <span className="h-2 w-2 rounded-full bg-[var(--primary)]" />
+                                            <span className="h-2 w-2 rounded-full bg-primary" />
                                         )}
                                     </div>
-                                    <p className="text-sm text-[var(--text-secondary)]">
+                                    <p className="text-sm text-(--text-secondary)">
                                         {n.message}
                                     </p>
-                                    <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                                    <p className="mt-1 text-xs text-(--text-secondary)">
                                         {n.time}
                                     </p>
                                 </div>
@@ -138,7 +138,7 @@ export function NotificationsList() {
                                         <button
                                             onClick={() => markRead(n.id)}
                                             title="Mark as read"
-                                            className="rounded-lg p-1.5 text-[var(--text-secondary)] transition-colors hover:bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] hover:text-[var(--primary)]"
+                                            className="rounded-lg p-1.5 text-(--text-secondary) transition-colors hover:bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] hover:text-primary"
                                         >
                                             <CheckCheck size={15} />
                                         </button>
@@ -146,7 +146,7 @@ export function NotificationsList() {
                                     <button
                                         onClick={() => remove(n.id)}
                                         title="Dismiss"
-                                        className="rounded-lg p-1.5 text-[var(--text-secondary)] transition-colors hover:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] hover:text-[var(--danger)]"
+                                        className="rounded-lg p-1.5 text-(--text-secondary) transition-colors hover:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] hover:text-danger"
                                     >
                                         <X size={15} />
                                     </button>

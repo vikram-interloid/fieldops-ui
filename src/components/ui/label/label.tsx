@@ -12,7 +12,7 @@ export function Label({
     return (
         <LabelPrimitive.Root
             className={cn(
-                'text-sm font-medium text-[var(--text-primary)] select-none',
+                'text-sm font-medium text-(--text-primary) select-none',
                 className,
             )}
             {...props}

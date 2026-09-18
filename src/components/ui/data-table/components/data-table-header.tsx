@@ -28,7 +28,7 @@ export function DataTableHeader<T extends object>({
     verticalLines = true,
 }: DataTableHeaderProps<T>) {
     return (
-        <thead className="sticky top-0 z-10 bg-[var(--surface-muted)]">
+        <thead className="sticky top-0 z-10 bg-(--surface-muted)">
             {table.getHeaderGroups().map((headerGroup) => (
                 <tr key={headerGroup.id}>
                     {headerGroup.headers.map((header) => {
@@ -61,19 +61,19 @@ export function DataTableHeader<T extends object>({
                                         className={cn(
                                             'group/btn flex min-w-0 items-center gap-1.5 cursor-pointer select-none transition-colors duration-150',
                                             sorted
-                                                ? 'text-[var(--primary)] font-bold'
-                                                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                                                ? 'text-primary font-bold'
+                                                : 'text-(--text-secondary) hover:text-(--text-primary)'
                                         )}
                                     >
                                         <span className="truncate">{label}</span>
                                         {sorted === 'asc' && (
-                                            <ArrowUp className="h-3.5 w-3.5 shrink-0 text-[var(--primary)] animate-in fade-in zoom-in-75 duration-150" />
+                                            <ArrowUp className="h-3.5 w-3.5 shrink-0 text-primary animate-in fade-in zoom-in-75 duration-150" />
                                         )}
                                         {sorted === 'desc' && (
-                                            <ArrowDown className="h-3.5 w-3.5 shrink-0 text-[var(--primary)] animate-in fade-in zoom-in-75 duration-150" />
+                                            <ArrowDown className="h-3.5 w-3.5 shrink-0 text-primary animate-in fade-in zoom-in-75 duration-150" />
                                         )}
                                         {!sorted && (
-                                            <ArrowUpDown className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] opacity-0 group-hover/btn:opacity-70 transition-opacity duration-150" />
+                                            <ArrowUpDown className="h-3.5 w-3.5 shrink-0 text-(--text-muted) opacity-0 group-hover/btn:opacity-70 transition-opacity duration-150" />
                                         )}
                                     </button>
                                     {filterable && (
@@ -101,22 +101,22 @@ export function DataTableHeader<T extends object>({
                                 }}
                                 className={cn(
                                     'group/th relative',
-                                    'bg-[var(--surface-muted)]',
+                                    'bg-(--surface-muted)',
                                     DENSITY_HEADER_CELL[density] ?? DENSITY_HEADER_CELL.compact,
                                     'font-semibold uppercase tracking-wider',
-                                    'text-[var(--text-secondary)]',
+                                    'text-(--text-secondary)',
                                     'whitespace-nowrap',
-                                    'border-b border-[var(--border)]',
-                                    verticalLines && 'border-r border-[var(--border-subtle)] dark:border-white/5 last:border-r-0',
+                                    'border-b border-(--border)',
+                                    verticalLines && 'border-r border-(--border-subtle) dark:border-white/5 last:border-r-0',
                                     meta?.align === 'center' && 'text-center',
                                     meta?.align === 'right' && 'text-right',
                                     (!meta?.align || meta.align === 'left') && 'text-left',
 
                                     meta?.sticky === 'left' &&
-                                        'sticky left-0 z-20 bg-[var(--surface-muted)] shadow-[1px_0_0_0_var(--border)]',
+                                        'sticky left-0 z-20 bg-(--surface-muted) shadow-[1px_0_0_0_var(--border)]',
 
                                     meta?.sticky === 'right' &&
-                                        'sticky right-0 z-20 bg-[var(--surface-muted)] shadow-[-1px_0_0_0_var(--border)]'
+                                        'sticky right-0 z-20 bg-(--surface-muted) shadow-[-1px_0_0_0_var(--border)]'
                                 )}
                             >
                                 {content}
@@ -137,10 +137,10 @@ export function DataTableHeader<T extends object>({
                                     >
                                         <span
                                             className={cn(
-                                                'h-3/5 w-0.5 rounded-full bg-[var(--border)] transition-colors',
+                                                'h-3/5 w-0.5 rounded-full bg-(--border) transition-colors',
                                                 header.column.getIsResizing()
-                                                    ? 'w-1 bg-[var(--primary)]'
-                                                    : 'group-hover/th:bg-[var(--primary)]',
+                                                    ? 'w-1 bg-primary'
+                                                    : 'group-hover/th:bg-primary',
                                             )}
                                         />
                                     </button>

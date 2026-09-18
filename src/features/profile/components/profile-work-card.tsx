@@ -25,13 +25,13 @@ type Fact = { icon: LucideIcon; label: string; value: string };
 
 function FactTile({ icon: Icon, label, value }: Fact) {
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_60%,transparent)] p-3.5">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]">
+    <div className="flex items-center gap-3 rounded-xl border border-(--border) bg-[color-mix(in_srgb,var(--surface)_60%,transparent)] p-3.5">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary">
         <Icon size={16} />
       </span>
       <div className="min-w-0">
-        <dt className="text-xs text-[var(--text-secondary)]">{label}</dt>
-        <dd className="truncate text-sm font-medium text-[var(--text-primary)]">
+        <dt className="text-xs text-(--text-secondary)">{label}</dt>
+        <dd className="truncate text-sm font-medium text-(--text-primary)">
           {value}
         </dd>
       </div>
@@ -50,7 +50,7 @@ export function ProfileWorkCard({ persona }: { persona: ProfilePersona }) {
   if (kind === 'field-tech') {
     if (!technician) {
       return (
-        <p className="text-sm text-[var(--text-secondary)]">
+        <p className="text-sm text-(--text-secondary)">
           This login is marked as a technician but isn’t linked to a technician
           record yet. Ask an administrator to link it so your jobs, skills, and
           rating appear here.
@@ -94,7 +94,7 @@ export function ProfileWorkCard({ persona }: { persona: ProfilePersona }) {
 
         {technician.skills.length > 0 && (
           <div>
-            <p className="mb-2 text-xs text-[var(--text-secondary)]">Skills</p>
+            <p className="mb-2 text-xs text-(--text-secondary)">Skills</p>
             <div className="flex flex-wrap gap-2">
               {technician.skills.map((skill) => (
                 <Badge key={skill} variant="neutral">
@@ -116,7 +116,7 @@ export function ProfileWorkCard({ persona }: { persona: ProfilePersona }) {
   if (kind === 'customer-contact') {
     if (!customer) {
       return (
-        <p className="text-sm text-[var(--text-secondary)]">
+        <p className="text-sm text-(--text-secondary)">
           This login isn’t linked to a customer account yet. Once linked, your
           company’s contract, sites, and cases appear here.
         </p>
@@ -192,7 +192,7 @@ export function ProfileWorkCard({ persona }: { persona: ProfilePersona }) {
           />
         </dl>
 
-        <p className="text-sm text-[var(--text-secondary)]">
+        <p className="text-sm text-(--text-secondary)">
           As an operator administrator you manage your own technicians and
           respond to cases the platform routes to your coverage areas.
         </p>
@@ -226,7 +226,7 @@ export function ProfileWorkCard({ persona }: { persona: ProfilePersona }) {
         />
       </dl>
 
-      <p className="text-sm text-[var(--text-secondary)]">
+      <p className="text-sm text-(--text-secondary)">
         {persona.role === 'dispatcher'
           ? 'You triage incoming cases and assign work across the technician pool.'
           : persona.role === 'manager'

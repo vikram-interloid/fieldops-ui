@@ -62,7 +62,7 @@ const EVENT_META: Record<string, EventMeta> = {
     updated: { icon: Pencil, label: () => 'Details updated' },
 };
 
-function Stepper({ status }: { status: string }) {
+function Stepper({ status }: Readonly<{ status: string }>) {
     const rejected = status === 'Rejected';
     const active = stepIndex(status);
     return (
@@ -77,12 +77,12 @@ function Stepper({ status }: { status: string }) {
                                 className={cn(
                                     'flex h-9 w-9 items-center justify-center rounded-full border-2 text-sm font-semibold',
                                     done &&
-                                        'border-[var(--primary)] bg-[var(--primary)] text-white',
+                                        'border-primary bg-primary text-white',
                                     current &&
-                                        'border-[var(--primary)] text-[var(--primary)] ring-4 ring-[color-mix(in_srgb,var(--primary)_18%,transparent)]',
+                                        'border-primary text-primary ring-4 ring-[color-mix(in_srgb,var(--primary)_18%,transparent)]',
                                     !done &&
                                         !current &&
-                                        'border-[var(--border)] text-[var(--text-secondary)]',
+                                        'border-(--border) text-(--text-secondary)',
                                 )}
                             >
                                 {done ? <CheckCircle2 size={18} /> : i + 1}
@@ -91,8 +91,8 @@ function Stepper({ status }: { status: string }) {
                                 className={cn(
                                     'text-xs font-medium',
                                     current
-                                        ? 'text-[var(--text-primary)]'
-                                        : 'text-[var(--text-secondary)]',
+                                        ? 'text-(--text-primary)'
+                                        : 'text-(--text-secondary)',
                                 )}
                             >
                                 {label}
@@ -103,8 +103,8 @@ function Stepper({ status }: { status: string }) {
                                 className={cn(
                                     'mx-2 h-0.5 flex-1 rounded-full',
                                     !rejected && i < active
-                                        ? 'bg-[var(--primary)]'
-                                        : 'bg-[var(--border)]',
+                                        ? 'bg-primary'
+                                        : 'bg-(--border)',
                                 )}
                             />
                         )}
@@ -115,11 +115,11 @@ function Stepper({ status }: { status: string }) {
     );
 }
 
-function Field({ label, value }: { label: string; value?: string }) {
+function Field({ label, value }: Readonly<{ label: string; value?: string }>) {
     return (
         <div>
-            <p className="text-xs text-[var(--text-secondary)]">{label}</p>
-            <p className="text-sm font-medium text-[var(--text-primary)]">
+            <p className="text-xs text-(--text-secondary)">{label}</p>
+            <p className="text-sm font-medium text-(--text-primary)">
                 {value || '—'}
             </p>
         </div>
@@ -243,20 +243,20 @@ export function CaseDetailDialog({
                         <Skeleton className="h-40 w-full" />
                     </div>
                 )}
-                {error && <p className="text-sm text-[var(--danger)]">{error}</p>}
+                {error && <p className="text-sm text-danger">{error}</p>}
 
                 {detail && !loading && (
                     <div className="space-y-6">
-                        <div className="rounded-xl border border-[var(--border-subtle)] bg-[color-mix(in_srgb,var(--text-secondary)_4%,var(--surface))] p-5">
+                        <div className="rounded-xl border border-(--border-subtle) bg-[color-mix(in_srgb,var(--text-secondary)_4%,var(--surface))] p-5">
                             <Stepper status={detail.status} />
                             {detail.status === 'Rejected' && (
-                                <p className="mt-3 text-center text-sm font-medium text-[var(--danger)]">
+                                <p className="mt-3 text-center text-sm font-medium text-danger">
                                     This case was rejected.
                                 </p>
                             )}
                         </div>
 
-                        <p className="text-sm text-[var(--text-secondary)]">
+                        <p className="text-sm text-(--text-secondary)">
                             {detail.description}
                         </p>
 
@@ -266,13 +266,13 @@ export function CaseDetailDialog({
                             <div className="col-span-2 flex items-start gap-2">
                                 <MapPin
                                     size={16}
-                                    className="mt-0.5 shrink-0 text-[var(--text-secondary)]"
+                                    className="mt-0.5 shrink-0 text-(--text-secondary)"
                                 />
                                 <Field label="Location" value={detail.location} />
                             </div>
                             <Field label="Operator" value={detail.operatorName ?? 'Not available'} />
                             <div>
-                                <p className="text-xs text-[var(--text-secondary)]">
+                                <p className="text-xs text-(--text-secondary)">
                                     Work order
                                 </p>
                                 {detail.workOrderNo? (
@@ -280,7 +280,7 @@ export function CaseDetailDialog({
                                         {detail.workOrderNo}
                                     </p>
                                 ) : (
-                                    <p className="text-sm font-medium text-[var(--text-primary)]">
+                                    <p className="text-sm font-medium text-(--text-primary)">
                                        Not available 
                                     </p>
                                 )}
@@ -288,7 +288,7 @@ export function CaseDetailDialog({
                         </div>
 
                         <div>
-                            <h3 className="mb-3 text-sm font-semibold text-[var(--text-primary)]">
+                            <h3 className="mb-3 text-sm font-semibold text-(--text-primary)">
                                 History
                             </h3>
                             <EventTimeline events={detail.events} meta={EVENT_META} />

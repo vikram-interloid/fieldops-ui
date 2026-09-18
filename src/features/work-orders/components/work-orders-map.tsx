@@ -65,7 +65,7 @@ export function WorkOrdersMap({ workOrders, className, onSelect }: Props) {
             />
 
             {unmappable > 0 && (
-                <p className="text-xs text-[var(--text-secondary)]">
+                <p className="text-xs text-(--text-secondary)">
                     {markers.length} of {workOrders.length} plotted —{' '}
                     {unmappable} work order{unmappable === 1 ? ' has' : 's have'}{' '}
                     no site coordinates.

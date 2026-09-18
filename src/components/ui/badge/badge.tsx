@@ -11,24 +11,24 @@ export type BadgeVariant =
 
 const badgeVariants: Record<BadgeVariant, string> = {
     neutral:
-        'bg-[color-mix(in_srgb,var(--text-secondary)_15%,transparent)] text-[var(--text-secondary)]',
+        'bg-[color-mix(in_srgb,var(--text-secondary)_15%,transparent)] text-(--text-secondary)',
     primary:
-        'bg-[color-mix(in_srgb,var(--primary)_15%,transparent)] text-[var(--primary)]',
+        'bg-[color-mix(in_srgb,var(--primary)_15%,transparent)] text-primary',
     success:
-        'bg-[color-mix(in_srgb,var(--success)_15%,transparent)] text-[var(--success)]',
+        'bg-[color-mix(in_srgb,var(--success)_15%,transparent)] text-success',
     warning:
-        'bg-[color-mix(in_srgb,var(--warning)_18%,transparent)] text-[var(--warning)]',
+        'bg-[color-mix(in_srgb,var(--warning)_18%,transparent)] text-warning',
     danger:
-        'bg-[color-mix(in_srgb,var(--danger)_15%,transparent)] text-[var(--danger)]',
+        'bg-[color-mix(in_srgb,var(--danger)_15%,transparent)] text-danger',
 };
 
 /** Dot color per variant, used by the `dot` style. */
 const dotColors: Record<BadgeVariant, string> = {
     neutral: 'bg-[var(--text-secondary)]',
-    primary: 'bg-[var(--primary)]',
-    success: 'bg-[var(--success)]',
-    warning: 'bg-[var(--warning)]',
-    danger: 'bg-[var(--danger)]',
+    primary: 'bg-primary',
+    success: 'bg-success',
+    warning: 'bg-warning',
+    danger: 'bg-danger',
 };
 
 type BadgeProps = Readonly<{

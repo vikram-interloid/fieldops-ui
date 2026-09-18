@@ -124,7 +124,7 @@ export function EditOrganizationDrawer({
                 <form onSubmit={handleSubmit} className="flex h-full flex-col">
                     <DrawerHeader>
                         <div className="flex items-center gap-2">
-                            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]">
+                            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary">
                                 <Building2 size={16} />
                             </span>
                             <div>
@@ -138,10 +138,10 @@ export function EditOrganizationDrawer({
 
                     <DrawerBody className="space-y-5">
                         {!isOrgAdmin && (
-                            <div className="flex items-start gap-3 rounded-xl border border-[color-mix(in_srgb,var(--warning)_40%,transparent)] bg-[color-mix(in_srgb,var(--warning)_10%,transparent)] p-3.5 text-xs text-[var(--text-secondary)]">
-                                <ShieldAlert size={16} className="mt-0.5 shrink-0 text-[var(--warning)]" />
+                            <div className="flex items-start gap-3 rounded-xl border border-[color-mix(in_srgb,var(--warning)_40%,transparent)] bg-[color-mix(in_srgb,var(--warning)_10%,transparent)] p-3.5 text-xs text-(--text-secondary)">
+                                <ShieldAlert size={16} className="mt-0.5 shrink-0 text-warning" />
                                 <div>
-                                    <p className="font-semibold text-[var(--text-primary)]">
+                                    <p className="font-semibold text-(--text-primary)">
                                         View-only member access
                                     </p>
                                     <p className="mt-0.5">
@@ -152,14 +152,14 @@ export function EditOrganizationDrawer({
                         )}
 
                         {error && (
-                            <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_40%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] p-3 text-xs text-[var(--danger)]">
+                            <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_40%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] p-3 text-xs text-danger">
                                 {error}
                             </div>
                         )}
 
                         <div className="rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-4 space-y-3.5">
                             <div className="flex items-center justify-between">
-                                <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                                <span className="text-xs font-semibold uppercase tracking-wider text-(--text-secondary)">
                                     General Information
                                 </span>
                                 {user?.orgType && (
@@ -204,9 +204,9 @@ export function EditOrganizationDrawer({
                             </FormField>
                         </div>
 
-                        <div className="rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-4 text-xs text-[var(--text-secondary)] space-y-1.5">
-                            <div className="flex items-center gap-1.5 font-medium text-[var(--text-primary)]">
-                                <Sparkles size={13} className="text-[var(--primary)]" />
+                        <div className="rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-4 text-xs text-(--text-secondary) space-y-1.5">
+                            <div className="flex items-center gap-1.5 font-medium text-(--text-primary)">
+                                <Sparkles size={13} className="text-primary" />
                                 <span>Multi-tenant Isolation</span>
                             </div>
                             <p>

@@ -41,7 +41,7 @@ export function DataTableToolbar<T extends object>({
     };
 
     return (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-(--border) bg-surface px-3 py-2.5 shadow-xs">
             {/* Left: primary actions, delete selected, saved views, and clear filters */}
             <div className="flex flex-wrap items-center gap-2">
                 {actions}
@@ -52,7 +52,7 @@ export function DataTableToolbar<T extends object>({
                         size="sm"
                         onClick={onDeleteSelected}
                         leftIcon={<Trash2 size={14} />}
-                        className="border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_8%,transparent)] text-[var(--danger)] hover:bg-[color-mix(in_srgb,var(--danger)_15%,transparent)] transition-colors"
+                        className="border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_8%,transparent)] text-danger hover:bg-[color-mix(in_srgb,var(--danger)_15%,transparent)] transition-colors"
                     >
                         Delete ({selectedCount})
                     </Button>
@@ -60,7 +60,7 @@ export function DataTableToolbar<T extends object>({
 
                 {views?.length && viewsKey && onApplyView && (
                     <>
-                        <span className="mx-1 hidden h-5 w-px bg-[var(--border)] sm:block" />
+                        <span className="mx-1 hidden h-5 w-px bg-(--border) sm:block" />
                         <FilterViews
                             viewsKey={viewsKey}
                             defaults={views}
@@ -77,7 +77,7 @@ export function DataTableToolbar<T extends object>({
                         size="sm"
                         onClick={clearFilters}
                         leftIcon={<FilterX size={14} />}
-                        className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
+                        className="text-xs text-(--text-secondary) hover:text-(--text-primary) hover:bg-(--surface-hover)"
                     >
                         Clear filters
                     </Button>
@@ -88,27 +88,27 @@ export function DataTableToolbar<T extends object>({
             <div className="flex flex-wrap items-center gap-2">
                 <div
                     className={cn(
-                        'group relative flex h-8.5 w-full items-center rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 shadow-xs sm:w-64',
+                        'group relative flex h-8.5 w-full items-center rounded-lg border border-(--border) bg-surface px-2.5 shadow-xs sm:w-64',
                         'transition-all duration-150',
-                        'focus-within:border-[var(--primary)] focus-within:ring-2 focus-within:ring-[var(--primary-soft)]'
+                        'focus-within:border-primary focus-within:ring-2 focus-within:ring-(--primary-soft)'
                     )}
                 >
                     <Search
                         size={14}
-                        className="shrink-0 text-[var(--text-muted)] transition-colors group-focus-within:text-[var(--primary)]"
+                        className="shrink-0 text-(--text-muted) transition-colors group-focus-within:text-primary"
                     />
                     <input
                         value={globalFilter ?? ''}
                         onChange={(e) => onGlobalFilterChange?.(e.target.value)}
                         placeholder={searchPlaceholder ?? 'Search...'}
-                        className="h-full w-full bg-transparent pl-2 pr-1 text-xs sm:text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
+                        className="h-full w-full bg-transparent pl-2 pr-1 text-xs sm:text-sm text-(--text-primary) outline-none placeholder:text-(--text-muted)"
                     />
                     {globalFilter && (
                         <button
                             type="button"
                             aria-label="Clear search"
                             onClick={() => onGlobalFilterChange?.('')}
-                            className="rounded p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+                            className="rounded p-0.5 text-(--text-muted) hover:text-(--text-primary) transition-colors"
                         >
                             <X size={13} />
                         </button>
@@ -144,7 +144,7 @@ export function DataTableToolbar<T extends object>({
                             >
                                 <span>Compact</span>
                                 {density === 'compact' && (
-                                    <Check size={13} className="text-[var(--primary)]" />
+                                    <Check size={13} className="text-primary" />
                                 )}
                             </DropdownMenuItem>
                             <DropdownMenuItem
@@ -153,7 +153,7 @@ export function DataTableToolbar<T extends object>({
                             >
                                 <span>Normal</span>
                                 {density === 'normal' && (
-                                    <Check size={13} className="text-[var(--primary)]" />
+                                    <Check size={13} className="text-primary" />
                                 )}
                             </DropdownMenuItem>
                             <DropdownMenuItem
@@ -162,7 +162,7 @@ export function DataTableToolbar<T extends object>({
                             >
                                 <span>Spacious</span>
                                 {density === 'spacious' && (
-                                    <Check size={13} className="text-[var(--primary)]" />
+                                    <Check size={13} className="text-primary" />
                                 )}
                             </DropdownMenuItem>
                         </DropdownMenuContent>

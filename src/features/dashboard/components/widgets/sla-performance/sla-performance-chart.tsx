@@ -142,7 +142,7 @@ export function SlaPerformanceChart({
                                 }}
                             />
 
-                            <span className="text-sm text-[var(--text-secondary)]">
+                            <span className="text-sm text-(--text-secondary)">
                                 {segment.label}
                             </span>
                         </div>
@@ -155,7 +155,7 @@ export function SlaPerformanceChart({
 
                 <div className="mt-5 border-t pt-4">
                     <div className="flex justify-between text-sm">
-                        <span className="text-[var(--text-secondary)]">
+                        <span className="text-(--text-secondary)">
                             Target
                         </span>
 
@@ -165,7 +165,7 @@ export function SlaPerformanceChart({
                     </div>
 
                     <div className="mt-2 flex justify-between text-sm">
-                        <span className="text-[var(--text-secondary)]">
+                        <span className="text-(--text-secondary)">
                             Compliance
                         </span>
 

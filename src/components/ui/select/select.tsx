@@ -20,13 +20,13 @@ export function SelectTrigger({
             className={cn(
                 `
                 flex h-10 w-full items-center justify-between gap-2
-                rounded-[var(--radius-lg)] border border-transparent
-                bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]
+                rounded-lg border border-transparent
+                bg-surface px-3 py-2 text-sm text-(--text-primary)
                 shadow-[0_1px_2px_rgba(16,24,40,0.06),0_6px_16px_-6px_rgba(16,24,40,0.16)]
                 transition-all duration-200
-                data-[placeholder]:text-[var(--text-secondary)]
+                data-placeholder:text-(--text-secondary)
                 hover:shadow-[0_2px_4px_rgba(16,24,40,0.08),0_10px_24px_-6px_rgba(16,24,40,0.22)]
-                focus:outline-none focus:border-[var(--primary)]
+                focus:outline-none focus:border-primary
                 focus:ring-2 focus:ring-[color-mix(in_srgb,var(--primary)_30%,transparent)]
                 focus:shadow-[0_2px_4px_rgba(16,24,40,0.08),0_12px_28px_-6px_rgba(16,24,40,0.24)]
                 disabled:cursor-not-allowed disabled:opacity-50
@@ -40,7 +40,7 @@ export function SelectTrigger({
             <SelectPrimitive.Icon asChild>
                 <ChevronDown
                     size={16}
-                    className="shrink-0 text-[var(--text-secondary)]"
+                    className="shrink-0 text-(--text-secondary)"
                 />
             </SelectPrimitive.Icon>
         </SelectPrimitive.Trigger>
@@ -59,9 +59,9 @@ export function SelectContent({
                 position={position}
                 className={cn(
                     `
-                    relative z-50 max-h-72 min-w-[8rem] overflow-hidden
-                    rounded-[var(--radius-lg)] border border-[var(--border)]
-                    bg-[var(--surface)] p-1 shadow-xl
+                    relative z-50 max-h-72 min-w-32 overflow-hidden
+                    rounded-lg border border-(--border)
+                    bg-surface p-1 shadow-xl
                     data-[state=open]:animate-[fadeInUp_0.15s_ease]
                     `,
                     position === 'popper' &&
@@ -74,7 +74,7 @@ export function SelectContent({
                     className={cn(
                         'p-0',
                         position === 'popper' &&
-                            'h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)]',
+                            'h-(--radix-select-trigger-height) w-full min-w-(--radix-select-trigger-width)',
                     )}
                 >
                     {children}
@@ -94,11 +94,11 @@ export function SelectItem({
             className={cn(
                 `
                 relative flex w-full cursor-pointer select-none items-center
-                rounded-md py-2 pl-3 pr-8 text-sm text-[var(--text-primary)]
+                rounded-md py-2 pl-3 pr-8 text-sm text-(--text-primary)
                 outline-none transition-colors
                 focus:bg-[color-mix(in_srgb,var(--primary)_10%,transparent)]
-                focus:text-[var(--primary)]
-                data-[disabled]:pointer-events-none data-[disabled]:opacity-50
+                focus:text-primary
+                data-disabled:pointer-events-none data-disabled:opacity-50
                 `,
                 className,
             )}
@@ -107,7 +107,7 @@ export function SelectItem({
             <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
             <span className="absolute right-2 flex h-4 w-4 items-center justify-center">
                 <SelectPrimitive.ItemIndicator>
-                    <Check size={15} className="text-[var(--primary)]" />
+                    <Check size={15} className="text-primary" />
                 </SelectPrimitive.ItemIndicator>
             </span>
         </SelectPrimitive.Item>
@@ -121,7 +121,7 @@ export function SelectLabel({
     return (
         <SelectPrimitive.Label
             className={cn(
-                'px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]',
+                'px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-(--text-secondary)',
                 className,
             )}
             {...props}

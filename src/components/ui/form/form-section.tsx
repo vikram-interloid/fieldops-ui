@@ -29,16 +29,16 @@ export function FormSection({
         <section className="form-fields space-y-4 rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_5%,var(--surface))] p-5">
             <div className="flex items-center gap-2.5">
                 {icon && (
-                    <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary">
                         {icon}
                     </span>
                 )}
                 <div>
-                    <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+                    <h3 className="text-sm font-semibold text-(--text-primary)">
                         {title}
                     </h3>
                     {description && (
-                        <p className="text-xs text-[var(--text-secondary)]">
+                        <p className="text-xs text-(--text-secondary)">
                             {description}
                         </p>
                     )}

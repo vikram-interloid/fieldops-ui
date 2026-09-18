@@ -36,7 +36,7 @@ export function SlaTimer({ workOrder }: { workOrder: WorkOrder }) {
     const meta = slaStateMeta(state);
 
     if (state === 'none') {
-        return <span className="text-xs text-[var(--text-secondary)]">—</span>;
+        return <span className="text-xs text-(--text-secondary)">—</span>;
     }
 
     const timeLabel =

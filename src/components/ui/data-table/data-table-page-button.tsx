@@ -21,8 +21,8 @@ export function PageBtn({
             onClick={onClick}
             disabled={disabled}
             className={cn(
-                'flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] shadow-xs transition-all duration-150',
-                'hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] hover:border-[color-mix(in_srgb,var(--text-secondary)_30%,var(--border))]',
+                'flex h-8 w-8 items-center justify-center rounded-lg border border-(--border) bg-surface text-(--text-secondary) shadow-xs transition-all duration-150',
+                'hover:bg-(--surface-hover) hover:text-(--text-primary) hover:border-[color-mix(in_srgb,var(--text-secondary)_30%,var(--border))]',
                 'active:scale-95 disabled:pointer-events-none disabled:opacity-30',
             )}
         >

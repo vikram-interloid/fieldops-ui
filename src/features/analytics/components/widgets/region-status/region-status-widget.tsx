@@ -72,7 +72,7 @@ export function RegionStatusWidget({ filters }: Props) {
                     </div>
                 ) : (
                     mounted && (
-                        <div className="flex h-full items-center justify-center text-sm text-[var(--text-secondary)]">
+                        <div className="flex h-full items-center justify-center text-sm text-(--text-secondary)">
                             No region data matches filters.
                         </div>
                     )

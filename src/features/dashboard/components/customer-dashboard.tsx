@@ -27,7 +27,7 @@ export function CustomerDashboard({ customerName }: { customerName: string }) {
     const customers = useCustomersStore((s) => s.items);
 
     if (!mounted) {
-        return <Skeleton className="h-[420px] w-full" />;
+        return <Skeleton className="h-105 w-full" />;
     }
 
     const myCases = cases.filter((c) => c.customerName === customerName);
@@ -70,19 +70,19 @@ export function CustomerDashboard({ customerName }: { customerName: string }) {
 
             <Card className="space-y-4">
                 <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+                    <h3 className="text-sm font-semibold text-(--text-primary)">
                         Recent cases
                     </h3>
                     <Link
                         href="/my-cases"
-                        className="text-sm font-medium text-[var(--primary)] hover:underline"
+                        className="text-sm font-medium text-primary hover:underline"
                     >
                         View all
                     </Link>
                 </div>
 
                 {recent.length === 0 ? (
-                    <p className="py-8 text-center text-sm text-[var(--text-secondary)]">
+                    <p className="py-8 text-center text-sm text-(--text-secondary)">
                         No cases yet. Raise one from “My Cases” to get help.
                     </p>
                 ) : (
@@ -90,18 +90,18 @@ export function CustomerDashboard({ customerName }: { customerName: string }) {
                         {recent.map((c) => (
                             <div
                                 key={c.id}
-                                className="flex items-start justify-between gap-4 rounded-lg border border-[var(--border-subtle)] px-3 py-2"
+                                className="flex items-start justify-between gap-4 rounded-lg border border-(--border-subtle) px-3 py-2"
                             >
                                 <div className="min-w-0 space-y-0.5">
                                     <div className="flex items-center gap-2">
-                                        <span className="text-xs font-medium text-[var(--text-secondary)]">
+                                        <span className="text-xs font-medium text-(--text-secondary)">
                                             {c.id}
                                         </span>
                                         <Badge variant={priorityVariant[c.priority]}>
                                             {c.priority}
                                         </Badge>
                                     </div>
-                                    <p className="truncate text-sm font-medium text-[var(--text-primary)]">
+                                    <p className="truncate text-sm font-medium text-(--text-primary)">
                                         {c.subject}
                                     </p>
                                 </div>

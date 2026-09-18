@@ -218,11 +218,11 @@ export function LocationsView() {
                     return (
                         <div className="flex items-center gap-2 min-w-0">
                             {isFacility ? (
-                                <Building2 size={15} className="shrink-0 text-[var(--primary)]" />
+                                <Building2 size={15} className="shrink-0 text-primary" />
                             ) : (
                                 <MapPin size={15} className="shrink-0 text-sky-600 dark:text-sky-400" />
                             )}
-                            <span className="truncate font-medium text-[var(--text-primary)]">
+                            <span className="truncate font-medium text-(--text-primary)">
                                 {row.original.name}
                             </span>
                         </div>
@@ -249,7 +249,7 @@ export function LocationsView() {
                               row.original.customerName ? (
                                   <CustomerLink name={row.original.customerName} />
                               ) : (
-                                  <span className="text-[var(--text-muted)]">—</span>
+                                  <span className="text-(--text-muted)">—</span>
                               ),
                       } as ColumnDef<LocationItem>,
                   ]
@@ -259,7 +259,7 @@ export function LocationsView() {
                 header: 'address',
                 meta: { filterVariant: 'text', filterLabel: 'Address' },
                 cell: ({ row }) => (
-                    <span className="truncate text-[var(--text-secondary)]">
+                    <span className="truncate text-(--text-secondary)">
                         {row.original.address || '—'}
                     </span>
                 ),
@@ -269,7 +269,7 @@ export function LocationsView() {
                 header: 'city',
                 meta: { filterVariant: 'text', filterLabel: 'City' },
                 cell: ({ row }) => (
-                    <span className="text-[var(--text-secondary)]">
+                    <span className="text-(--text-secondary)">
                         {row.original.city || '—'}
                     </span>
                 ),
@@ -280,8 +280,8 @@ export function LocationsView() {
                 cell: ({ row }) => {
                     const count = row.original.deliveryPoints.length;
                     return (
-                        <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
-                            <Navigation size={13} className="shrink-0 text-[var(--primary)]" />
+                        <div className="flex items-center gap-1.5 text-xs text-(--text-secondary)">
+                            <Navigation size={13} className="shrink-0 text-primary" />
                             <span>{count} point{count === 1 ? '' : 's'}</span>
                         </div>
                     );
@@ -304,7 +304,7 @@ export function LocationsView() {
                                         variant="ghost"
                                         aria-label={`Add delivery point to ${row.original.name}`}
                                         title="Add delivery point"
-                                        className="text-[var(--text-secondary)] hover:text-[var(--primary)]"
+                                        className="text-(--text-secondary) hover:text-primary"
                                     >
                                         <Plus size={13} />
                                     </Button>
@@ -350,7 +350,7 @@ export function LocationsView() {
                                     }
                                 }
                             }}
-                            className="text-[var(--text-secondary)] hover:text-[var(--danger)]"
+                            className="text-(--text-secondary) hover:text-danger"
                         >
                             <Trash2 size={13} />
                         </Button>
@@ -389,7 +389,7 @@ export function LocationsView() {
             value={selectedFilter}
             onChange={(e) => setSelectedFilter(e.target.value)}
             aria-label="Filter by organization"
-            className="h-8.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs text-[var(--text-primary)] outline-none transition-colors focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-soft)]"
+            className="h-8.5 rounded-lg border border-(--border) bg-surface px-2.5 text-xs text-(--text-primary) outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-(--primary-soft)"
         >
             <option value="all">All Locations ({customers.length} orgs + facilities)</option>
             <option value="facilities_only">Org Facilities Only ({facilities.length})</option>
@@ -470,11 +470,11 @@ export function LocationsView() {
             ) : view === 'map' ? (
                 <div className="space-y-4">
                     {/* Map toolbar */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 shadow-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-(--border) bg-surface px-3 py-2.5 shadow-xs">
                         <div className="flex flex-wrap items-center gap-2">
                             {newButton}
                             {organizationSelector}
-                            <span className="text-xs text-[var(--text-secondary)]">
+                            <span className="text-xs text-(--text-secondary)">
                                 Showing {mapMarkers.length} mapped facilities &amp; sites
                             </span>
                         </div>
@@ -483,25 +483,25 @@ export function LocationsView() {
                         </div>
                     </div>
 
-                    <Card className="p-0 overflow-hidden border border-[var(--border)]">
-                        <GoogleMap markers={mapMarkers} className="min-h-[500px] h-full" />
+                    <Card className="p-0 overflow-hidden border border-(--border)">
+                        <GoogleMap markers={mapMarkers} className="min-h-125 h-full" />
                     </Card>
                 </div>
             ) : (
                 <div className="space-y-4">
                     {/* Cards view toolbar */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 shadow-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-(--border) bg-surface px-3 py-2.5 shadow-xs">
                         <div className="flex flex-wrap items-center gap-2">
                             {newButton}
                             {organizationSelector}
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
-                            <div className="group relative flex h-8.5 w-full items-center rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 shadow-xs sm:w-64 transition-all duration-150 focus-within:border-[var(--primary)] focus-within:ring-2 focus-within:ring-[var(--primary-soft)]">
+                            <div className="group relative flex h-8.5 w-full items-center rounded-lg border border-(--border) bg-surface px-2.5 shadow-xs sm:w-64 transition-all duration-150 focus-within:border-primary focus-within:ring-2 focus-within:ring-(--primary-soft)">
                                 <input
                                     value={cardSearch}
                                     onChange={(e) => setCardSearch(e.target.value)}
                                     placeholder="Search locations..."
-                                    className="h-full w-full bg-transparent text-xs sm:text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
+                                    className="h-full w-full bg-transparent text-xs sm:text-sm text-(--text-primary) outline-none placeholder:text-(--text-muted)"
                                 />
                             </div>
                             {layoutToggle}
@@ -510,7 +510,7 @@ export function LocationsView() {
 
                     {filteredCardItems.length === 0 ? (
                         <Card>
-                            <div className="py-12 text-center text-sm text-[var(--text-secondary)]">
+                            <div className="py-12 text-center text-sm text-(--text-secondary)">
                                 No locations match your criteria.
                             </div>
                         </Card>
@@ -521,12 +521,12 @@ export function LocationsView() {
                                 return (
                                     <Card
                                         key={item.id}
-                                        className="flex flex-col justify-between gap-3 p-4 border border-[var(--border-subtle)] hover:border-[var(--border)] transition-colors"
+                                        className="flex flex-col justify-between gap-3 p-4 border border-(--border-subtle) hover:border-(--border) transition-colors"
                                     >
                                         <div className="space-y-2.5">
                                             <div className="flex items-start justify-between gap-2">
                                                 <div className="flex items-center gap-2.5 min-w-0">
-                                                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]">
+                                                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary">
                                                         {isFacility ? (
                                                             <Building2 size={16} />
                                                         ) : (
@@ -534,10 +534,10 @@ export function LocationsView() {
                                                         )}
                                                     </span>
                                                     <div className="min-w-0">
-                                                        <h4 className="font-semibold text-sm text-[var(--text-primary)] truncate">
+                                                        <h4 className="font-semibold text-sm text-(--text-primary) truncate">
                                                             {item.name}
                                                         </h4>
-                                                        <p className="text-xs text-[var(--text-secondary)] truncate">
+                                                        <p className="text-xs text-(--text-secondary) truncate">
                                                             {item.address || item.city || 'No address set'}
                                                         </p>
                                                     </div>
@@ -550,10 +550,10 @@ export function LocationsView() {
                                                 </Badge>
                                             </div>
 
-                                            <div className="space-y-1.5 text-xs text-[var(--text-secondary)] border-t border-[var(--border-subtle)] pt-2">
+                                            <div className="space-y-1.5 text-xs text-(--text-secondary) border-t border-(--border-subtle) pt-2">
                                                 {!isCustomerTenant && item.customerName && (
                                                     <div className="flex items-center gap-1.5">
-                                                        <Building2 size={13} className="shrink-0 text-[var(--text-muted)]" />
+                                                        <Building2 size={13} className="shrink-0 text-(--text-muted)" />
                                                         <span className="truncate">
                                                             <CustomerLink name={item.customerName} />
                                                         </span>
@@ -561,14 +561,14 @@ export function LocationsView() {
                                                 )}
 
                                                 <div className="flex items-center gap-1.5">
-                                                    <MapPin size={13} className="shrink-0 text-[var(--text-muted)]" />
+                                                    <MapPin size={13} className="shrink-0 text-(--text-muted)" />
                                                     <span className="truncate">
                                                         {[item.address, item.city].filter(Boolean).join(', ') || '—'}
                                                     </span>
                                                 </div>
 
                                                 <div className="pt-1">
-                                                    <div className="mb-1.5 flex items-center justify-between text-[11px] font-medium text-[var(--text-secondary)]">
+                                                    <div className="mb-1.5 flex items-center justify-between text-[11px] font-medium text-(--text-secondary)">
                                                         <span>Delivery Points ({item.deliveryPoints.length})</span>
                                                         {item.customerId && (
                                                             <EditDeliveryLocationDrawer
@@ -579,7 +579,7 @@ export function LocationsView() {
                                                                 trigger={
                                                                     <button
                                                                         type="button"
-                                                                        className="text-[var(--primary)] hover:underline flex items-center gap-1"
+                                                                        className="text-primary hover:underline flex items-center gap-1"
                                                                     >
                                                                         <Plus size={11} /> Add
                                                                     </button>
@@ -592,15 +592,15 @@ export function LocationsView() {
                                                             {item.deliveryPoints.map((dp) => (
                                                                 <span
                                                                     key={dp.id}
-                                                                    className="inline-flex items-center gap-1 rounded-md bg-[var(--surface-muted)] px-2 py-0.5 text-[11px] text-[var(--text-primary)]"
+                                                                    className="inline-flex items-center gap-1 rounded-md bg-(--surface-muted) px-2 py-0.5 text-[11px] text-(--text-primary)"
                                                                 >
-                                                                    <Navigation size={10} className="text-[var(--primary)]" />
+                                                                    <Navigation size={10} className="text-primary" />
                                                                     {dp.name}
                                                                 </span>
                                                             ))}
                                                         </div>
                                                     ) : (
-                                                        <span className="text-[11px] text-[var(--text-muted)] italic">
+                                                        <span className="text-[11px] text-(--text-muted) italic">
                                                             No delivery points configured
                                                         </span>
                                                     )}
@@ -608,7 +608,7 @@ export function LocationsView() {
                                             </div>
                                         </div>
 
-                                        <div className="flex items-center justify-end gap-1.5 border-t border-[var(--border-subtle)] pt-2.5">
+                                        <div className="flex items-center justify-end gap-1.5 border-t border-(--border-subtle) pt-2.5">
                                             <EditLocationDrawer
                                                 location={{
                                                     id: item.id,
@@ -639,7 +639,7 @@ export function LocationsView() {
                                                         }
                                                     }
                                                 }}
-                                                className="text-[var(--text-secondary)] hover:text-[var(--danger)]"
+                                                className="text-(--text-secondary) hover:text-danger"
                                             >
                                                 <Trash2 size={12} />
                                             </Button>

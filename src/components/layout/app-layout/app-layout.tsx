@@ -42,9 +42,9 @@ export function AppLayout({ children }: AppLayoutProps) {
             <RouteProgress />
             <AppSidebar />
             <div className="relative z-10 flex flex-1 flex-col overflow-hidden p-0 lg:p-1.5 lg:pl-0">
-                <div className="flex flex-1 flex-col overflow-hidden rounded-none border-0 bg-[var(--surface)] shadow-none lg:rounded-xl lg:border lg:border-[var(--border)] lg:shadow-2xl">
+                <div className="flex flex-1 flex-col overflow-hidden rounded-none border-0 bg-surface shadow-none lg:rounded-xl lg:border lg:border-(--border) lg:shadow-2xl">
                     <AppHeader />
-                    <main className="flex-1 overflow-y-auto bg-[var(--background)]">
+                    <main className="flex-1 overflow-y-auto bg-background">
                         <div className="px-4 pt-3 empty:hidden sm:px-6 sm:pt-4">
                             <VerificationBanner />
                         </div>

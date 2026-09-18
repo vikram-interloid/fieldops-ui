@@ -24,9 +24,9 @@ export function MyCasesView() {
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
-                <p className="text-sm text-[var(--text-secondary)]">
+                <p className="text-sm text-(--text-secondary)">
                     Submitting as{' '}
-                    <span className="font-medium text-[var(--text-primary)]">
+                    <span className="font-medium text-(--text-primary)">
                         {customerName}
                     </span>
                 </p>
@@ -42,7 +42,7 @@ export function MyCasesView() {
                 </div>
             ) : myCases.length === 0 ? (
                 <Card>
-                    <p className="py-10 text-center text-sm text-[var(--text-secondary)]">
+                    <p className="py-10 text-center text-sm text-(--text-secondary)">
                         You have no cases yet. Raise one to get help.
                     </p>
                 </Card>
@@ -53,20 +53,20 @@ export function MyCasesView() {
                             <div className="flex items-start justify-between gap-4">
                                 <div className="space-y-1">
                                     <div className="flex items-center gap-2">
-                                        <span className="text-xs font-medium text-[var(--text-secondary)]">
+                                        <span className="text-xs font-medium text-(--text-secondary)">
                                             {c.id}
                                         </span>
                                         <Badge variant={priorityVariant[c.priority]}>
                                             {c.priority}
                                         </Badge>
                                     </div>
-                                    <p className="font-medium text-[var(--text-primary)]">
+                                    <p className="font-medium text-(--text-primary)">
                                         {c.subject}
                                     </p>
-                                    <p className="text-sm text-[var(--text-secondary)]">
+                                    <p className="text-sm text-(--text-secondary)">
                                         {c.serviceType} · {c.location}
                                     </p>
-                                    <p className="text-sm text-[var(--text-secondary)]">
+                                    <p className="text-sm text-(--text-secondary)">
                                         {c.description}
                                     </p>
                                 </div>
@@ -75,11 +75,11 @@ export function MyCasesView() {
                                         {c.status}
                                     </Badge>
                                     {c.workOrderId && (
-                                        <span className="text-xs text-[var(--text-secondary)]">
+                                        <span className="text-xs text-(--text-secondary)">
                                             → {c.workOrderId}
                                         </span>
                                     )}
-                                    <span className="text-xs text-[var(--text-secondary)]">
+                                    <span className="text-xs text-(--text-secondary)">
                                         {c.createdAt}
                                     </span>
                                     {c.status !== 'Converted' && c.status !== 'Rejected' && (

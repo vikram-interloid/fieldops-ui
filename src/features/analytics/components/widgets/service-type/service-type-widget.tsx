@@ -45,7 +45,7 @@ export function ServiceTypeWidget({ filters }: Props) {
                     <ServiceTypeChart data={data} />
                 ) : (
                     mounted && (
-                        <div className="flex h-full items-center justify-center text-sm text-[var(--text-secondary)]">
+                        <div className="flex h-full items-center justify-center text-sm text-(--text-secondary)">
                             No service data matches filters.
                         </div>
                     )

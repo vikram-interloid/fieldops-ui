@@ -34,7 +34,7 @@ export function FilterViews({
     activeValue,
     emptyValue,
     onApply,
-}: FilterViewsProps) {
+}: Readonly<FilterViewsProps>) {
     const mounted = useMounted();
     const custom = useTableViewsStore((s) => s.views[viewsKey]);
     const addView = useTableViewsStore((s) => s.add);
@@ -74,8 +74,8 @@ export function FilterViews({
                             className={cn(
                                 'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all duration-150',
                                 active
-                                    ? 'bg-[var(--primary)] text-white shadow-xs'
-                                    : 'bg-[var(--surface-muted)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]',
+                                    ? 'bg-primary text-white shadow-xs'
+                                    : 'bg-(--surface-muted) border border-(--border-subtle) text-(--text-secondary) hover:bg-(--surface-hover) hover:text-(--text-primary)',
                                 view.custom && 'pr-6',
                             )}
                         >
@@ -91,7 +91,7 @@ export function FilterViews({
                                     'absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-0.5 transition-opacity',
                                     active
                                         ? 'text-white/80 hover:text-white'
-                                        : 'text-[var(--text-secondary)] opacity-0 group-hover/pill:opacity-100 hover:text-[var(--danger)]',
+                                        : 'text-(--text-secondary) opacity-0 group-hover/pill:opacity-100 hover:text-danger',
                                 )}
                             >
                                 <X size={12} />
@@ -104,7 +104,6 @@ export function FilterViews({
             {naming ? (
                 <span className="inline-flex items-center gap-1">
                     <input
-                        autoFocus
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         onKeyDown={(e) => {
@@ -112,19 +111,19 @@ export function FilterViews({
                             if (e.key === 'Escape') setNaming(false);
                         }}
                         placeholder="View name"
-                        className="h-7 w-28 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--primary)]"
+                        className="h-7 w-28 rounded-lg border border-(--border) bg-surface px-2 text-xs text-(--text-primary) outline-none focus:border-primary"
                     />
                     <button
                         type="button"
                         onClick={saveCurrent}
-                        className="h-7 rounded-lg bg-[var(--primary)] px-2 text-xs font-medium text-white shadow-xs"
+                        className="h-7 rounded-lg bg-primary px-2 text-xs font-medium text-white shadow-xs"
                     >
                         Save
                     </button>
                     <button
                         type="button"
                         onClick={() => setNaming(false)}
-                        className="h-7 rounded-lg px-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                        className="h-7 rounded-lg px-1.5 text-xs text-(--text-secondary) hover:text-(--text-primary)"
                     >
                         Cancel
                     </button>
@@ -134,7 +133,7 @@ export function FilterViews({
                     <button
                         type="button"
                         onClick={() => setNaming(true)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-dashed border-[var(--border)] bg-transparent px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] transition-all hover:border-[var(--primary)] hover:text-[var(--primary)] hover:bg-[var(--primary-soft)]"
+                        className="inline-flex items-center gap-1 rounded-lg border border-dashed border-(--border) bg-transparent px-2.5 py-1 text-xs font-medium text-(--text-secondary) transition-all hover:border-primary hover:text-primary hover:bg-(--primary-soft)"
                     >
                         <Plus size={12} />
                         Save view

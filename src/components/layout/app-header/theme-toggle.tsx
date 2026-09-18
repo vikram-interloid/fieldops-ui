@@ -17,9 +17,9 @@ export function ThemeToggle() {
             className="
                 relative flex h-10 w-10 items-center justify-center
                 rounded-xl
-                text-[var(--text-secondary)]
+                text-(--text-secondary)
                 transition-colors duration-200
-                hover:text-[var(--primary)]
+                hover:text-primary
                 hover:bg-[color-mix(in_srgb,var(--primary)_8%,transparent)]
             "
         >

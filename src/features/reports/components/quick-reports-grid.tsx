@@ -50,16 +50,16 @@ export function QuickReportsGrid({ rowsBySource, hydrated, onExport }: Props) {
                 return (
                     <Card key={source.key} hover>
                         <div className="flex items-center gap-3">
-                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]">
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary">
                                 <source.icon size={17} />
                             </span>
 
                             <div className="min-w-0 flex-1">
-                                <h4 className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                                <h4 className="truncate text-sm font-semibold text-(--text-primary)">
                                     {source.label}
                                 </h4>
                                 {hydrated ? (
-                                    <p className="text-xs text-[var(--text-secondary)]">
+                                    <p className="text-xs text-(--text-secondary)">
                                         {rows.length} row
                                         {rows.length === 1 ? '' : 's'} ·{' '}
                                         {config.columns.length} columns
@@ -86,15 +86,15 @@ export function QuickReportsGrid({ rowsBySource, hydrated, onExport }: Props) {
             {DASHBOARD_LINKS.map((link) => (
                 <Card key={link.title} hover>
                     <div className="flex items-center gap-3">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary">
                             <link.icon size={17} />
                         </span>
 
                         <div className="min-w-0 flex-1">
-                            <h4 className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                            <h4 className="truncate text-sm font-semibold text-(--text-primary)">
                                 {link.title}
                             </h4>
-                            <p className="truncate text-xs text-[var(--text-secondary)]">
+                            <p className="truncate text-xs text-(--text-secondary)">
                                 {link.description}
                             </p>
                         </div>

@@ -117,14 +117,14 @@ function LocationCard({
             ) : (
                 <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-2.5">
-                        <span className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]">
+                        <span className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary">
                             <MapPin size={17} />
                         </span>
                         <div>
-                            <p className="font-medium text-[var(--text-primary)]">
+                            <p className="font-medium text-(--text-primary)">
                                 {location.name}
                             </p>
-                            <p className="text-sm text-[var(--text-secondary)]">
+                            <p className="text-sm text-(--text-secondary)">
                                 {location.address}
                                 {location.address && ', '}
                                 {location.city}
@@ -144,7 +144,7 @@ function LocationCard({
                             trigger={
                                 <button
                                     title="Edit location"
-                                    className="rounded-lg p-1.5 text-[var(--text-secondary)] transition-colors hover:bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] hover:text-[var(--primary)]"
+                                    className="rounded-lg p-1.5 text-(--text-secondary) transition-colors hover:bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] hover:text-primary"
                                 >
                                     <Pencil size={15} />
                                 </button>
@@ -160,7 +160,7 @@ function LocationCard({
                             trigger={
                                 <button
                                     title="Remove location"
-                                    className="rounded-lg p-1.5 text-[var(--text-secondary)] transition-colors hover:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] hover:text-[var(--danger)]"
+                                    className="rounded-lg p-1.5 text-(--text-secondary) transition-colors hover:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] hover:text-danger"
                                 >
                                     <Trash2 size={15} />
                                 </button>
@@ -172,18 +172,18 @@ function LocationCard({
 
             {/* Delivery points */}
             <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-(--text-secondary)">
                     Delivery Points ({location.deliveryPoints.length})
                 </p>
                 <div className="flex flex-wrap gap-2">
                     {location.deliveryPoints.map((dp) => (
                         <span
                             key={dp.id}
-                            className="inline-flex items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--text-secondary)_12%,transparent)] py-1 pl-2.5 pr-1 text-xs text-[var(--text-primary)]"
+                            className="inline-flex items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--text-secondary)_12%,transparent)] py-1 pl-2.5 pr-1 text-xs text-(--text-primary)"
                         >
                             <Navigation
                                 size={11}
-                                className="text-[var(--primary)]"
+                                className="text-primary"
                             />
                             <EditDeliveryLocationDrawer
                                 customerId={customerId}
@@ -200,7 +200,7 @@ function LocationCard({
                                     <button
                                         type="button"
                                         title="Edit delivery point in drawer"
-                                        className="hover:text-[var(--primary)] transition-colors cursor-pointer"
+                                        className="hover:text-primary transition-colors cursor-pointer"
                                     >
                                         {dp.name}
                                     </button>
@@ -215,14 +215,14 @@ function LocationCard({
                                     )
                                 }
                                 title="Remove"
-                                className="rounded-full p-0.5 text-[var(--text-secondary)] hover:text-[var(--danger)]"
+                                className="rounded-full p-0.5 text-(--text-secondary) hover:text-danger"
                             >
                                 <X size={11} />
                             </button>
                         </span>
                     ))}
                     {location.deliveryPoints.length === 0 && (
-                        <span className="text-xs text-[var(--text-secondary)]">
+                        <span className="text-xs text-(--text-secondary)">
                             No delivery points
                         </span>
                     )}
@@ -248,8 +248,8 @@ function LocationCard({
             </div>
 
             {locationAssets.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border-subtle)] pt-3">
-                    <span className="flex items-center gap-1 text-xs text-[var(--text-secondary)]">
+                <div className="flex flex-wrap items-center gap-2 border-t border-(--border-subtle) pt-3">
+                    <span className="flex items-center gap-1 text-xs text-(--text-secondary)">
                         <Boxes size={13} /> Assets:
                     </span>
                     {locationAssets.map((a) => (
@@ -310,7 +310,7 @@ export function CustomerLocationsManager({
             </div>
 
             <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-[var(--text-primary)]">
+                <h2 className="text-lg font-semibold text-(--text-primary)">
                     Locations &amp; Delivery Points
                 </h2>
                 <Button 
@@ -367,7 +367,7 @@ export function CustomerLocationsManager({
 
             {locations.length === 0 && !showAdd ? (
                 <Card>
-                    <p className="py-10 text-center text-sm text-[var(--text-secondary)]">
+                    <p className="py-10 text-center text-sm text-(--text-secondary)">
                         No locations yet. Add the customer’s first site to get
                         started.
                     </p>

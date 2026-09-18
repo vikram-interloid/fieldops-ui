@@ -46,7 +46,7 @@ export function RouteProgress() {
             className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-0.5 overflow-hidden"
         >
             <div
-                className="route-progress-bar h-full origin-left bg-[var(--primary)]"
+                className="route-progress-bar h-full origin-left bg-primary"
                 style={{
                     animation: 'routeProgress 0.7s cubic-bezier(0.22,1,0.36,1) forwards',
                 }}

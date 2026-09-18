@@ -78,7 +78,7 @@ export function TechnicianHistoryDialog({
                         <Skeleton className="h-12 w-full" />
                     </div>
                 )}
-                {error && <p className="text-sm text-[var(--danger)]">{error}</p>}
+                {error && <p className="text-sm text-danger">{error}</p>}
                 {events && !loading && (
                     <EventTimeline events={events} meta={EVENT_META} />
                 )}

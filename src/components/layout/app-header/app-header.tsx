@@ -28,7 +28,7 @@ export function AppHeader() {
         <header
             className="
                 flex h-14 shrink-0 items-center justify-between gap-2.5
-                border-b border-[var(--border-subtle)] bg-[var(--surface)]
+                border-b border-(--border-subtle) bg-surface
                 px-3.5 sm:h-16 sm:gap-4 sm:border-b-0 sm:px-6
             "
         >
@@ -40,10 +40,10 @@ export function AppHeader() {
                     aria-label="Open navigation menu"
                     className="
                         flex h-9 w-9 shrink-0 items-center justify-center rounded-xl
-                        border border-[var(--border-subtle)] bg-[var(--surface-secondary)]
-                        text-[var(--text-secondary)] transition-colors
-                        hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]
-                        focus:outline-none focus:ring-2 focus:ring-[var(--primary)]
+                        border border-(--border-subtle) bg-(--surface-secondary)
+                        text-(--text-secondary) transition-colors
+                        hover:bg-(--surface-hover) hover:text-(--text-primary)
+                        focus:outline-none focus:ring-2 focus:ring-primary
                         lg:hidden
                     "
                 >
@@ -56,7 +56,7 @@ export function AppHeader() {
                         alt="FieldOps"
                         className="h-7 w-7 shrink-0 rounded-lg bg-primary/10 object-contain p-0.5 lg:hidden"
                     />
-                    <h2 className="truncate text-base font-semibold text-[var(--text-primary)] sm:text-lg">
+                    <h2 className="truncate text-base font-semibold text-(--text-primary) sm:text-lg">
                         {title}
                     </h2>
                 </div>
@@ -66,7 +66,7 @@ export function AppHeader() {
                 <SearchBar />
                 <ThemeToggle />
                 <NotificationButton />
-                <div className="mx-0.5 hidden h-6 w-px bg-[var(--border)] sm:block" />
+                <div className="mx-0.5 hidden h-6 w-px bg-(--border) sm:block" />
                 <ProfileMenu />
             </div>
         </header>

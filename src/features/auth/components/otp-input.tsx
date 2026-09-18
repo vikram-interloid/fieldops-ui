@@ -91,17 +91,16 @@ export function OtpInput({
                     maxLength={1}
                     value={d}
                     disabled={disabled}
-                    autoFocus={autoFocus && i === 0}
                     onChange={(e) => handleChange(i, e.target.value)}
                     onKeyDown={(e) => handleKeyDown(i, e)}
                     onPaste={handlePaste}
                     aria-label={`Digit ${i + 1}`}
                     className={cn(
-                        `h-12 w-11 rounded-xl border border-transparent bg-[var(--surface)] text-center
-                         text-lg font-semibold text-[var(--text-primary)]
+                        `h-12 w-11 rounded-xl border border-transparent bg-surface text-center
+                         text-lg font-semibold text-(--text-primary)
                          shadow-[0_1px_2px_rgba(16,24,40,0.06),0_6px_16px_-6px_rgba(16,24,40,0.16)]
                          transition-all duration-200 outline-none
-                         focus:border-[var(--primary)]
+                         focus:border-primary
                          focus:ring-2 focus:ring-[color-mix(in_srgb,var(--primary)_30%,transparent)]
                          disabled:cursor-not-allowed disabled:opacity-50`,
                         d && 'border-[color-mix(in_srgb,var(--primary)_40%,transparent)]',

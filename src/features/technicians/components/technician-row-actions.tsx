@@ -36,9 +36,9 @@ export function TechnicianRowActions({
                         aria-label="Technician actions"
                         className={cn(
                             'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
-                            'text-[var(--text-secondary)] transition-colors',
+                            'text-(--text-secondary) transition-colors',
                             'hover:bg-[color-mix(in_srgb,var(--text-secondary)_12%,transparent)]',
-                            'hover:text-[var(--text-primary)]',
+                            'hover:text-(--text-primary)',
                         )}
                     >
                         <MoreHorizontal size={18} />
@@ -62,7 +62,7 @@ export function TechnicianRowActions({
                         trigger={
                             <DropdownMenuItem
                                 onSelect={(e) => e.preventDefault()}
-                                className="text-[var(--danger)] focus:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] focus:text-[var(--danger)]"
+                                className="text-danger focus:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] focus:text-danger"
                             >
                                 <Trash2 size={16} />
                                 Remove

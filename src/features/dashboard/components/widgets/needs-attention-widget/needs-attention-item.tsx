@@ -20,13 +20,13 @@ const SEVERITY: Record<
     danger: {
         border: 'border-[color-mix(in_srgb,var(--danger)_35%,transparent)]',
         ring: 'ring-[color-mix(in_srgb,var(--danger)_45%,transparent)]',
-        text: 'text-[var(--danger)]',
+        text: 'text-danger',
         hover: 'hover:bg-[color-mix(in_srgb,var(--danger)_10%,var(--surface))]',
     },
     warning: {
         border: 'border-[color-mix(in_srgb,var(--warning)_35%,transparent)]',
         ring: 'ring-[color-mix(in_srgb,var(--warning)_45%,transparent)]',
-        text: 'text-[var(--warning)]',
+        text: 'text-warning',
         hover: 'hover:bg-[color-mix(in_srgb,var(--warning)_10%,var(--surface))]',
     },
     info: {
@@ -44,7 +44,7 @@ export function NeedsAttentionItem({ item }: Props) {
     return (
         <div
             className={cn(
-                'group flex flex-1 items-center gap-3 rounded-xl border bg-[var(--surface-muted)]',
+                'group flex flex-1 items-center gap-3 rounded-xl border bg-(--surface-muted)',
                 'px-3.5 py-3 transition-all duration-150',
                 meta.border,
                 meta.hover,
@@ -61,10 +61,10 @@ export function NeedsAttentionItem({ item }: Props) {
             </span>
 
             <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                <p className="truncate text-sm font-semibold text-(--text-primary)">
                     {item.title}
                 </p>
-                <p className="truncate text-xs text-[var(--text-secondary)]">
+                <p className="truncate text-xs text-(--text-secondary)">
                     {item.description}
                 </p>
             </div>

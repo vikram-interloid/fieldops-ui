@@ -74,7 +74,7 @@ export function CasesMap({ cases, className, onSelect }: Props) {
             />
 
             {unplotted > 0 && (
-                <p className="text-xs text-[var(--text-secondary)]">
+                <p className="text-xs text-(--text-secondary)">
                     {markers.length} of {cases.length} plotted — {unplotted} case
                     {unplotted === 1 ? ' has' : 's have'} no matching site
                     coordinates.

@@ -54,7 +54,7 @@ export function AssetsTable() {
                     <AssetDetailDialog
                         asset={row.original}
                         trigger={
-                            <button className="text-left font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--primary)] hover:underline truncate block">
+                            <button className="text-left font-medium text-(--text-primary) transition-colors hover:text-primary hover:underline truncate block">
                                 {row.original.name}
                             </button>
                         }
@@ -66,7 +66,7 @@ export function AssetsTable() {
                 header: 'category',
                 meta: { filterVariant: 'text', filterLabel: 'Category' },
                 cell: ({ getValue }) => (
-                    <span className="text-[var(--text-secondary)]">
+                    <span className="text-(--text-secondary)">
                         {getValue<string>() ?? '—'}
                     </span>
                 ),
@@ -76,7 +76,7 @@ export function AssetsTable() {
                 header: 'serial_no',
                 meta: { filterVariant: 'text', filterLabel: 'Serial No.' },
                 cell: ({ getValue }) => (
-                    <span className="text-[var(--text-secondary)]">
+                    <span className="text-(--text-secondary)">
                         {getValue<string>()}
                     </span>
                 ),
@@ -99,7 +99,7 @@ export function AssetsTable() {
                 meta: { filterVariant: 'number', filterLabel: 'Health' },
                 cell: ({ row }) => (
                     <div className="flex items-center gap-2">
-                        <div className="h-2 w-20 rounded-full bg-[var(--background)]">
+                        <div className="h-2 w-20 rounded-full bg-background">
                             <div
                                 className="h-2 rounded-full transition-all"
                                 style={{
@@ -110,7 +110,7 @@ export function AssetsTable() {
                                 }}
                             />
                         </div>
-                        <span className="text-xs text-[var(--text-secondary)]">
+                        <span className="text-xs text-(--text-secondary)">
                             {row.original.health}%
                         </span>
                     </div>
@@ -125,7 +125,7 @@ export function AssetsTable() {
                     filterOptions: ASSET_WARRANTIES,
                 },
                 cell: ({ getValue }) => (
-                    <span className="text-[var(--text-secondary)]">
+                    <span className="text-(--text-secondary)">
                         {getValue<string>()}
                     </span>
                 ),

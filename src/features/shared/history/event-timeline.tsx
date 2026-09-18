@@ -40,7 +40,7 @@ export function EventTimeline({
 }>) {
     if (events.length === 0) {
         return (
-            <p className="text-sm text-[var(--text-secondary)]">No history yet.</p>
+            <p className="text-sm text-(--text-secondary)">No history yet.</p>
         );
     }
     return (
@@ -54,18 +54,18 @@ export function EventTimeline({
                 return (
                     <li key={e.id} className="flex gap-3">
                         <div className="flex flex-col items-center">
-                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]">
+                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary">
                                 <Icon size={15} />
                             </div>
                             {i < events.length - 1 && (
-                                <div className="mt-1 w-0.5 flex-1 bg-[var(--border)]" />
+                                <div className="mt-1 w-0.5 flex-1 bg-(--border)" />
                             )}
                         </div>
                         <div className="pb-1">
-                            <p className="text-sm font-medium text-[var(--text-primary)]">
+                            <p className="text-sm font-medium text-(--text-primary)">
                                 {m.label(e)}
                             </p>
-                            <p className="text-xs text-[var(--text-secondary)]">
+                            <p className="text-xs text-(--text-secondary)">
                                 {formatEventTime(e.createdAt)}
                                 {e.actorName ? ` · ${e.actorName}` : ''}
                                 {e.note ? ` · ${e.note}` : ''}

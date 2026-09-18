@@ -26,7 +26,7 @@ function healthColor(health: number) {
     return 'var(--danger)';
 }
 
-function AssetCard({ asset }: { asset: Asset }) {
+function AssetCard({ asset }: Readonly<{ asset: Asset }>) {
     return (
         <Card className="space-y-3 overflow-hidden pt-0">
             <div className="relative -mx-6 h-32">
@@ -40,12 +40,12 @@ function AssetCard({ asset }: { asset: Asset }) {
                     <AssetDetailDialog
                         asset={asset}
                         trigger={
-                            <button className="truncate text-left text-sm font-semibold text-[var(--text-primary)] transition-colors hover:text-[var(--primary)] hover:underline">
+                            <button className="truncate text-left text-sm font-semibold text-(--text-primary) transition-colors hover:text-primary hover:underline">
                                 {asset.name}
                             </button>
                         }
                     />
-                    <p className="text-xs text-[var(--text-secondary)]">
+                    <p className="text-xs text-(--text-secondary)">
                         {asset.category ?? 'Asset'} · {asset.serial}
                     </p>
                 </div>
@@ -54,8 +54,8 @@ function AssetCard({ asset }: { asset: Asset }) {
                 </Badge>
             </div>
 
-            <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
-                <span className="h-1.5 flex-1 rounded-full bg-[var(--background)]">
+            <div className="flex items-center gap-2 text-xs text-(--text-secondary)">
+                <span className="h-1.5 flex-1 rounded-full bg-background">
                     <span
                         className="block h-1.5 rounded-full"
                         style={{
@@ -68,7 +68,7 @@ function AssetCard({ asset }: { asset: Asset }) {
             </div>
 
             {asset.location && (
-                <p className="text-xs text-[var(--text-secondary)]">
+                <p className="text-xs text-(--text-secondary)">
                     {asset.location}
                 </p>
             )}
@@ -76,12 +76,12 @@ function AssetCard({ asset }: { asset: Asset }) {
     );
 }
 
-export function MyAssetsView({ customerName }: { customerName: string }) {
+export function MyAssetsView({ customerName }: Readonly<{ customerName: string }>) {
     const mounted = useMounted();
     const assets = useAssetsStore((s) => s.items);
 
     if (!mounted) {
-        return <Skeleton className="h-[420px] w-full" />;
+        return <Skeleton className="h-105 w-full" />;
     }
 
     const mine = assets.filter((a) => a.customer === customerName);
@@ -112,7 +112,7 @@ export function MyAssetsView({ customerName }: { customerName: string }) {
 
             {mine.length === 0 ? (
                 <Card>
-                    <p className="py-10 text-center text-sm text-[var(--text-secondary)]">
+                    <p className="py-10 text-center text-sm text-(--text-secondary)">
                         No assets on file yet. Contact your account manager to
                         get your equipment registered.
                     </p>

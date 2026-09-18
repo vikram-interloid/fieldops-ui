@@ -43,7 +43,7 @@ export function StatCard({
         TrendIcon = isNegative ? TrendingDown : TrendingUp;
     }
 
-    let badgeStyle = 'bg-[var(--surface-muted)] text-[var(--text-secondary)] border-[var(--border-subtle)]';
+    let badgeStyle = 'bg-(--surface-muted) text-(--text-secondary) border-(--border-subtle)';
     if (!isNeutral) {
         badgeStyle = isNegative
             ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20'
@@ -61,11 +61,11 @@ export function StatCard({
 
             <div className="flex items-start justify-between gap-4 pl-1">
                 <div className="min-w-0 flex-1 space-y-2.5">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-(--text-secondary)">
                         {title}
                     </p>
 
-                    <h3 className="text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
+                    <h3 className="text-3xl font-extrabold tracking-tight text-(--text-primary)">
                         {value}
                     </h3>
 

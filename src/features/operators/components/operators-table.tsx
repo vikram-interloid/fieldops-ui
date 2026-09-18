@@ -36,7 +36,7 @@ export function OperatorsTable() {
                 header: 'name',
                 meta: { filterVariant: 'text', filterLabel: 'Name' },
                 cell: ({ row }) => (
-                    <span className="font-medium text-[var(--text-primary)]">
+                    <span className="font-medium text-(--text-primary)">
                         {row.original.name}
                     </span>
                 ),
@@ -60,7 +60,7 @@ export function OperatorsTable() {
                 header: 'coverage',
                 meta: { columnLabel: 'coverage' },
                 cell: ({ row }) => (
-                    <span className="text-[var(--text-secondary)]">
+                    <span className="text-(--text-secondary)">
                         {row.original.serviceAreas.length} area
                         {row.original.serviceAreas.length === 1 ? '' : 's'}
                     </span>
@@ -71,7 +71,7 @@ export function OperatorsTable() {
                 header: 'region',
                 meta: { filterVariant: 'text', filterLabel: 'Region' },
                 cell: ({ getValue }) => (
-                    <span className="text-[var(--text-secondary)]">
+                    <span className="text-(--text-secondary)">
                         {getValue<string>() ?? '—'}
                     </span>
                 ),
@@ -99,7 +99,7 @@ export function OperatorsTable() {
                 accessorKey: 'rating',
                 header: 'rating',
                 cell: ({ getValue }) => (
-                    <span className="text-[var(--text-secondary)]">
+                    <span className="text-(--text-secondary)">
                         {getValue<number>()?.toFixed(1) ?? '—'}
                     </span>
                 ),

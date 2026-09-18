@@ -17,14 +17,14 @@ export function DataTableFooter<T extends object>({
     const totalCount = table.getCoreRowModel().rows.length;
 
     return (
-        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3">
+        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-(--border) bg-surface px-4 py-3">
             {/* Left: Row count & selected status badge */}
-            <div className="flex items-center gap-3 text-xs sm:text-sm text-[var(--text-secondary)]">
+            <div className="flex items-center gap-3 text-xs sm:text-sm text-(--text-secondary)">
                 <div>
                     {filteredCount === totalCount ? (
                         <>
                             Showing{' '}
-                            <span className="font-semibold text-[var(--text-primary)]">
+                            <span className="font-semibold text-(--text-primary)">
                                 {totalCount}
                             </span>{' '}
                             {recordLabel}
@@ -33,11 +33,11 @@ export function DataTableFooter<T extends object>({
                     ) : (
                         <>
                             Showing{' '}
-                            <span className="font-semibold text-[var(--text-primary)]">
+                            <span className="font-semibold text-(--text-primary)">
                                 {filteredCount}
                             </span>{' '}
                             of{' '}
-                            <span className="font-semibold text-[var(--text-primary)]">
+                            <span className="font-semibold text-(--text-primary)">
                                 {totalCount}
                             </span>{' '}
                             {recordLabel}
@@ -47,8 +47,8 @@ export function DataTableFooter<T extends object>({
                 </div>
 
                 {selectedCount > 0 && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--primary)] animate-in fade-in zoom-in-95 duration-150">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--primary)]" />
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-(--primary-soft) px-2.5 py-0.5 text-xs font-semibold text-primary animate-in fade-in zoom-in-95 duration-150">
+                        <span className="h-1.5 w-1.5 rounded-full bg-primary" />
                         {selectedCount} selected
                     </span>
                 )}

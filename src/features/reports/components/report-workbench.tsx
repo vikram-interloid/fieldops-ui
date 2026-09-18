@@ -77,7 +77,7 @@ export function ReportWorkbench({
             <Card>
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                     <div className="min-w-0">
-                        <h3 className="flex flex-wrap items-center gap-2 font-semibold text-[var(--text-primary)]">
+                        <h3 className="flex flex-wrap items-center gap-2 font-semibold text-(--text-primary)">
                             {editing ? 'Editing report' : 'Report builder'}
                             {editing && (
                                 <Badge variant="primary">
@@ -88,7 +88,7 @@ export function ReportWorkbench({
                                 </Badge>
                             )}
                         </h3>
-                        <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
+                        <p className="mt-0.5 text-sm text-(--text-secondary)">
                             {editing
                                 ? 'Changes apply to the saved report when you press Update.'
                                 : 'Choose a source, pick columns, and filter — the result updates below as you go.'}
@@ -175,7 +175,7 @@ export function ReportWorkbench({
             <Card>
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-semibold text-[var(--text-primary)]">
+                        <h3 className="font-semibold text-(--text-primary)">
                             {config.name.trim() || 'Untitled report'}
                         </h3>
                         <Badge variant="neutral">
@@ -188,7 +188,7 @@ export function ReportWorkbench({
                         )}
                     </div>
 
-                    <p className="text-sm text-[var(--text-secondary)]">
+                    <p className="text-sm text-(--text-secondary)">
                         {selectedColumns.length} column
                         {selectedColumns.length === 1 ? '' : 's'} · {source.label}
                     </p>

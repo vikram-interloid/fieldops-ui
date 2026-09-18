@@ -49,7 +49,7 @@ export function CustomerSlaTab() {
             >
                 <div className="flex flex-wrap items-end gap-3">
                     <div className="min-w-56 flex-1">
-                        <label className="mb-1.5 block text-sm font-medium text-[var(--text-primary)]">
+                        <label className="mb-1.5 block text-sm font-medium text-(--text-primary)">
                             Customer
                         </label>
                         <Select value={active} onValueChange={setActive}>
@@ -72,7 +72,7 @@ export function CustomerSlaTab() {
 
                 {active ? (
                     <div className="space-y-3">
-                        <div className="grid grid-cols-[1fr_10rem_10rem] items-center gap-4 text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+                        <div className="grid grid-cols-[1fr_10rem_10rem] items-center gap-4 text-xs font-semibold uppercase tracking-wide text-(--text-secondary)">
                             <span>Priority</span>
                             <span className="text-right">Response (min)</span>
                             <span className="text-right">Resolution (min)</span>
@@ -86,7 +86,7 @@ export function CustomerSlaTab() {
                                     key={priority}
                                     className="grid grid-cols-[1fr_10rem_10rem] items-center gap-4"
                                 >
-                                    <span className="text-sm font-medium text-[var(--text-primary)]">
+                                    <span className="text-sm font-medium text-(--text-primary)">
                                         {priority}
                                     </span>
                                     <Input
@@ -136,13 +136,13 @@ export function CustomerSlaTab() {
                                 </div>
                             );
                         })}
-                        <p className="text-xs text-[var(--text-secondary)]">
+                        <p className="text-xs text-(--text-secondary)">
                             Changes save automatically and apply to that
                             customer&apos;s live SLA timers.
                         </p>
                     </div>
                 ) : (
-                    <p className="rounded-xl border border-dashed border-[var(--border)] px-4 py-6 text-center text-sm text-[var(--text-secondary)]">
+                    <p className="rounded-xl border border-dashed border-(--border) px-4 py-6 text-center text-sm text-(--text-secondary)">
                         Pick a customer to set custom SLA targets.
                     </p>
                 )}
@@ -154,11 +154,11 @@ export function CustomerSlaTab() {
                 wide
             >
                 {overriddenCustomers.length === 0 ? (
-                    <p className="text-sm text-[var(--text-secondary)]">
+                    <p className="text-sm text-(--text-secondary)">
                         No customer overrides yet.
                     </p>
                 ) : (
-                    <ul className="divide-y divide-[var(--border-subtle)]">
+                    <ul className="divide-y divide-(--border-subtle)">
                         {overriddenCustomers.map((name) => {
                             const count = Object.keys(customerSla[name]).length;
                             return (
@@ -167,7 +167,7 @@ export function CustomerSlaTab() {
                                     className="flex items-center justify-between gap-3 py-3"
                                 >
                                     <div className="flex items-center gap-2">
-                                        <span className="font-medium text-[var(--text-primary)]">
+                                        <span className="font-medium text-(--text-primary)">
                                             {name}
                                         </span>
                                         <Badge variant="primary">
@@ -191,7 +191,7 @@ export function CustomerSlaTab() {
                                                 removeCustomerSla(name);
                                                 if (active === name) setActive('');
                                             }}
-                                            className="text-[var(--danger)] hover:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)]"
+                                            className="text-danger hover:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)]"
                                         >
                                             Remove
                                         </Button>

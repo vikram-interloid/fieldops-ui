@@ -50,12 +50,12 @@ function byRecency(a: ServiceCase, b: ServiceCase) {
 function CaseActions({
     c,
     compact = false,
-}: {
+}: Readonly<{
     c: ServiceCase;
     /** In the table, keep the actions on one right-aligned line so columns
         line up across rows; the featured cards are free to wrap. */
     compact?: boolean;
-}) {
+}>) {
     const setStatus = useCasesStore((s) => s.setStatus);
     const [detailOpen, setDetailOpen] = useState(false);
     const terminal = c.status === 'Converted' || c.status === 'Rejected';
@@ -165,29 +165,29 @@ function CaseActions({
 function FeaturedCase({
     c,
     primary,
-}: {
+}: Readonly<{
     c: ServiceCase;
     primary: boolean;
-}) {
+}>) {
     return (
         <Card
             className={cn(
                 'p-4',
                 primary
-                    ? 'border-l-4 border-l-[var(--primary)]'
-                    : 'border-l-4 border-l-[var(--border)]',
+                    ? 'border-l-4 border-l-primary'
+                    : 'border-l-4 border-l-(--border)',
             )}
         >
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                         {/* {primary && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] px-2 py-0.5 text-xs font-semibold text-[var(--primary)]">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] px-2 py-0.5 text-xs font-semibold text-primary">
                                 <Clock size={12} />
                                 Latest
                             </span>
                         )} */}
-                        <span className="text-xs font-medium text-[var(--text-secondary)]">
+                        <span className="text-xs font-medium text-(--text-secondary)">
                             {c.caseNo}
                         </span>
                         <Badge variant={caseStatusVariant[c.status]}>
@@ -197,10 +197,10 @@ function FeaturedCase({
                             {c.priority}
                         </Badge>
                     </div>
-                    <p className="truncate font-semibold text-[var(--text-primary)]">
+                    <p className="truncate font-semibold text-(--text-primary)">
                         {c.subject}
                     </p>
-                    <p className="truncate text-sm text-[var(--text-secondary)]">
+                    <p className="truncate text-sm text-(--text-secondary)">
                         {c.customerName} · {c.serviceType} · {c.location}
                     </p>
                 </div>
@@ -245,7 +245,7 @@ export function CasesQueue() {
     if (cases.length === 0) {
         return (
             <Card>
-                <p className="py-10 text-center text-sm text-[var(--text-secondary)]">
+                <p className="py-10 text-center text-sm text-(--text-secondary)">
                     No cases yet.
                 </p>
             </Card>
@@ -257,10 +257,10 @@ export function CasesQueue() {
             {featured.length > 0 && (
                 <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                        <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+                        <h3 className="text-sm font-semibold text-(--text-primary)">
                             Recent open cases
                         </h3>
-                        <span className="text-xs text-[var(--text-secondary)]">
+                        <span className="text-xs text-(--text-secondary)">
                             {featured.length} shown
                         </span>
                     </div>
@@ -285,9 +285,9 @@ export function CasesQueue() {
 
             <Card className="overflow-hidden p-0">
                 <div className="overflow-x-auto">
-                    <table className="w-full min-w-[720px] text-sm">
+                    <table className="w-full min-w-180 text-sm">
                         <thead>
-                            <tr className="border-b border-[var(--border-subtle)] text-left text-xs uppercase tracking-wide text-[var(--text-secondary)]">
+                            <tr className="border-b border-(--border-subtle) text-left text-xs uppercase tracking-wide text-(--text-secondary)">
                                 <th className="px-4 py-3 font-medium">Case</th>
                                 <th className="px-4 py-3 font-medium">
                                     Subject
@@ -312,7 +312,7 @@ export function CasesQueue() {
                                 <tr>
                                     <td
                                         colSpan={7}
-                                        className="px-4 py-10 text-center text-[var(--text-secondary)]"
+                                        className="px-4 py-10 text-center text-(--text-secondary)"
                                     >
                                         No cases in this view.
                                     </td>
@@ -321,20 +321,20 @@ export function CasesQueue() {
                             {visible.map((c) => (
                                 <tr
                                     key={c.id}
-                                    className="border-b border-[var(--border-subtle)] transition-colors last:border-0 hover:bg-[color-mix(in_srgb,var(--primary)_5%,transparent)]"
+                                    className="border-b border-(--border-subtle) transition-colors last:border-0 hover:bg-[color-mix(in_srgb,var(--primary)_5%,transparent)]"
                                 >
-                                    <td className="whitespace-nowrap px-4 py-3 font-medium text-[var(--text-secondary)]">
+                                    <td className="whitespace-nowrap px-4 py-3 font-medium text-(--text-secondary)">
                                         {c.caseNo}
                                     </td>
                                     <td className="max-w-xs px-4 py-3">
-                                        <span className="block truncate font-medium text-[var(--text-primary)]">
+                                        <span className="block truncate font-medium text-(--text-primary)">
                                             {c.subject}
                                         </span>
-                                        <span className="block truncate text-xs text-[var(--text-secondary)]">
+                                        <span className="block truncate text-xs text-(--text-secondary)">
                                             {c.serviceType} · {c.location}
                                         </span>
                                     </td>
-                                    <td className="whitespace-nowrap px-4 py-3 text-[var(--text-primary)]">
+                                    <td className="whitespace-nowrap px-4 py-3 text-(--text-primary)">
                                         {c.customerName}
                                     </td>
                                     <td className="px-4 py-3">
@@ -361,7 +361,7 @@ export function CasesQueue() {
                                                 {c.workOrderNo}
                                             </span>
                                         ) : (
-                                            <span className="text-[var(--text-secondary)]">
+                                            <span className="text-(--text-secondary)">
                                                 —
                                             </span>
                                         )}

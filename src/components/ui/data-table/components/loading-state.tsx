@@ -21,7 +21,7 @@ export function DataTableLoadingState({
             {Array.from({ length: rowCount }).map((_, rowIndex) => (
                 <tr
                     key={rowIndex}
-                    className="border-b border-[var(--border-subtle)]"
+                    className="border-b border-(--border-subtle)"
                 >
                     {Array.from({ length: columnCount }).map((_, colIndex) => {
                         const isFirst = colIndex === 0;
@@ -32,7 +32,7 @@ export function DataTableLoadingState({
                                 key={colIndex}
                                 className={cn(
                                     'px-4 py-3.5 align-middle',
-                                    verticalLines && 'border-r border-[var(--border-subtle)] dark:border-white/5 last:border-r-0'
+                                    verticalLines && 'border-r border-(--border-subtle) dark:border-white/5 last:border-r-0'
                                 )}
                             >
                                 {isFirst ? (

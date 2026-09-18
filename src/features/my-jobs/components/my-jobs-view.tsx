@@ -80,7 +80,7 @@ export function MyJobsView() {
                         </Card>
                     ))}
                 </div>
-                <Skeleton className="h-[420px] w-full" />
+                <Skeleton className="h-105 w-full" />
             </div>
         );
     }
@@ -105,8 +105,8 @@ export function MyJobsView() {
                             onClick={() => setTab(t)}
                             className={
                                 active
-                                    ? 'rounded-lg bg-[var(--primary)] px-3 py-1.5 text-xs font-medium text-white shadow-sm'
-                                    : 'rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] hover:border-[var(--primary)]'
+                                    ? 'rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-white shadow-sm'
+                                    : 'rounded-lg border border-(--border) px-3 py-1.5 text-xs font-medium text-(--text-secondary) transition-colors hover:text-(--text-primary) hover:border-primary'
                             }
                         >
                             {t} ({count})
@@ -123,7 +123,7 @@ export function MyJobsView() {
                     <div className="space-y-4">
                         {visible.length === 0 ? (
                             <Card>
-                                <p className="py-10 text-center text-sm text-[var(--text-secondary)]">
+                                <p className="py-10 text-center text-sm text-(--text-secondary)">
                                     No jobs in this view.
                                 </p>
                             </Card>

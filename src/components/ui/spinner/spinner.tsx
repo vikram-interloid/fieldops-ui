@@ -17,13 +17,13 @@ export function Spinner({ size = 18, className, label, center }: SpinnerProps) {
     const spinner = (
         <span
             className={cn(
-                'inline-flex items-center gap-2 text-[var(--text-secondary)]',
+                'inline-flex items-center gap-2 text-(--text-secondary)',
                 className,
             )}
             role="status"
             aria-label={label ?? 'Loading'}
         >
-            <Loader2 size={size} className="animate-spin text-[var(--primary)]" />
+            <Loader2 size={size} className="animate-spin text-primary" />
             {label && <span className="text-sm">{label}</span>}
         </span>
     );

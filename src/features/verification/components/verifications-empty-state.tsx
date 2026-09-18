@@ -17,7 +17,7 @@ export function VerificationsEmptyState({
     return (
         <Card>
             <div className="flex flex-col items-center gap-2 py-12 text-center">
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-[var(--primary)]">
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-primary">
                     <ShieldCheck size={22} />
                 </span>
                 <p className="text-sm font-medium text-(--text-primary)">

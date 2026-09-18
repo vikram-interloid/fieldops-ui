@@ -148,7 +148,7 @@ export function EditOperatorDrawer({
             <DrawerContent>
                 <DrawerHeader>
                     <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-[var(--primary)]">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-primary">
                             <Users2 size={20} />
                         </div>
                         <div className="min-w-0 flex-1">
@@ -170,7 +170,7 @@ export function EditOperatorDrawer({
                         {/* Context preview */}
                         <div className="rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-3.5">
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                                <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                                <span className="text-xs font-semibold uppercase tracking-wider text-(--text-secondary)">
                                     Rating: {operator.rating.toFixed(1)} ★
                                 </span>
                                 <Badge
@@ -183,23 +183,23 @@ export function EditOperatorDrawer({
                                     {operator.status}
                                 </Badge>
                             </div>
-                            <div className="mt-2 text-sm font-semibold text-[var(--text-primary)]">
+                            <div className="mt-2 text-sm font-semibold text-(--text-primary)">
                                 {operator.name}
                             </div>
-                            <div className="text-xs text-[var(--text-secondary)]">
+                            <div className="text-xs text-(--text-secondary)">
                                 Region: {operator.region || 'All regions'}
                             </div>
                         </div>
 
                         {error && (
-                            <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] p-3 text-xs font-medium text-[var(--danger)]">
+                            <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] p-3 text-xs font-medium text-danger">
                                 {error}
                             </div>
                         )}
 
                         {/* General details */}
                         <div className="rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-4 space-y-3.5">
-                            <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                            <h4 className="text-xs font-bold uppercase tracking-wider text-(--text-secondary)">
                                 Operator Company
                             </h4>
 
@@ -248,7 +248,7 @@ export function EditOperatorDrawer({
 
                             {/* Service Categories chips */}
                             <div className="space-y-2">
-                                <label className="text-xs font-medium text-[var(--text-primary)]">
+                                <label className="text-xs font-medium text-(--text-primary)">
                                     Service Categories (pick at least one)
                                 </label>
                                 <div className="flex flex-wrap gap-2">
@@ -262,8 +262,8 @@ export function EditOperatorDrawer({
                                                 className={cn(
                                                     'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors border',
                                                     selected
-                                                        ? 'bg-[var(--primary)] text-white border-transparent'
-                                                        : 'bg-[var(--surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--border)]',
+                                                        ? 'bg-primary text-white border-transparent'
+                                                        : 'bg-surface text-(--text-secondary) border-(--border-subtle) hover:border-(--border)',
                                                 )}
                                             >
                                                 {selected && <Check size={12} />}
@@ -277,7 +277,7 @@ export function EditOperatorDrawer({
 
                         {/* Contact details */}
                         <div className="rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-4 space-y-3.5">
-                            <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                            <h4 className="text-xs font-bold uppercase tracking-wider text-(--text-secondary)">
                                 Primary Contact
                             </h4>
 
@@ -285,7 +285,7 @@ export function EditOperatorDrawer({
                                 <div className="relative">
                                     <User
                                         size={15}
-                                        className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]"
+                                        className="absolute left-3 top-1/2 -translate-y-1/2 text-(--text-secondary)"
                                     />
                                     <Input
                                         value={form.contactName}
@@ -306,7 +306,7 @@ export function EditOperatorDrawer({
                                     <div className="relative">
                                         <Mail
                                             size={15}
-                                            className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]"
+                                            className="absolute left-3 top-1/2 -translate-y-1/2 text-(--text-secondary)"
                                         />
                                         <Input
                                             type="email"
@@ -327,7 +327,7 @@ export function EditOperatorDrawer({
                                     <div className="relative">
                                         <Phone
                                             size={15}
-                                            className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]"
+                                            className="absolute left-3 top-1/2 -translate-y-1/2 text-(--text-secondary)"
                                         />
                                         <Input
                                             type="tel"
@@ -360,7 +360,7 @@ export function EditOperatorDrawer({
                                 type="button"
                                 variant="ghost"
                                 disabled={saving}
-                                className="w-full justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                                className="w-full justify-center text-(--text-secondary) hover:text-(--text-primary)"
                             >
                                 Cancel
                             </Button>

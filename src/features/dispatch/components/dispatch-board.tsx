@@ -68,10 +68,10 @@ function DispatchCard({
             <Card hover className="p-4">
                 <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-1 font-medium text-[var(--text-primary)]">
+                    <span className="flex items-center gap-1 font-medium text-(--text-primary)">
                         <GripVertical
                             size={14}
-                            className="text-[var(--text-secondary)]"
+                            className="text-(--text-secondary)"
                         />
                         {job.workOrderNo}
                     </span>
@@ -79,10 +79,10 @@ function DispatchCard({
                         {job.priority}
                     </Badge>
                 </div>
-                <p className="text-sm text-[var(--text-secondary)]">
+                <p className="text-sm text-(--text-secondary)">
                     {job.customer}
                 </p>
-                <p className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
+                <p className="flex items-center gap-1.5 text-xs text-(--text-secondary)">
                     {job.technician}
                     {job.accepted && <Badge variant="success">Accepted</Badge>}
                 </p>
@@ -96,7 +96,7 @@ function DispatchCard({
                         <button
                             className="
                                 mt-1 inline-flex items-center gap-1 rounded-lg
-                                px-2 py-1 text-xs font-medium text-[var(--primary)]
+                                px-2 py-1 text-xs font-medium text-primary
                                 transition-colors
                                 hover:bg-[color-mix(in_srgb,var(--primary)_10%,transparent)]
                             "
@@ -155,7 +155,7 @@ export function DispatchBoard() {
     };
 
     return (
-        <div className="flex h-[calc(100vh-8rem)] min-h-[420px] gap-4 overflow-x-auto pb-2">
+        <div className="flex h-[calc(100vh-8rem)] min-h-105 gap-4 overflow-x-auto pb-2">
             {WORK_ORDER_STATUSES.map((status) => {
                 const jobs = items.filter((wo) => wo.status === status);
                 const isOver = overStatus === status;
@@ -184,12 +184,12 @@ export function DispatchBoard() {
                         className={cn(
                             'flex min-w-[15rem] flex-1 flex-col rounded-2xl border transition-colors',
                             isOver
-                                ? 'border-[var(--primary)] bg-[color-mix(in_srgb,var(--primary)_6%,var(--surface))]'
-                                : 'border-[var(--border-subtle)] bg-[color-mix(in_srgb,var(--text-secondary)_4%,var(--surface))]',
+                                ? 'border-primary bg-[color-mix(in_srgb,var(--primary)_6%,var(--surface))]'
+                                : 'border-(--border-subtle) bg-[color-mix(in_srgb,var(--text-secondary)_4%,var(--surface))]',
                         )}
                     >
-                        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-3 py-2.5">
-                            <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+                        <div className="flex items-center justify-between border-b border-(--border-subtle) px-3 py-2.5">
+                            <h3 className="text-sm font-semibold text-(--text-primary)">
                                 {status}
                             </h3>
                             <Badge variant={columnAccent[status]}>
@@ -218,7 +218,7 @@ export function DispatchBoard() {
                                     />
                                 ))}
                             {mounted && jobs.length === 0 && (
-                                <div className="rounded-xl border border-dashed border-[var(--border)] py-8 text-center text-xs text-[var(--text-secondary)]">
+                                <div className="rounded-xl border border-dashed border-(--border) py-8 text-center text-xs text-(--text-secondary)">
                                     {isOver ? 'Drop here' : 'No jobs'}
                                 </div>
                             )}

@@ -54,20 +54,20 @@ const STATUS_META: Record<
     string,
     { dot: string; activeBg: string; activeBorder: string; activeText: string }
 > = {
-    Open:          { dot: 'bg-[var(--chart-open)]', activeBg: 'bg-[color-mix(in_srgb,var(--chart-open)_16%,var(--surface))]', activeBorder: 'border-[color-mix(in_srgb,var(--chart-open)_55%,transparent)]', activeText: 'text-[var(--chart-open)]' },
-    'In Progress': { dot: 'bg-[var(--warning)]',    activeBg: 'bg-[color-mix(in_srgb,var(--warning)_16%,var(--surface))]',    activeBorder: 'border-[color-mix(in_srgb,var(--warning)_55%,transparent)]',    activeText: 'text-[var(--warning)]' },
-    Overdue:       { dot: 'bg-[var(--danger)]',     activeBg: 'bg-[color-mix(in_srgb,var(--danger)_16%,var(--surface))]',     activeBorder: 'border-[color-mix(in_srgb,var(--danger)_55%,transparent)]',     activeText: 'text-[var(--danger)]' },
-    Completed:     { dot: 'bg-[var(--success)]',    activeBg: 'bg-[color-mix(in_srgb,var(--success)_16%,var(--surface))]',    activeBorder: 'border-[color-mix(in_srgb,var(--success)_55%,transparent)]',    activeText: 'text-[var(--success)]' },
+    Open:          { dot: 'bg-(--chart-open)', activeBg: 'bg-[color-mix(in_srgb,var(--chart-open)_16%,var(--surface))]', activeBorder: 'border-[color-mix(in_srgb,var(--chart-open)_55%,transparent)]', activeText: 'text-[var(--chart-open)]' },
+    'In Progress': { dot: 'bg-warning',    activeBg: 'bg-[color-mix(in_srgb,var(--warning)_16%,var(--surface))]',    activeBorder: 'border-[color-mix(in_srgb,var(--warning)_55%,transparent)]',    activeText: 'text-warning' },
+    Overdue:       { dot: 'bg-danger',     activeBg: 'bg-[color-mix(in_srgb,var(--danger)_16%,var(--surface))]',     activeBorder: 'border-[color-mix(in_srgb,var(--danger)_55%,transparent)]',     activeText: 'text-danger' },
+    Completed:     { dot: 'bg-success',    activeBg: 'bg-[color-mix(in_srgb,var(--success)_16%,var(--surface))]',    activeBorder: 'border-[color-mix(in_srgb,var(--success)_55%,transparent)]',    activeText: 'text-success' },
 };
 
 const PRIORITY_META: Record<
     string,
     { dot: string; activeBg: string; activeBorder: string; activeText: string }
 > = {
-    Low:      { dot: 'bg-[var(--success)]',    activeBg: 'bg-[color-mix(in_srgb,var(--success)_16%,var(--surface))]',    activeBorder: 'border-[color-mix(in_srgb,var(--success)_55%,transparent)]',    activeText: 'text-[var(--success)]' },
-    Medium:   { dot: 'bg-[var(--chart-open)]', activeBg: 'bg-[color-mix(in_srgb,var(--chart-open)_16%,var(--surface))]', activeBorder: 'border-[color-mix(in_srgb,var(--chart-open)_55%,transparent)]', activeText: 'text-[var(--chart-open)]' },
-    High:     { dot: 'bg-[var(--warning)]',    activeBg: 'bg-[color-mix(in_srgb,var(--warning)_16%,var(--surface))]',    activeBorder: 'border-[color-mix(in_srgb,var(--warning)_55%,transparent)]',    activeText: 'text-[var(--warning)]' },
-    Critical: { dot: 'bg-[var(--danger)]',     activeBg: 'bg-[color-mix(in_srgb,var(--danger)_16%,var(--surface))]',     activeBorder: 'border-[color-mix(in_srgb,var(--danger)_55%,transparent)]',     activeText: 'text-[var(--danger)]' },
+    Low:      { dot: 'bg-success',    activeBg: 'bg-[color-mix(in_srgb,var(--success)_16%,var(--surface))]',    activeBorder: 'border-[color-mix(in_srgb,var(--success)_55%,transparent)]',    activeText: 'text-success' },
+    Medium:   { dot: 'bg-(--chart-open)', activeBg: 'bg-[color-mix(in_srgb,var(--chart-open)_16%,var(--surface))]', activeBorder: 'border-[color-mix(in_srgb,var(--chart-open)_55%,transparent)]', activeText: 'text-[var(--chart-open)]' },
+    High:     { dot: 'bg-warning',    activeBg: 'bg-[color-mix(in_srgb,var(--warning)_16%,var(--surface))]',    activeBorder: 'border-[color-mix(in_srgb,var(--warning)_55%,transparent)]',    activeText: 'text-warning' },
+    Critical: { dot: 'bg-danger',     activeBg: 'bg-[color-mix(in_srgb,var(--danger)_16%,var(--surface))]',     activeBorder: 'border-[color-mix(in_srgb,var(--danger)_55%,transparent)]',     activeText: 'text-danger' },
 };
 
 /* ─────────────────────────────────────────────────────────────────────────── */
@@ -90,26 +90,26 @@ function FilterSection({
     const [open, setOpen] = useState(defaultOpen);
 
     return (
-        <div className="border-b border-[var(--border-subtle)] last:border-0">
+        <div className="border-b border-(--border-subtle) last:border-0">
             <button
                 type="button"
                 onClick={() => setOpen((o) => !o)}
                 className="flex w-full items-center justify-between gap-2 px-5 py-3 text-left"
             >
-                <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-(--text-secondary)">
                     <Icon size={13} />
                     {label}
                 </span>
                 <span className="flex items-center gap-2">
                     {!!count && (
-                        <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--primary)] px-1 text-[10px] font-bold text-white">
+                        <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-white">
                             {count}
                         </span>
                     )}
                     <ChevronDown
                         size={14}
                         className={cn(
-                            'text-[var(--text-muted)] transition-transform duration-200',
+                            'text-(--text-muted) transition-transform duration-200',
                             open && 'rotate-180',
                         )}
                     />
@@ -140,12 +140,12 @@ function ActiveChip({
     onRemove: () => void;
 }>) {
     return (
-        <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-primary)]">
+        <span className="inline-flex items-center gap-1 rounded-full border border-(--border) bg-surface px-2 py-0.5 text-[11px] font-medium text-(--text-primary)">
             {label}
             <button
                 type="button"
                 onClick={onRemove}
-                className="ml-0.5 flex h-3 w-3 items-center justify-center rounded-full text-[var(--text-muted)] hover:text-[var(--danger)]"
+                className="ml-0.5 flex h-3 w-3 items-center justify-center rounded-full text-(--text-muted) hover:text-danger"
                 aria-label={`Remove ${label} filter`}
             >
                 <X size={9} />
@@ -189,18 +189,18 @@ export function DashboardFilterBar({
         <aside
             className={cn(
                 'form-fields flex w-full shrink-0 flex-col overflow-hidden',
-                'rounded-2xl border border-[var(--border-subtle)]',
-                'bg-[var(--surface)] shadow-sm',
+                'rounded-2xl border border-(--border-subtle)',
+                'bg-surface shadow-sm',
                 'lg:w-72',
             )}
         >
             {/* ── Header ──────────────────────────────────────────────── */}
-            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-3.5">
-                <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
-                    <SlidersHorizontal size={15} className="text-[var(--primary)]" />
+            <div className="flex items-center justify-between border-b border-(--border-subtle) px-5 py-3.5">
+                <h3 className="flex items-center gap-2 text-sm font-semibold text-(--text-primary)">
+                    <SlidersHorizontal size={15} className="text-primary" />
                     Filters
                     {dirty && (
-                        <span className="ml-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--primary)] px-1 text-[10px] font-bold text-white">
+                        <span className="ml-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-white">
                             {filters.statuses.length +
                                 filters.priorities.length +
                                 filters.regions.length +
@@ -214,7 +214,7 @@ export function DashboardFilterBar({
                         <button
                             type="button"
                             onClick={() => onChange(defaultDashboardFilters)}
-                            className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--danger)]"
+                            className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-(--text-secondary) transition-colors hover:bg-(--surface-hover) hover:text-danger"
                         >
                             <RotateCcw size={12} />
                             Reset
@@ -224,7 +224,7 @@ export function DashboardFilterBar({
                         type="button"
                         onClick={onCollapse}
                         aria-label="Collapse filters"
-                        className="flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
+                        className="flex h-7 w-7 items-center justify-center rounded-lg text-(--text-secondary) transition-colors hover:bg-(--surface-hover) hover:text-(--text-primary)"
                     >
                         <PanelRightClose size={15} />
                     </button>
@@ -233,7 +233,7 @@ export function DashboardFilterBar({
 
             {/* ── Active filter chips ──────────────────────────────────── */}
             {chips.length > 0 && (
-                <div className="flex flex-wrap gap-1.5 border-b border-[var(--border-subtle)] px-5 py-3">
+                <div className="flex flex-wrap gap-1.5 border-b border-(--border-subtle) px-5 py-3">
                     {chips.map((chip) => (
                         <ActiveChip
                             key={chip.label}
@@ -249,7 +249,7 @@ export function DashboardFilterBar({
                 <div className="relative">
                     <Search
                         size={14}
-                        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+                        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-(--text-muted)"
                     />
                     <Input
                         value={filters.search}
@@ -263,7 +263,7 @@ export function DashboardFilterBar({
                         <button
                             type="button"
                             onClick={() => onChange({ ...filters, search: '' })}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-(--text-muted) hover:text-(--text-primary)"
                         >
                             <X size={13} />
                         </button>
@@ -290,12 +290,12 @@ export function DashboardFilterBar({
                                 className={cn(
                                     'relative rounded-lg border px-3 py-2 text-left text-xs font-medium transition-all duration-150',
                                     active
-                                        ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]'
-                                        : 'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]',
+                                        ? 'border-primary bg-(--primary-soft) text-primary'
+                                        : 'border-(--border-subtle) text-(--text-secondary) hover:border-(--border) hover:bg-(--surface-hover) hover:text-(--text-primary)',
                                 )}
                             >
                                 {active && (
-                                    <span className="absolute right-2 top-2 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[var(--primary)]">
+                                    <span className="absolute right-2 top-2 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-primary">
                                         <Check size={8} className="text-white" />
                                     </span>
                                 )}
@@ -330,7 +330,7 @@ export function DashboardFilterBar({
                                     'flex w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-sm transition-all duration-150',
                                     active
                                         ? cn(meta.activeBg, meta.activeBorder, 'shadow-sm')
-                                        : 'border-transparent hover:bg-[var(--surface-hover)]',
+                                        : 'border-transparent hover:bg-(--surface-hover)',
                                 )}
                             >
                                 <span
@@ -344,7 +344,7 @@ export function DashboardFilterBar({
                                         'flex-1 text-left font-medium',
                                         active
                                             ? meta.activeText
-                                            : 'text-[var(--text-secondary)]',
+                                            : 'text-(--text-secondary)',
                                     )}
                                 >
                                     {s}
@@ -390,7 +390,7 @@ export function DashboardFilterBar({
                                               meta.activeText,
                                               'shadow-sm',
                                           )
-                                        : 'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]',
+                                        : 'border-(--border-subtle) text-(--text-secondary) hover:border-(--border) hover:bg-(--surface-hover) hover:text-(--text-primary)',
                                 )}
                             >
                                 <span
@@ -433,8 +433,8 @@ export function DashboardFilterBar({
                                     className={cn(
                                         'flex w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-sm transition-all duration-150',
                                         active
-                                            ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]'
-                                            : 'border-transparent text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]',
+                                            ? 'border-primary bg-(--primary-soft) text-primary'
+                                            : 'border-transparent text-(--text-secondary) hover:bg-(--surface-hover) hover:text-(--text-primary)',
                                     )}
                                 >
                                     <MapPin size={12} className="shrink-0" />

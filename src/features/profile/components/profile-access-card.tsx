@@ -56,7 +56,7 @@ export function ProfileAccessCard({ persona }: { persona: ProfilePersona }) {
 
       {verification && (
         <div
-          className="flex items-start gap-2.5 rounded-xl border border-[var(--border)] p-3.5"
+          className="flex items-start gap-2.5 rounded-xl border border-(--border) p-3.5"
           style={{
             backgroundColor: `color-mix(in srgb, ${verification.tone} 10%, transparent)`,
           }}
@@ -67,10 +67,10 @@ export function ProfileAccessCard({ persona }: { persona: ProfilePersona }) {
             style={{ color: verification.tone }}
           />
           <div>
-            <p className="text-sm font-medium text-[var(--text-primary)]">
+            <p className="text-sm font-medium text-(--text-primary)">
               {verification.label}
             </p>
-            <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
+            <p className="mt-0.5 text-sm text-(--text-secondary)">
               {verification.note}
             </p>
           </div>
@@ -78,20 +78,20 @@ export function ProfileAccessCard({ persona }: { persona: ProfilePersona }) {
       )}
 
       <div>
-        <p className="mb-2 flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
+        <p className="mb-2 flex items-center gap-1.5 text-xs text-(--text-secondary)">
           <Home size={13} />
           Landing page
         </p>
         <Link
           href={persona.homeRoute}
-          className="text-sm font-medium text-[var(--primary)] hover:underline"
+          className="text-sm font-medium text-primary hover:underline"
         >
           {persona.homeRoute}
         </Link>
       </div>
 
       <div>
-        <p className="mb-2 flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
+        <p className="mb-2 flex items-center gap-1.5 text-xs text-(--text-secondary)">
           <ShieldCheck size={13} />
           Areas you can access ({persona.accessibleAreas.length})
         </p>
@@ -100,7 +100,7 @@ export function ProfileAccessCard({ persona }: { persona: ProfilePersona }) {
             <Link
               key={area.href}
               href={area.href}
-              className="flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-sm text-[var(--text-primary)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
+              className="flex items-center gap-1.5 rounded-lg border border-(--border) px-2.5 py-1.5 text-sm text-(--text-primary) transition-colors hover:border-primary hover:text-primary"
             >
               <area.icon size={14} />
               {area.label}

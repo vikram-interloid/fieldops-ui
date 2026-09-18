@@ -84,7 +84,7 @@ export function DashboardDownload({ containerRef, title, fileName = 'dashboard' 
                     <DialogContent className="max-w-md">
                         <div className="mb-4 space-y-1 pr-8">
                             <DialogTitle className="flex items-center gap-2">
-                                <FileText size={18} className="text-[var(--primary)]" />
+                                <FileText size={18} className="text-primary" />
                                 Export dashboard to PDF
                             </DialogTitle>
                             <DialogDescription>
@@ -94,7 +94,7 @@ export function DashboardDownload({ containerRef, title, fileName = 'dashboard' 
                         </div>
 
                         {nodes.length === 0 ? (
-                            <p className="py-6 text-center text-sm text-[var(--text-secondary)]">
+                            <p className="py-6 text-center text-sm text-(--text-secondary)">
                                 No exportable widgets found in this view.
                             </p>
                         ) : (
@@ -102,7 +102,7 @@ export function DashboardDownload({ containerRef, title, fileName = 'dashboard' 
                                 <button
                                     type="button"
                                     onClick={toggleAll}
-                                    className="mb-2 flex items-center gap-2 text-left text-xs font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--primary)]"
+                                    className="mb-2 flex items-center gap-2 text-left text-xs font-medium text-(--text-secondary) transition-colors hover:text-primary"
                                 >
                                     <Checkbox
                                         checked={allSelected}
@@ -119,14 +119,14 @@ export function DashboardDownload({ containerRef, title, fileName = 'dashboard' 
                                             <button
                                                 type="button"
                                                 onClick={() => toggle(n.id)}
-                                                className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-[var(--surface-hover)]"
+                                                className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-(--surface-hover)"
                                             >
                                                 <Checkbox
                                                     checked={selected.has(n.id)}
                                                     onCheckedChange={() => toggle(n.id)}
                                                     ariaLabel={`Include ${n.label}`}
                                                 />
-                                                <span className="text-sm text-[var(--text-primary)]">
+                                                <span className="text-sm text-(--text-primary)">
                                                     {n.label}
                                                 </span>
                                             </button>

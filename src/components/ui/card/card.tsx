@@ -33,9 +33,9 @@ type CardProps = Readonly<
 
 const baseStyles = `
 relative
-rounded-[var(--radius-lg)]
+rounded-lg
 border
-border-[var(--border)]
+border-(--border)
 p-[var(--surface-padding)]
 transition-[background-color,border-color,box-shadow,transform]
 duration-200

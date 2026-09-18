@@ -51,7 +51,7 @@ export function CustomersTable() {
                 cell: ({ row }) => (
                     <Link
                         href={`/customers/detail?id=${row.original.id}`}
-                        className="font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--primary)] hover:underline truncate block"
+                        className="font-medium text-(--text-primary) transition-colors hover:text-primary hover:underline truncate block"
                     >
                         {row.original.name}
                     </Link>
@@ -62,7 +62,7 @@ export function CustomersTable() {
                 header: 'city',
                 meta: { filterVariant: 'text', filterLabel: 'City' },
                 cell: ({ row }) => (
-                    <span className="text-[var(--text-secondary)]">
+                    <span className="text-(--text-secondary)">
                         {row.original.city || '—'}
                     </span>
                 ),
@@ -72,7 +72,7 @@ export function CustomersTable() {
                 header: 'contact_name',
                 meta: { filterVariant: 'text', filterLabel: 'Contact Name' },
                 cell: ({ row }) => (
-                    <span className="text-[var(--text-primary)]">
+                    <span className="text-(--text-primary)">
                         {row.original.contactName}
                     </span>
                 ),
@@ -82,7 +82,7 @@ export function CustomersTable() {
                 header: 'email',
                 meta: { filterVariant: 'text', filterLabel: 'Email' },
                 cell: ({ row }) => (
-                    <span className="text-[var(--text-secondary)]">
+                    <span className="text-(--text-secondary)">
                         {row.original.email}
                     </span>
                 ),
@@ -92,7 +92,7 @@ export function CustomersTable() {
                 header: 'industry',
                 meta: { filterVariant: 'enum', filterLabel: 'Industry' },
                 cell: ({ getValue }) => (
-                    <span className="text-[var(--text-secondary)]">
+                    <span className="text-(--text-secondary)">
                         {getValue<string>()}
                     </span>
                 ),
@@ -121,7 +121,7 @@ export function CustomersTable() {
                             wo.customer === c.name && wo.status !== 'Completed',
                     ).length,
                 cell: ({ getValue }) => (
-                    <span className="text-[var(--text-primary)]">
+                    <span className="text-(--text-primary)">
                         {getValue<number>()}
                     </span>
                 ),

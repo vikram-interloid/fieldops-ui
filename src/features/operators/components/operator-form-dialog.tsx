@@ -155,7 +155,7 @@ export function OperatorFormDialog({
                                         onClick={() =>
                                             toggleCategory(cat, !checked)
                                         }
-                                        className="flex items-center gap-2 rounded-lg border border-[var(--border)] px-3 py-1.5 text-sm"
+                                        className="flex items-center gap-2 rounded-lg border border-(--border) px-3 py-1.5 text-sm"
                                     >
                                         <Checkbox
                                             checked={checked}
@@ -210,7 +210,7 @@ export function OperatorFormDialog({
                     </div>
 
                     {error && (
-                        <p className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_40%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-3 py-2 text-sm text-[var(--danger)]">
+                        <p className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_40%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-3 py-2 text-sm text-danger">
                             {error}
                         </p>
                     )}

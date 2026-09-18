@@ -21,10 +21,10 @@ import type { InterestedOperator, ServiceCase } from '../data/cases';
 export function AssignOperatorDialog({
     serviceCase,
     trigger,
-}: {
+}: Readonly<{
     serviceCase: ServiceCase;
     trigger: ReactNode;
-}) {
+}>) {
     const [open, setOpen] = useState(false);
     const [loading, setLoading] = useState(false);
     const [operators, setOperators] = useState<InterestedOperator[]>([]);
@@ -83,7 +83,7 @@ export function AssignOperatorDialog({
                         ))}
 
                     {!loading && operators.length === 0 && (
-                        <p className="py-6 text-center text-sm text-[var(--text-secondary)]">
+                        <p className="py-6 text-center text-sm text-(--text-secondary)">
                             No operators are registered yet.
                         </p>
                     )}
@@ -94,26 +94,26 @@ export function AssignOperatorDialog({
                             return (
                                 <div
                                     key={op.orgId}
-                                    className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] px-3 py-2.5"
+                                    className="flex items-center justify-between gap-3 rounded-xl border border-(--border-subtle) px-3 py-2.5"
                                 >
                                     <div className="min-w-0">
-                                        <p className="flex items-center gap-2 font-medium text-[var(--text-primary)]">
+                                        <p className="flex items-center gap-2 font-medium text-(--text-primary)">
                                             {op.name}
                                             {op.interested && (
-                                                <span className="rounded-full bg-[color-mix(in_srgb,var(--primary)_14%,transparent)] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--primary)]">
+                                                <span className="rounded-full bg-[color-mix(in_srgb,var(--primary)_14%,transparent)] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
                                                     Interested
                                                 </span>
                                             )}
                                         </p>
                                         {op.region && (
-                                            <p className="flex items-center gap-1 text-xs text-[var(--text-secondary)]">
+                                            <p className="flex items-center gap-1 text-xs text-(--text-secondary)">
                                                 <MapPin size={12} />
                                                 {op.region}
                                             </p>
                                         )}
                                     </div>
                                     {isAssigned ? (
-                                        <span className="flex items-center gap-1 text-sm font-medium text-[var(--success)]">
+                                        <span className="flex items-center gap-1 text-sm font-medium text-success">
                                             <Check size={15} />
                                             Assigned
                                         </span>
@@ -131,7 +131,7 @@ export function AssignOperatorDialog({
                         })}
 
                     {error && (
-                        <p className="text-sm text-[var(--danger)]">{error}</p>
+                        <p className="text-sm text-danger">{error}</p>
                     )}
                 </div>
             </DialogContent>

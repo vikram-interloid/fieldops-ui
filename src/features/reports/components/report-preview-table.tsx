@@ -38,7 +38,7 @@ export function ReportPreviewTable({
 
     if (columns.length === 0) {
         return (
-            <p className="py-10 text-center text-sm text-[var(--text-secondary)]">
+            <p className="py-10 text-center text-sm text-(--text-secondary)">
                 Select at least one column to preview this report.
             </p>
         );
@@ -46,7 +46,7 @@ export function ReportPreviewTable({
 
     if (rows.length === 0) {
         return (
-            <p className="py-10 text-center text-sm text-[var(--text-secondary)]">
+            <p className="py-10 text-center text-sm text-(--text-secondary)">
                 No rows match the current filters.
             </p>
         );
@@ -56,15 +56,15 @@ export function ReportPreviewTable({
 
     return (
         <div className="space-y-3">
-            <div className="overflow-x-auto rounded-xl border border-[var(--border)]">
+            <div className="overflow-x-auto rounded-xl border border-(--border)">
                 <table className="w-full min-w-max text-sm">
                     <thead>
-                        <tr className="border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--text-secondary)_6%,transparent)]">
+                        <tr className="border-b border-(--border) bg-[color-mix(in_srgb,var(--text-secondary)_6%,transparent)]">
                             {columns.map((c) => (
                                 <th
                                     key={c.key}
                                     className={cn(
-                                        'whitespace-nowrap px-3 py-2.5 text-xs font-semibold text-[var(--text-secondary)]',
+                                        'whitespace-nowrap px-3 py-2.5 text-xs font-semibold text-(--text-secondary)',
                                         c.numeric ? 'text-right' : 'text-left',
                                     )}
                                 >
@@ -77,13 +77,13 @@ export function ReportPreviewTable({
                         {visible.map((row, i) => (
                             <tr
                                 key={i}
-                                className="border-b border-[var(--border)] last:border-0"
+                                className="border-b border-(--border) last:border-0"
                             >
                                 {columns.map((c) => (
                                     <td
                                         key={c.key}
                                         className={cn(
-                                            'max-w-[260px] truncate px-3 py-2.5 text-[var(--text-primary)]',
+                                            'max-w-[260px] truncate px-3 py-2.5 text-(--text-primary)',
                                             c.numeric &&
                                                 'text-right tabular-nums',
                                         )}
@@ -99,7 +99,7 @@ export function ReportPreviewTable({
             </div>
 
             {rows.length > visible.length && (
-                <p className="text-xs text-[var(--text-secondary)]">
+                <p className="text-xs text-(--text-secondary)">
                     Showing {visible.length} of {rows.length} rows — the export
                     includes all {rows.length}.
                 </p>

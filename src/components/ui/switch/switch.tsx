@@ -32,7 +32,7 @@ export function Switch({
                 disabled:cursor-not-allowed disabled:opacity-50
                 `,
                 checked
-                    ? 'bg-[var(--primary)]'
+                    ? 'bg-primary'
                     : 'bg-[color-mix(in_srgb,var(--text-secondary)_30%,transparent)]',
             )}
         >

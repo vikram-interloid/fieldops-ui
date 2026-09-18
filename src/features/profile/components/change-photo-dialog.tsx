@@ -186,7 +186,7 @@ export function ChangePhotoDialog({ fullName, children }: ChangePhotoDialogProps
                 <div className="flex flex-col items-center gap-5">
                     {/* Circular crop viewport */}
                     <div
-                        className="relative touch-none overflow-hidden rounded-full border border-[var(--border)] bg-[var(--surface-secondary)] shadow-inner"
+                        className="relative touch-none overflow-hidden rounded-full border border-(--border) bg-(--surface-secondary) shadow-inner"
                         style={{
                             width: VIEWPORT,
                             height: VIEWPORT,
@@ -210,7 +210,7 @@ export function ChangePhotoDialog({ fullName, children }: ChangePhotoDialogProps
                                 }}
                             />
                         ) : (
-                            <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-[var(--text-muted)]">
+                            <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-(--text-muted)">
                                 <UserAvatar
                                     name={fullName}
                                     src={user?.avatarUrl}
@@ -224,7 +224,7 @@ export function ChangePhotoDialog({ fullName, children }: ChangePhotoDialogProps
 
                     {/* Zoom control */}
                     <div className="flex w-full max-w-xs items-center gap-3">
-                        <ZoomIn size={18} className="shrink-0 text-[var(--text-secondary)]" />
+                        <ZoomIn size={18} className="shrink-0 text-(--text-secondary)" />
                         <input
                             type="range"
                             min={1}
@@ -233,7 +233,7 @@ export function ChangePhotoDialog({ fullName, children }: ChangePhotoDialogProps
                             value={zoom}
                             disabled={!source}
                             onChange={(e) => setZoom(Number(e.target.value))}
-                            className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-[var(--surface-secondary)] accent-[var(--primary)] disabled:opacity-50"
+                            className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-(--surface-secondary) accent-primary disabled:opacity-50"
                         />
                         <button
                             type="button"
@@ -242,7 +242,7 @@ export function ChangePhotoDialog({ fullName, children }: ChangePhotoDialogProps
                                 setOffset({ x: 0, y: 0 });
                             }}
                             disabled={!source}
-                            className="shrink-0 rounded-lg p-1.5 text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)] disabled:opacity-40"
+                            className="shrink-0 rounded-lg p-1.5 text-(--text-secondary) transition-colors hover:bg-(--surface-secondary) hover:text-(--text-primary) disabled:opacity-40"
                             title="Reset"
                         >
                             <RotateCcw size={16} />
@@ -268,7 +268,7 @@ export function ChangePhotoDialog({ fullName, children }: ChangePhotoDialogProps
                 </div>
 
                 {error && (
-                    <p className="mt-4 rounded-lg bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-3 py-2 text-center text-sm text-[var(--danger)]">
+                    <p className="mt-4 rounded-lg bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-3 py-2 text-center text-sm text-danger">
                         {error}
                     </p>
                 )}
@@ -280,7 +280,7 @@ export function ChangePhotoDialog({ fullName, children }: ChangePhotoDialogProps
                             leftIcon={<Trash2 size={16} />}
                             onClick={removePhoto}
                             disabled={saving}
-                            className="text-[var(--danger)] hover:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)]"
+                            className="text-danger hover:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)]"
                         >
                             Remove
                         </Button>

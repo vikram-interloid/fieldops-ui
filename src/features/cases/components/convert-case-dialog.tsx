@@ -68,9 +68,9 @@ export function ConvertCaseDialog({
                 </DialogHeader>
 
                 <div className="space-y-4">
-                    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--background)] p-3 text-sm text-[var(--text-secondary)]">
+                    <div className="rounded-xl border border-(--border-subtle) bg-background p-3 text-sm text-(--text-secondary)">
                         <p>
-                            <span className="font-medium text-[var(--text-primary)]">
+                            <span className="font-medium text-(--text-primary)">
                                 {serviceCase.serviceType}
                             </span>{' '}
                             · {serviceCase.priority} priority
@@ -78,13 +78,13 @@ export function ConvertCaseDialog({
                         <p>{serviceCase.location}</p>
                     </div>
 
-                    <p className="text-sm text-[var(--text-secondary)]">
+                    <p className="text-sm text-(--text-secondary)">
                         A new work order will be created from this case and the
                         case will be marked as converted.
                     </p>
 
                     {error && (
-                        <p className="text-sm text-[var(--danger)]">{error}</p>
+                        <p className="text-sm text-danger">{error}</p>
                     )}
 
                     <DialogFooter>

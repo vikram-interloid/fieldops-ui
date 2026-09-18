@@ -39,14 +39,14 @@ export function WorkOrderLocationPanel({ order }: Readonly<{ order: WorkOrder }>
             <div className="flex items-start gap-2.5">
                 <MapPin
                     size={16}
-                    className="mt-0.5 shrink-0 text-[var(--primary)]"
+                    className="mt-0.5 shrink-0 text-primary"
                 />
                 <div className="min-w-0">
-                    <p className="text-sm font-medium text-[var(--text-primary)]">
+                    <p className="text-sm font-medium text-(--text-primary)">
                         {siteName || 'No site recorded'}
                     </p>
                     {address && (
-                        <p className="text-sm text-[var(--text-secondary)]">
+                        <p className="text-sm text-(--text-secondary)">
                             {address}
                         </p>
                     )}
@@ -56,7 +56,7 @@ export function WorkOrderLocationPanel({ order }: Readonly<{ order: WorkOrder }>
             {coords ? (
                 <GoogleMap markers={markers} className="min-h-[220px]" />
             ) : (
-                <p className="rounded-xl border border-[var(--border)] p-4 text-sm text-[var(--text-secondary)]">
+                <p className="rounded-xl border border-(--border) p-4 text-sm text-(--text-secondary)">
                     This work order’s site has no coordinates, so it can’t be
                     shown on a map.
                 </p>

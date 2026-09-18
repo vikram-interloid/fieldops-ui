@@ -113,7 +113,7 @@ export function EditCaseDrawer({
                 <form onSubmit={handleSubmit} className="flex h-full flex-col">
                     <DrawerHeader>
                         <div className="flex items-center gap-2">
-                            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]">
+                            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary">
                                 <Briefcase size={16} />
                             </span>
                             <div className="min-w-0">
@@ -208,7 +208,7 @@ export function EditCaseDrawer({
                                     />
                                     <MapPin
                                         size={15}
-                                        className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-secondary)] pointer-events-none"
+                                        className="absolute left-3 top-1/2 -translate-y-1/2 text-(--text-secondary) pointer-events-none"
                                     />
                                 </div>
                             </FormField>
@@ -227,10 +227,10 @@ export function EditCaseDrawer({
                         </div>
 
                         {caseItem.customerName && (
-                            <div className="flex items-center gap-2 rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-3 text-xs text-[var(--text-secondary)]">
-                                <Building2 size={14} className="shrink-0 text-[var(--primary)]" />
+                            <div className="flex items-center gap-2 rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-3 text-xs text-(--text-secondary)">
+                                <Building2 size={14} className="shrink-0 text-primary" />
                                 <span className="truncate">
-                                    Account: <strong className="font-medium text-[var(--text-primary)]">{caseItem.customerName}</strong>
+                                    Account: <strong className="font-medium text-(--text-primary)">{caseItem.customerName}</strong>
                                 </span>
                             </div>
                         )}

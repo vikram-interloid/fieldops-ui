@@ -133,8 +133,8 @@ export function ReportsView() {
                     role="status"
                     className={
                         notice.kind === 'ok'
-                            ? 'rounded-xl border border-[var(--border)] bg-[color-mix(in_srgb,var(--success)_12%,transparent)] px-4 py-3 text-sm text-[var(--text-primary)]'
-                            : 'rounded-xl border border-[var(--border)] bg-[color-mix(in_srgb,var(--warning)_14%,transparent)] px-4 py-3 text-sm text-[var(--text-primary)]'
+                            ? 'rounded-xl border border-(--border) bg-[color-mix(in_srgb,var(--success)_12%,transparent)] px-4 py-3 text-sm text-(--text-primary)'
+                            : 'rounded-xl border border-(--border) bg-[color-mix(in_srgb,var(--warning)_14%,transparent)] px-4 py-3 text-sm text-(--text-primary)'
                     }
                 >
                     {notice.text}
@@ -188,7 +188,7 @@ export function ReportsView() {
                     />
 
                     <div>
-                        <h3 className="mb-3 text-sm font-semibold text-[var(--text-primary)]">
+                        <h3 className="mb-3 text-sm font-semibold text-(--text-primary)">
                             Quick exports
                         </h3>
                         <QuickReportsGrid

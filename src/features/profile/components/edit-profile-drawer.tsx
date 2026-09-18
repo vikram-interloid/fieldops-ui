@@ -93,7 +93,7 @@ export function EditProfileDrawer({
                 <form onSubmit={handleSubmit} className="flex h-full flex-col">
                     <DrawerHeader>
                         <div className="flex items-center gap-2">
-                            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]">
+                            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary">
                                 <UserIcon size={16} />
                             </span>
                             <div>
@@ -107,14 +107,14 @@ export function EditProfileDrawer({
 
                     <DrawerBody className="space-y-4">
                         {error && (
-                            <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_40%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] p-3 text-xs text-[var(--danger)]">
+                            <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_40%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] p-3 text-xs text-danger">
                                 {error}
                             </div>
                         )}
 
                         {/* Personal Details */}
                         <div className="rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-4 space-y-3.5">
-                            <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                            <h4 className="text-xs font-bold uppercase tracking-wider text-(--text-secondary)">
                                 Personal Information
                             </h4>
                             <div className="grid gap-3 sm:grid-cols-2">
@@ -148,9 +148,9 @@ export function EditProfileDrawer({
                                         disabled
                                         className="cursor-not-allowed opacity-75 pl-8"
                                     />
-                                    <Mail size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
+                                    <Mail size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-(--text-muted)" />
                                 </div>
-                                <span className="text-[11px] text-[var(--text-muted)]">
+                                <span className="text-[11px] text-(--text-muted)">
                                     Email address is tied to your login identity and cannot be changed here.
                                 </span>
                             </FormField>
@@ -167,14 +167,14 @@ export function EditProfileDrawer({
                                         placeholder="+91 98765 43210"
                                         className="pl-8"
                                     />
-                                    <Phone size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
+                                    <Phone size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-(--text-muted)" />
                                 </div>
                             </FormField>
                         </div>
 
                         {/* Professional Details */}
                         <div className="rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-4 space-y-3.5">
-                            <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                            <h4 className="text-xs font-bold uppercase tracking-wider text-(--text-secondary)">
                                 Role & Work
                             </h4>
                             <div className="grid gap-3 sm:grid-cols-2">

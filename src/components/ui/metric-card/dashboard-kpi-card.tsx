@@ -26,7 +26,7 @@ export type DashboardKpiCardProps = Readonly<{
 const variantStyles = {
     default: {
         accent: 'from-[var(--primary)] to-cyan-400',
-        iconBg: 'bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)] ring-1 ring-[color-mix(in_srgb,var(--primary)_25%,transparent)]',
+        iconBg: 'bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary ring-1 ring-[color-mix(in_srgb,var(--primary)_25%,transparent)]',
         glow: 'group-hover:shadow-[0_8px_20px_-6px_rgba(0,151,151,0.25)]',
     },
     success: {
@@ -66,7 +66,7 @@ export function DashboardKpiCard({
         TrendIcon = TrendingDown;
     }
 
-    let trendBadgeStyle = 'bg-[var(--surface-muted)] text-[var(--text-secondary)] border-[var(--border-subtle)]';
+    let trendBadgeStyle = 'bg-(--surface-muted) text-(--text-secondary) border-(--border-subtle)';
     if (trendDirection === 'up') {
         trendBadgeStyle = 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20';
     } else if (trendDirection === 'down') {
@@ -94,14 +94,14 @@ export function DashboardKpiCard({
 
             <div className="flex items-start justify-between gap-4 pl-1">
                 <div className="min-w-0 flex-1 space-y-2.5">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-(--text-secondary)">
                         {title}
                     </p>
 
                     {loading ? (
-                        <div className="h-9 w-24 animate-pulse rounded-lg bg-[var(--surface-muted)]" />
+                        <div className="h-9 w-24 animate-pulse rounded-lg bg-(--surface-muted)" />
                     ) : (
-                        <h3 className="text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
+                        <h3 className="text-3xl font-extrabold tracking-tight text-(--text-primary)">
                             {value}
                         </h3>
                     )}
@@ -121,7 +121,7 @@ export function DashboardKpiCard({
                             )}
 
                             {subtitle && (
-                                <span className="text-[var(--text-secondary)] font-medium">
+                                <span className="text-(--text-secondary) font-medium">
                                     {subtitle}
                                 </span>
                             )}

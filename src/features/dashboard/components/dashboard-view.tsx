@@ -76,12 +76,12 @@ export function DashboardView() {
 
     return (
         <div className="space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2 py-2">
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-(--border) bg-surface px-2 py-2">
                 <div className="flex flex-wrap itmes-center gap-3">
-                    <div className="flex items-center gap-2 text-sm text-[var(--text-secondary)] pl-2">
+                    <div className="flex items-center gap-2 text-sm text-(--text-secondary) pl-2">
                         <Clock3 size={16} />
                         Last Updated
-                        <span className="font-medium text-[var(--text-primary)]">
+                        <span className="font-medium text-(--text-primary)">
                             {lastUpdated}
                         </span>
                     </div>
@@ -101,7 +101,7 @@ export function DashboardView() {
                         title="FieldOps Dashboard"
                         fileName="fieldops-dashboard"
                     />
-                    <div className="inline-flex rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1">
+                    <div className="inline-flex rounded-xl border border-(--border) bg-surface p-1">
                         {MODES.map((m) => {
                             const Icon = m.icon;
                             const active = mode === m.value;
@@ -113,8 +113,8 @@ export function DashboardView() {
                                     className={cn(
                                         'flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors',
                                         active
-                                            ? 'bg-[var(--primary)] text-white shadow-sm'
-                                            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                                            ? 'bg-primary text-white shadow-sm'
+                                            : 'text-(--text-secondary) hover:text-(--text-primary)',
                                     )}
                                 >
                                     <Icon size={16} />
@@ -138,14 +138,14 @@ export function DashboardView() {
                     <button
                         type="button"
                         onClick={() => setFiltersOpen(true)}
-                        className="relative inline-flex items-center gap-2 self-start rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] px-3 py-2.5 text-sm font-medium text-[var(--text-secondary)] shadow-sm transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)] lg:flex-col lg:gap-3 lg:px-2.5 lg:py-4"
+                        className="relative inline-flex items-center gap-2 self-start rounded-xl border border-(--border-subtle) bg-surface px-3 py-2.5 text-sm font-medium text-(--text-secondary) shadow-sm transition-colors hover:border-primary hover:text-primary lg:flex-col lg:gap-3 lg:px-2.5 lg:py-4"
                     >
-                        <SlidersHorizontal size={15} className={isFiltering(filters) ? 'text-[var(--primary)]' : ''} />
+                        <SlidersHorizontal size={15} className={isFiltering(filters) ? 'text-primary' : ''} />
                         <span className="lg:[writing-mode:vertical-rl]">
                             Filters
                         </span>
                         {isFiltering(filters) && (
-                            <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--primary)] text-[9px] font-bold text-white">
+                            <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-white">
                                 {filters.statuses.length + filters.priorities.length + filters.regions.length + (filters.search ? 1 : 0)}
                             </span>
                         )}

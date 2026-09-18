@@ -199,8 +199,8 @@ export function DataTable<T extends object>({
             />
 
             {/* Unified modern table container with border, subtle shadow, sticky header, and integrated footer */}
-            <div className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xs">
-                <div className="overflow-auto max-h-[calc(100vh-300px)] min-h-[300px]">
+            <div className="flex flex-col overflow-hidden rounded-2xl border border-(--border) bg-surface shadow-xs">
+                <div className="overflow-auto max-h-[calc(100vh-300px)] min-h-75">
                     <table
                         className="min-w-full table-fixed border-separate border-spacing-0"
                         style={{ width: table.getCenterTotalSize() }}

@@ -43,29 +43,29 @@ const slaLabel: Record<SlaRiskTier, string> = {
 };
 
 function scoreTone(score: number): string {
-    if (score >= 75) return 'text-[var(--success)]';
-    if (score >= 50) return 'text-[var(--warning)]';
-    return 'text-[var(--danger)]';
+    if (score >= 75) return 'text-success';
+    if (score >= 50) return 'text-warning';
+    return 'text-danger';
 }
 
 function CandidateBreakdown({ candidate }: { candidate: Candidate }) {
     return (
-        <div className="mt-3 space-y-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-secondary)] p-3">
+        <div className="mt-3 space-y-2 rounded-xl border border-(--border-subtle) bg-(--surface-secondary) p-3">
             {candidate.factors.map((f) => (
                 <div key={f.key} className="flex items-center gap-3 text-xs">
-                    <span className="w-20 shrink-0 text-[var(--text-secondary)]">
+                    <span className="w-20 shrink-0 text-(--text-secondary)">
                         {f.label}
                     </span>
                     <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--text-secondary)_15%,transparent)]">
                         <div
-                            className="h-full rounded-full bg-[var(--primary)]"
+                            className="h-full rounded-full bg-primary"
                             style={{ width: `${Math.round(f.ratio * 100)}%` }}
                         />
                     </div>
-                    <span className="w-28 shrink-0 text-right text-[var(--text-secondary)]">
+                    <span className="w-28 shrink-0 text-right text-(--text-secondary)">
                         {f.detail}
                     </span>
-                    <span className="w-10 shrink-0 text-right font-medium text-[var(--text-primary)]">
+                    <span className="w-10 shrink-0 text-right font-medium text-(--text-primary)">
                         {f.points}/{f.max}
                     </span>
                 </div>
@@ -93,7 +93,7 @@ function RecommendationCard({
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                        <span className="font-semibold text-[var(--text-primary)]">
+                        <span className="font-semibold text-(--text-primary)">
                             {order.workOrderNo}
                         </span>
                         <Badge variant={priorityVariant[order.priority]}>
@@ -103,11 +103,11 @@ function RecommendationCard({
                             {slaLabel[sla.tier]} · {sla.label}
                         </Badge>
                     </div>
-                    <p className="mt-1 truncate text-sm text-[var(--text-secondary)]">
+                    <p className="mt-1 truncate text-sm text-(--text-secondary)">
                         {order.customer}
                         {order.serviceType && ` · ${order.serviceType}`}
                         {rec.unassigned && (
-                            <span className="text-[var(--danger)]">
+                            <span className="text-danger">
                                 {' '}
                                 · Unassigned
                             </span>
@@ -125,7 +125,7 @@ function RecommendationCard({
                         >
                             {chosen.score}
                         </div>
-                        <div className="text-[10px] uppercase tracking-wide text-[var(--text-secondary)]">
+                        <div className="text-[10px] uppercase tracking-wide text-(--text-secondary)">
                             fit score
                         </div>
                     </div>
@@ -133,26 +133,26 @@ function RecommendationCard({
             </div>
 
             {chosen ? (
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[var(--surface-secondary)] p-3">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-(--surface-secondary) p-3">
                     <div className="min-w-0">
-                        <div className="flex items-center gap-2 font-medium text-[var(--text-primary)]">
+                        <div className="flex items-center gap-2 font-medium text-(--text-primary)">
                             <Sparkles
                                 size={15}
-                                className="text-[var(--primary)]"
+                                className="text-primary"
                             />
                             {chosen.technician.name}
-                            <span className="text-xs font-normal text-[var(--text-secondary)]">
+                            <span className="text-xs font-normal text-(--text-secondary)">
                                 {chosen.technician.role}
                             </span>
                         </div>
                         {slot && chosen.technician.id === best?.technician.id && (
-                            <p className="mt-1 flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
+                            <p className="mt-1 flex items-center gap-1.5 text-xs text-(--text-secondary)">
                                 <CalendarClock size={13} />
                                 {slot.label}
                             </p>
                         )}
                         {chosen.blockers.length > 0 && (
-                            <p className="mt-1 flex items-center gap-1.5 text-xs text-[var(--warning)]">
+                            <p className="mt-1 flex items-center gap-1.5 text-xs text-warning">
                                 <TriangleAlert size={13} />
                                 {chosen.blockers.join(', ')}
                             </p>
@@ -187,7 +187,7 @@ function RecommendationCard({
                     </div>
                 </div>
             ) : (
-                <p className="mt-3 rounded-xl bg-[color-mix(in_srgb,var(--danger)_8%,transparent)] px-3 py-2 text-sm text-[var(--danger)]">
+                <p className="mt-3 rounded-xl bg-[color-mix(in_srgb,var(--danger)_8%,transparent)] px-3 py-2 text-sm text-danger">
                     No eligible technician — everyone is off duty or at capacity.
                 </p>
             )}
@@ -207,8 +207,8 @@ function RecommendationCard({
                                 className={cn(
                                     'flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs transition-colors',
                                     active
-                                        ? 'border-[var(--primary)] bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-[var(--primary)]'
-                                        : 'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                                        ? 'border-primary bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-primary'
+                                        : 'border-(--border-subtle) text-(--text-secondary) hover:text-(--text-primary)',
                                     !c.eligible && 'opacity-60',
                                 )}
                             >
@@ -272,10 +272,10 @@ export function AutoScheduleView() {
 
     return (
         <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-(--border-subtle) bg-surface p-4">
                 <div className="flex flex-wrap items-center gap-4 text-sm">
-                    <span className="flex items-center gap-2 font-semibold text-[var(--text-primary)]">
-                        <Wand2 size={16} className="text-[var(--primary)]" />
+                    <span className="flex items-center gap-2 font-semibold text-(--text-primary)">
+                        <Wand2 size={16} className="text-primary" />
                         {counts.total} to schedule
                     </span>
                     {counts.breached > 0 && (
@@ -309,10 +309,10 @@ export function AutoScheduleView() {
 
             {recommendations.length === 0 ? (
                 <Card className="p-10 text-center">
-                    <p className="text-sm font-medium text-[var(--text-primary)]">
+                    <p className="text-sm font-medium text-(--text-primary)">
                         Everything is scheduled.
                     </p>
-                    <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                    <p className="mt-1 text-sm text-(--text-secondary)">
                         No open, overdue, or unassigned work orders need
                         dispatch attention.
                     </p>

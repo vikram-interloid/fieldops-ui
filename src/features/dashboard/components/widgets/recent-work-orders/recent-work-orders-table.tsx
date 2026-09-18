@@ -16,7 +16,7 @@ import { WorkOrderDetailDrawer } from './work-order-detail-drawer';
 import { ChevronRight, MapPin } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
-export function RecentWorkOrdersTable({ filters }: { filters: DashboardFilters }) {
+export function RecentWorkOrdersTable({ filters }: Readonly<{ filters: DashboardFilters }>) {
     const mounted = useMounted();
     const orders = useWorkOrdersStore((s) => s.items);
     const [selected, setSelected] = useState<WorkOrder | null>(null);
@@ -32,7 +32,7 @@ export function RecentWorkOrdersTable({ filters }: { filters: DashboardFilters }
                     ))}
                 </div>
             ) : visible.length === 0 ? (
-                <p className="py-8 text-center text-sm text-[var(--text-secondary)]">
+                <p className="py-8 text-center text-sm text-(--text-secondary)">
                     No work orders match these filters.
                 </p>
             ) : (
@@ -47,31 +47,31 @@ export function RecentWorkOrdersTable({ filters }: { filters: DashboardFilters }
                                 'transition-all duration-150',
                                 order.status === 'Overdue'
                                     ? 'border-[color-mix(in_srgb,var(--danger)_35%,transparent)] bg-[color-mix(in_srgb,var(--danger)_12%,var(--surface))] hover:bg-[color-mix(in_srgb,var(--danger)_18%,var(--surface))]'
-                                    : 'border-[var(--border-subtle)] bg-[var(--surface-muted)] hover:border-[var(--primary)] hover:bg-[var(--primary-soft)]',
+                                    : 'border-(--border-subtle) bg-(--surface-muted) hover:border-primary hover:bg-(--primary-soft)',
                             )}
                         >
                             {/* Status dot */}
                             <span
                                 className={cn(
                                     'h-2 w-2 shrink-0 rounded-full',
-                                    order.status === 'Open'        && 'bg-[var(--chart-open)]',
-                                    order.status === 'In Progress' && 'bg-[var(--warning)]',
-                                    order.status === 'Overdue'     && 'bg-[var(--danger)]',
-                                    order.status === 'Completed'   && 'bg-[var(--success)]',
+                                    order.status === 'Open'        && 'bg-(--chart-open)',
+                                    order.status === 'In Progress' && 'bg-warning',
+                                    order.status === 'Overdue'     && 'bg-danger',
+                                    order.status === 'Completed'   && 'bg-success',
                                 )}
                             />
 
                             {/* Main info */}
                             <div className="min-w-0 flex-1">
                                 <div className="flex items-baseline gap-2">
-                                    <span className="text-sm font-semibold text-[var(--text-primary)]">
+                                    <span className="text-sm font-semibold text-(--text-primary)">
                                         {order.workOrderNo}
                                     </span>
-                                    <span className="truncate text-xs text-[var(--text-secondary)]">
+                                    <span className="truncate text-xs text-(--text-secondary)">
                                         {order.customer}
                                     </span>
                                 </div>
-                                <div className="mt-0.5 flex items-center gap-2 text-xs text-[var(--text-muted)]">
+                                <div className="mt-0.5 flex items-center gap-2 text-xs text-(--text-muted)">
                                     {order.location && (
                                         <span className="flex items-center gap-0.5 truncate">
                                             <MapPin size={10} />
@@ -97,7 +97,7 @@ export function RecentWorkOrdersTable({ filters }: { filters: DashboardFilters }
                                 </Badge>
                                 <ChevronRight
                                     size={14}
-                                    className="text-[var(--text-muted)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--primary)]"
+                                    className="text-(--text-muted) transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-primary"
                                 />
                             </div>
                         </button>

@@ -38,11 +38,11 @@ export function Checkbox({
 
                 // Background when NOT checked
                 !filled &&
-                    'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--primary-soft)]',
+                    'border-(--border) bg-surface hover:border-primary focus-visible:ring-2 focus-visible:ring-(--primary-soft)',
 
                 // Background when checked
                 filled &&
-                    'border-[var(--primary)] bg-[var(--primary)] text-white shadow-xs',
+                    'border-primary bg-primary text-white shadow-xs',
             )}
         >
             {indeterminate ? (

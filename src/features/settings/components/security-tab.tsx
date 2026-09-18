@@ -53,12 +53,12 @@ export function SecurityTab() {
                     />
                 </FormField>
 
-                <div className="flex items-center justify-between gap-3 rounded-xl bg-[var(--surface-secondary)] px-4 py-3">
+                <div className="flex items-center justify-between gap-3 rounded-xl bg-(--surface-secondary) px-4 py-3">
                     <div>
-                        <p className="text-sm font-medium text-[var(--text-primary)]">
+                        <p className="text-sm font-medium text-(--text-primary)">
                             Require 2FA for org admins
                         </p>
-                        <p className="text-xs text-[var(--text-secondary)]">
+                        <p className="text-xs text-(--text-secondary)">
                             Admins must set up two-factor authentication to sign
                             in.
                         </p>
@@ -74,12 +74,12 @@ export function SecurityTab() {
                 title="API keys"
                 description="Programmatic access to the FieldOps API. Keep these secret."
             >
-                <div className="flex items-center gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-secondary)] px-4 py-3">
+                <div className="flex items-center gap-3 rounded-xl border border-(--border-subtle) bg-(--surface-secondary) px-4 py-3">
                     <KeyRound
                         size={18}
-                        className="shrink-0 text-[var(--text-secondary)]"
+                        className="shrink-0 text-(--text-secondary)"
                     />
-                    <code className="flex-1 truncate font-mono text-sm text-[var(--text-primary)]">
+                    <code className="flex-1 truncate font-mono text-sm text-(--text-primary)">
                         {MOCK_API_KEY}
                     </code>
                     <Button
@@ -100,7 +100,7 @@ export function SecurityTab() {
                         Rotate
                     </Button>
                 </div>
-                <p className="text-xs text-[var(--text-secondary)]">
+                <p className="text-xs text-(--text-secondary)">
                     Key rotation is wired to the backend and disabled in this
                     demo build.
                 </p>

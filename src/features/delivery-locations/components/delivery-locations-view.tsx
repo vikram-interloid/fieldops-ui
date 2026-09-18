@@ -149,8 +149,8 @@ export function DeliveryLocationsView() {
                 meta: { filterVariant: 'text', filterLabel: 'Delivery Point' },
                 cell: ({ row }) => (
                     <div className="flex items-center gap-2 min-w-0">
-                        <Navigation size={14} className="shrink-0 text-[var(--primary)]" />
-                        <span className="truncate font-medium text-[var(--text-primary)]">
+                        <Navigation size={14} className="shrink-0 text-primary" />
+                        <span className="truncate font-medium text-(--text-primary)">
                             {row.original.name}
                         </span>
                     </div>
@@ -173,7 +173,7 @@ export function DeliveryLocationsView() {
                 header: 'site_name',
                 meta: { filterVariant: 'text', filterLabel: 'Site' },
                 cell: ({ row }) => (
-                    <span className="truncate text-[var(--text-secondary)]">
+                    <span className="truncate text-(--text-secondary)">
                         {row.original.siteName}
                     </span>
                 ),
@@ -183,7 +183,7 @@ export function DeliveryLocationsView() {
                 header: 'city',
                 meta: { filterVariant: 'text', filterLabel: 'City' },
                 cell: ({ row }) => (
-                    <span className="text-[var(--text-secondary)]">
+                    <span className="text-(--text-secondary)">
                         {row.original.city}
                     </span>
                 ),
@@ -194,11 +194,11 @@ export function DeliveryLocationsView() {
                 meta: { filterVariant: 'text', filterLabel: 'Contact' },
                 cell: ({ row }) =>
                     row.original.contactName ? (
-                        <span className="truncate text-[var(--text-primary)]">
+                        <span className="truncate text-(--text-primary)">
                             {row.original.contactName}
                         </span>
                     ) : (
-                        <span className="text-[var(--text-muted)]">—</span>
+                        <span className="text-(--text-muted)">—</span>
                     ),
             },
             {
@@ -206,11 +206,11 @@ export function DeliveryLocationsView() {
                 header: 'contact_phone',
                 cell: ({ row }) =>
                     row.original.contactPhone ? (
-                        <span className="font-mono text-xs text-[var(--text-secondary)]">
+                        <span className="font-mono text-xs text-(--text-secondary)">
                             {row.original.contactPhone}
                         </span>
                     ) : (
-                        <span className="text-[var(--text-muted)]">—</span>
+                        <span className="text-(--text-muted)">—</span>
                     ),
             },
             {
@@ -219,13 +219,13 @@ export function DeliveryLocationsView() {
                 cell: ({ row }) =>
                     row.original.instructions ? (
                         <span
-                            className="block max-w-xs truncate text-xs text-[var(--text-secondary)]"
+                            className="block max-w-xs truncate text-xs text-(--text-secondary)"
                             title={row.original.instructions}
                         >
                             {row.original.instructions}
                         </span>
                     ) : (
-                        <span className="text-[var(--text-muted)]">—</span>
+                        <span className="text-(--text-muted)">—</span>
                     ),
             },
             {
@@ -274,7 +274,7 @@ export function DeliveryLocationsView() {
                                     );
                                 }
                             }}
-                            className="text-[var(--text-secondary)] hover:text-[var(--danger)]"
+                            className="text-(--text-secondary) hover:text-danger"
                         >
                             <Trash2 size={13} />
                         </Button>
@@ -311,7 +311,7 @@ export function DeliveryLocationsView() {
             value={selectedCustomerFilter}
             onChange={(e) => setSelectedCustomerFilter(e.target.value)}
             aria-label="Filter by organization"
-            className="h-8.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs text-[var(--text-primary)] outline-none transition-colors focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-soft)]"
+            className="h-8.5 rounded-lg border border-(--border) bg-surface px-2.5 text-xs text-(--text-primary) outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-(--primary-soft)"
         >
             <option value="all">All Organizations ({customers.length})</option>
             {customers.map((c) => (
@@ -394,18 +394,18 @@ export function DeliveryLocationsView() {
             ) : (
                 <div className="space-y-4">
                     {/* Cards view toolbar */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 shadow-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-(--border) bg-surface px-3 py-2.5 shadow-xs">
                         <div className="flex flex-wrap items-center gap-2">
                             {newButton}
                             {customerSelector}
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
-                            <div className="group relative flex h-8.5 w-full items-center rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 shadow-xs sm:w-64 transition-all duration-150 focus-within:border-[var(--primary)] focus-within:ring-2 focus-within:ring-[var(--primary-soft)]">
+                            <div className="group relative flex h-8.5 w-full items-center rounded-lg border border-(--border) bg-surface px-2.5 shadow-xs sm:w-64 transition-all duration-150 focus-within:border-primary focus-within:ring-2 focus-within:ring-(--primary-soft)">
                                 <input
                                     value={cardSearch}
                                     onChange={(e) => setCardSearch(e.target.value)}
                                     placeholder="Search delivery points..."
-                                    className="h-full w-full bg-transparent text-xs sm:text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
+                                    className="h-full w-full bg-transparent text-xs sm:text-sm text-(--text-primary) outline-none placeholder:text-(--text-muted)"
                                 />
                             </div>
                             {layoutToggle}
@@ -414,7 +414,7 @@ export function DeliveryLocationsView() {
 
                     {filteredCardRows.length === 0 ? (
                         <Card>
-                            <div className="py-12 text-center text-sm text-[var(--text-secondary)]">
+                            <div className="py-12 text-center text-sm text-(--text-secondary)">
                                 No delivery locations match your criteria.
                             </div>
                         </Card>
@@ -423,19 +423,19 @@ export function DeliveryLocationsView() {
                             {filteredCardRows.map((dp) => (
                                 <Card
                                     key={dp.id}
-                                    className="flex flex-col justify-between gap-3 p-4 border border-[var(--border-subtle)] hover:border-[var(--border)] transition-colors"
+                                    className="flex flex-col justify-between gap-3 p-4 border border-(--border-subtle) hover:border-(--border) transition-colors"
                                 >
                                     <div className="space-y-2.5">
                                         <div className="flex items-start justify-between gap-2">
                                             <div className="flex items-center gap-2 min-w-0">
-                                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]">
+                                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary">
                                                     <Navigation size={14} />
                                                 </span>
                                                 <div className="min-w-0">
-                                                    <h4 className="font-semibold text-sm text-[var(--text-primary)] truncate">
+                                                    <h4 className="font-semibold text-sm text-(--text-primary) truncate">
                                                         {dp.name}
                                                     </h4>
-                                                    <p className="text-xs text-[var(--text-secondary)] truncate">
+                                                    <p className="text-xs text-(--text-secondary) truncate">
                                                         {dp.siteName}
                                                     </p>
                                                 </div>
@@ -445,10 +445,10 @@ export function DeliveryLocationsView() {
                                             </Badge>
                                         </div>
 
-                                        <div className="space-y-1.5 text-xs text-[var(--text-secondary)] border-t border-[var(--border-subtle)] pt-2">
+                                        <div className="space-y-1.5 text-xs text-(--text-secondary) border-t border-(--border-subtle) pt-2">
                                             {!isCustomerTenant && (
                                                 <div className="flex items-center gap-1.5">
-                                                    <Building2 size={13} className="shrink-0 text-[var(--text-muted)]" />
+                                                    <Building2 size={13} className="shrink-0 text-(--text-muted)" />
                                                     <span className="truncate">
                                                         <CustomerLink name={dp.customerName} />
                                                     </span>
@@ -456,18 +456,18 @@ export function DeliveryLocationsView() {
                                             )}
 
                                             <div className="flex items-center gap-1.5">
-                                                <MapPin size={13} className="shrink-0 text-[var(--text-muted)]" />
+                                                <MapPin size={13} className="shrink-0 text-(--text-muted)" />
                                                 <span className="truncate">{dp.siteAddress}</span>
                                             </div>
 
                                             {(dp.contactName || dp.contactPhone) && (
                                                 <div className="flex items-center gap-1.5">
-                                                    <User size={13} className="shrink-0 text-[var(--text-muted)]" />
-                                                    <span className="truncate text-[var(--text-primary)] font-medium">
+                                                    <User size={13} className="shrink-0 text-(--text-muted)" />
+                                                    <span className="truncate text-(--text-primary) font-medium">
                                                         {dp.contactName || 'Staff'}
                                                     </span>
                                                     {dp.contactPhone && (
-                                                        <span className="text-[var(--text-muted)] font-mono">
+                                                        <span className="text-(--text-muted) font-mono">
                                                             · {dp.contactPhone}
                                                         </span>
                                                     )}
@@ -475,14 +475,14 @@ export function DeliveryLocationsView() {
                                             )}
 
                                             {dp.instructions && (
-                                                <p className="rounded-md bg-[var(--surface-muted)] p-2 text-[11px] text-[var(--text-secondary)] italic">
+                                                <p className="rounded-md bg-(--surface-muted) p-2 text-[11px] text-(--text-secondary) italic">
                                                     &ldquo;{dp.instructions}&rdquo;
                                                 </p>
                                             )}
                                         </div>
                                     </div>
 
-                                    <div className="flex items-center justify-end gap-1.5 border-t border-[var(--border-subtle)] pt-2.5">
+                                    <div className="flex items-center justify-end gap-1.5 border-t border-(--border-subtle) pt-2.5">
                                         <EditDeliveryLocationDrawer
                                             customerId={dp.customerId}
                                             locationId={dp.siteId}
@@ -509,7 +509,7 @@ export function DeliveryLocationsView() {
                                                     await removeDeliveryPoint(dp.customerId, dp.siteId, dp.id);
                                                 }
                                             }}
-                                            className="text-[var(--text-secondary)] hover:text-[var(--danger)]"
+                                            className="text-(--text-secondary) hover:text-danger"
                                         >
                                             <Trash2 size={12} />
                                         </Button>

@@ -23,7 +23,7 @@ import { cn } from '@/lib/cn';
  * Compact SLA actions for a work-order row. Collapsed into a three-dot menu so
  * the column stays narrow and never wraps onto a second line.
  */
-export function SlaControls({ workOrder }: { workOrder: WorkOrder }) {
+export function SlaControls({ workOrder }: Readonly<{ workOrder: WorkOrder }>) {
     const action = useSlaStore((s) => s.action);
     const [busy, setBusy] = useState(false);
 
@@ -42,7 +42,7 @@ export function SlaControls({ workOrder }: { workOrder: WorkOrder }) {
 
     if (resolved) {
         return (
-            <span className="text-xs text-[var(--text-secondary)]">Closed</span>
+            <span className="text-xs text-(--text-secondary)">Closed</span>
         );
     }
 
@@ -55,9 +55,9 @@ export function SlaControls({ workOrder }: { workOrder: WorkOrder }) {
                     aria-label="SLA actions"
                     className={cn(
                         'flex h-8 w-8 items-center justify-center rounded-lg',
-                        'text-[var(--text-secondary)] transition-colors',
+                        'text-(--text-secondary) transition-colors',
                         'hover:bg-[color-mix(in_srgb,var(--text-secondary)_12%,transparent)]',
-                        'hover:text-[var(--text-primary)] disabled:opacity-50',
+                        'hover:text-(--text-primary) disabled:opacity-50',
                     )}
                 >
                     <MoreHorizontal size={18} />

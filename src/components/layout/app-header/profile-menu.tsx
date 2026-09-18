@@ -54,10 +54,10 @@ export function ProfileMenu() {
                 >
                     <UserAvatar name={name} src={avatarUrl} size={36} />
                     <div className="hidden text-left sm:block">
-                        <p className="text-sm font-medium leading-tight text-[var(--text-primary)]">
+                        <p className="text-sm font-medium leading-tight text-(--text-primary)">
                             {name}
                         </p>
-                        <p className="max-w-[160px] truncate text-xs text-[var(--text-secondary)]">
+                        <p className="max-w-[160px] truncate text-xs text-(--text-secondary)">
                             {email}
                         </p>
                     </div>
@@ -82,7 +82,7 @@ export function ProfileMenu() {
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                     onSelect={handleLogout}
-                    className="text-[var(--danger)] focus:text-[var(--danger)] focus:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)]"
+                    className="text-danger focus:text-danger focus:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)]"
                 >
                     <LogOut size={16} />
                     Log out

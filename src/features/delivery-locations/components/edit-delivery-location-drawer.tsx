@@ -160,7 +160,7 @@ export function EditDeliveryLocationDrawer({
                 <form onSubmit={handleSubmit} className="flex h-full flex-col">
                     <DrawerHeader>
                         <div className="flex items-center gap-2">
-                            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]">
+                            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary">
                                 <Navigation size={16} />
                             </span>
                             <div className="min-w-0">
@@ -191,7 +191,7 @@ export function EditDeliveryLocationDrawer({
                                             const cust = customers.find(c => c.id === e.target.value);
                                             setSelectedLocationId(cust?.locations?.[0]?.id ?? '');
                                         }}
-                                        className="h-10 w-full rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-soft)]"
+                                        className="h-10 w-full rounded-lg border border-(--border) bg-surface px-3 text-sm text-(--text-primary) outline-none focus:border-primary focus:ring-2 focus:ring-(--primary-soft)"
                                         disabled={saving}
                                         required
                                     >
@@ -210,7 +210,7 @@ export function EditDeliveryLocationDrawer({
                                     <select
                                         value={selectedLocationId}
                                         onChange={(e) => setSelectedLocationId(e.target.value)}
-                                        className="h-10 w-full rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-soft)]"
+                                        className="h-10 w-full rounded-lg border border-(--border) bg-surface px-3 text-sm text-(--text-primary) outline-none focus:border-primary focus:ring-2 focus:ring-(--primary-soft)"
                                         disabled={saving || availableLocations.length === 0}
                                         required
                                     >
@@ -254,7 +254,7 @@ export function EditDeliveryLocationDrawer({
                                         />
                                         <User
                                             size={15}
-                                            className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-secondary)] pointer-events-none"
+                                            className="absolute left-3 top-1/2 -translate-y-1/2 text-(--text-secondary) pointer-events-none"
                                         />
                                     </div>
                                 </FormField>
@@ -272,7 +272,7 @@ export function EditDeliveryLocationDrawer({
                                         />
                                         <Phone
                                             size={15}
-                                            className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-secondary)] pointer-events-none"
+                                            className="absolute left-3 top-1/2 -translate-y-1/2 text-(--text-secondary) pointer-events-none"
                                         />
                                     </div>
                                 </FormField>
@@ -291,12 +291,12 @@ export function EditDeliveryLocationDrawer({
                         </div>
 
                         {(initialLocationName || currentLocation?.name) && (
-                            <div className="flex items-center gap-2 rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-3 text-xs text-[var(--text-secondary)]">
-                                <Building2 size={14} className="shrink-0 text-[var(--primary)]" />
+                            <div className="flex items-center gap-2 rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-3 text-xs text-(--text-secondary)">
+                                <Building2 size={14} className="shrink-0 text-primary" />
                                 <span className="truncate">
-                                    Parent Site: <strong className="font-medium text-[var(--text-primary)]">{initialLocationName ?? currentLocation?.name}</strong>
+                                    Parent Site: <strong className="font-medium text-(--text-primary)">{initialLocationName ?? currentLocation?.name}</strong>
                                     {(initialCustomerName || currentCustomer?.name) && (
-                                        <span className="text-[var(--text-muted)]"> ({initialCustomerName ?? currentCustomer?.name})</span>
+                                        <span className="text-(--text-muted)"> ({initialCustomerName ?? currentCustomer?.name})</span>
                                     )}
                                 </span>
                             </div>

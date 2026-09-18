@@ -33,7 +33,7 @@ export function CustomerDetailView() {
             <div className="space-y-6">
                 <Link
                     href="/customers"
-                    className="inline-flex items-center gap-1.5 text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--primary)]"
+                    className="inline-flex items-center gap-1.5 text-sm text-(--text-secondary) transition-colors hover:text-primary"
                 >
                     <ArrowLeft size={15} />
                     Back to Customers
@@ -43,7 +43,7 @@ export function CustomerDetailView() {
                     <Skeleton className="h-40 w-full" />
                 ) : !customer ? (
                     <Card>
-                        <p className="py-10 text-center text-sm text-[var(--text-secondary)]">
+                        <p className="py-10 text-center text-sm text-(--text-secondary)">
                             Customer not found.
                         </p>
                     </Card>
@@ -53,7 +53,7 @@ export function CustomerDetailView() {
                             <div className="flex flex-wrap items-start justify-between gap-4">
                                 <div className="space-y-2">
                                     <div className="flex items-center gap-2.5">
-                                        <h1 className="text-2xl font-bold text-[var(--text-primary)]">
+                                        <h1 className="text-2xl font-bold text-(--text-primary)">
                                             {customer.name}
                                         </h1>
                                         <Badge
@@ -64,12 +64,12 @@ export function CustomerDetailView() {
                                             {customer.status}
                                         </Badge>
                                     </div>
-                                    <p className="text-sm text-[var(--text-secondary)]">
+                                    <p className="text-sm text-(--text-secondary)">
                                         {customer.industry} ·{' '}
                                         {customer.contractType} contract
                                     </p>
-                                    <div className="flex flex-wrap gap-4 pt-1 text-sm text-[var(--text-secondary)]">
-                                        <span className="font-medium text-[var(--text-primary)]">
+                                    <div className="flex flex-wrap gap-4 pt-1 text-sm text-(--text-secondary)">
+                                        <span className="font-medium text-(--text-primary)">
                                             {customer.contactName}
                                         </span>
                                         <span className="flex items-center gap-1.5">

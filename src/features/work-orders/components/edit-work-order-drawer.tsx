@@ -2,12 +2,8 @@
 
 import { useState, type ReactNode } from 'react';
 import {
-    Calendar,
-    CheckCircle2,
     Clock,
-    FileText,
     MapPin,
-    ShieldAlert,
     User,
     Wrench,
 } from 'lucide-react';
@@ -37,8 +33,6 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { priorityVariant, statusVariant } from '../lib/badges';
 import { useWorkOrdersStore } from '@/store/work-orders-store';
-import { useCustomersStore } from '@/store/customers-store';
-import { useTechniciansStore } from '@/store/technicians-store';
 
 import {
     SERVICE_TYPES,
@@ -69,8 +63,8 @@ export function EditWorkOrderDrawer({
     const isControlled = controlledOpen !== undefined;
     const open = isControlled ? controlledOpen : internalOpen;
 
-    const customers = useCustomersStore((s) => s.items);
-    const technicians = useTechniciansStore((s) => s.items);
+    // const customers = useCustomersStore((s) => s.items);
+    // const technicians = useTechniciansStore((s) => s.items);
     const update = useWorkOrdersStore((s) => s.update);
 
     const [saving, setSaving] = useState(false);
@@ -166,7 +160,7 @@ export function EditWorkOrderDrawer({
             <DrawerContent>
                 <DrawerHeader>
                     <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-[var(--primary)]">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-primary">
                             <Wrench size={20} />
                         </div>
                         <div className="min-w-0 flex-1">
@@ -188,7 +182,7 @@ export function EditWorkOrderDrawer({
                         {/* Context preview */}
                         <div className="rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-3.5">
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                                <span className="font-mono text-xs font-semibold text-[var(--text-primary)]">
+                                <span className="font-mono text-xs font-semibold text-(--text-primary)">
                                     WO #{workOrder.workOrderNo}
                                 </span>
                                 <div className="flex items-center gap-1.5">
@@ -200,23 +194,23 @@ export function EditWorkOrderDrawer({
                                     </Badge>
                                 </div>
                             </div>
-                            <div className="mt-2 text-sm font-semibold text-[var(--text-primary)]">
+                            <div className="mt-2 text-sm font-semibold text-(--text-primary)">
                                 {workOrder.customer}
                             </div>
-                            <div className="text-xs text-[var(--text-secondary)]">
+                            <div className="text-xs text-(--text-secondary)">
                                 Assigned to {workOrder.technician || 'Unassigned'}
                             </div>
                         </div>
 
                         {error && (
-                            <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] p-3 text-xs font-medium text-[var(--danger)]">
+                            <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] p-3 text-xs font-medium text-danger">
                                 {error}
                             </div>
                         )}
 
                         {/* Service Details */}
                         <div className="rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-4 space-y-3.5">
-                            <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                            <h4 className="text-xs font-bold uppercase tracking-wider text-(--text-secondary)">
                                 Service Details
                             </h4>
 
@@ -298,7 +292,7 @@ export function EditWorkOrderDrawer({
                                     <div className="relative">
                                         <Clock
                                             size={15}
-                                            className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]"
+                                            className="absolute left-3 top-1/2 -translate-y-1/2 text-(--text-secondary)"
                                         />
                                         <Input
                                             type="number"
@@ -321,7 +315,7 @@ export function EditWorkOrderDrawer({
                                 <div className="relative">
                                     <User
                                         size={15}
-                                        className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]"
+                                        className="absolute left-3 top-1/2 -translate-y-1/2 text-(--text-secondary)"
                                     />
                                     <Input
                                         value={form.technician}
@@ -338,7 +332,7 @@ export function EditWorkOrderDrawer({
 
                         {/* Location & Contact */}
                         <div className="rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-4 space-y-3.5">
-                            <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                            <h4 className="text-xs font-bold uppercase tracking-wider text-(--text-secondary)">
                                 Site & Contact
                             </h4>
 
@@ -346,7 +340,7 @@ export function EditWorkOrderDrawer({
                                 <div className="relative">
                                     <MapPin
                                         size={15}
-                                        className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]"
+                                        className="absolute left-3 top-1/2 -translate-y-1/2 text-(--text-secondary)"
                                     />
                                     <Input
                                         value={form.location}
@@ -390,7 +384,7 @@ export function EditWorkOrderDrawer({
 
                         {/* Schedule & Notes */}
                         <div className="rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-4 space-y-3.5">
-                            <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                            <h4 className="text-xs font-bold uppercase tracking-wider text-(--text-secondary)">
                                 Schedule & Description
                             </h4>
 
@@ -445,7 +439,7 @@ export function EditWorkOrderDrawer({
                                 type="button"
                                 variant="ghost"
                                 disabled={saving}
-                                className="w-full justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                                className="w-full justify-center text-(--text-secondary) hover:text-(--text-primary)"
                             >
                                 Cancel
                             </Button>

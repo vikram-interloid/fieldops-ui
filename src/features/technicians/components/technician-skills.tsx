@@ -53,11 +53,11 @@ export function TechnicianSkills() {
         <Card>
             <div className="mb-4 flex items-center justify-between gap-4">
                 <div>
-                    <h2 className="flex items-center gap-2 text-lg font-semibold text-[var(--text-primary)]">
-                        <Wrench size={18} className="text-[var(--primary)]" />
+                    <h2 className="flex items-center gap-2 text-lg font-semibold text-(--text-primary)">
+                        <Wrench size={18} className="text-primary" />
                         Team Skills
                     </h2>
-                    <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
+                    <p className="mt-0.5 text-sm text-(--text-secondary)">
                         {skills.length} skills across the workforce
                     </p>
                 </div>
@@ -73,13 +73,13 @@ export function TechnicianSkills() {
                                 if (e.key === 'Escape') setAdding(false);
                             }}
                             placeholder="New skill name"
-                            className="h-9 w-40 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] px-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--primary)]"
+                            className="h-9 w-40 rounded-lg border border-(--field-border) bg-surface px-3 text-sm text-(--text-primary) outline-none focus:border-primary"
                         />
                         <button
                             type="button"
                             onClick={submit}
                             aria-label="Save skill"
-                            className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--primary)] text-white transition-colors hover:bg-[var(--primary-hover)]"
+                            className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-white transition-colors hover:bg-[var(--primary-hover)]"
                         >
                             <Check size={16} />
                         </button>
@@ -87,7 +87,7 @@ export function TechnicianSkills() {
                             type="button"
                             onClick={() => setAdding(false)}
                             aria-label="Cancel"
-                            className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)]"
+                            className="flex h-9 w-9 items-center justify-center rounded-lg text-(--text-secondary) transition-colors hover:bg-(--surface-hover)"
                         >
                             <X size={16} />
                         </button>
@@ -96,7 +96,7 @@ export function TechnicianSkills() {
                     <button
                         type="button"
                         onClick={() => setAdding(true)}
-                        className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-(--border) px-3 py-2 text-sm font-medium text-(--text-secondary) transition-colors hover:border-primary hover:text-primary"
                     >
                         <Plus size={15} />
                         Add Skill
@@ -107,7 +107,7 @@ export function TechnicianSkills() {
             {!mounted ? (
                 <Skeleton className="h-16 w-full" />
             ) : skills.length === 0 ? (
-                <p className="py-6 text-center text-sm text-[var(--text-secondary)]">
+                <p className="py-6 text-center text-sm text-(--text-secondary)">
                     No skills yet — add one to start building the catalog.
                 </p>
             ) : (
@@ -118,8 +118,8 @@ export function TechnicianSkills() {
                             className={cn(
                                 'group inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm',
                                 skill.count > 0
-                                    ? 'border-[color-mix(in_srgb,var(--primary)_30%,transparent)] bg-[color-mix(in_srgb,var(--primary)_8%,transparent)] text-[var(--text-primary)]'
-                                    : 'border-dashed border-[var(--border)] text-[var(--text-secondary)]',
+                                    ? 'border-[color-mix(in_srgb,var(--primary)_30%,transparent)] bg-[color-mix(in_srgb,var(--primary)_8%,transparent)] text-(--text-primary)'
+                                    : 'border-dashed border-(--border) text-(--text-secondary)',
                             )}
                         >
                             {skill.name}
@@ -127,8 +127,8 @@ export function TechnicianSkills() {
                                 className={cn(
                                     'flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs font-semibold',
                                     skill.count > 0
-                                        ? 'bg-[var(--primary)] text-white'
-                                        : 'bg-[var(--surface-secondary)] text-[var(--text-muted)]',
+                                        ? 'bg-primary text-white'
+                                        : 'bg-(--surface-secondary) text-(--text-muted)',
                                 )}
                             >
                                 {skill.count}
@@ -138,7 +138,7 @@ export function TechnicianSkills() {
                                     type="button"
                                     onClick={() => removeSkill(skill.name)}
                                     aria-label={`Remove ${skill.name}`}
-                                    className="text-[var(--text-muted)] opacity-0 transition-opacity hover:text-[var(--danger)] group-hover:opacity-100"
+                                    className="text-(--text-muted) opacity-0 transition-opacity hover:text-danger group-hover:opacity-100"
                                 >
                                     <X size={13} />
                                 </button>

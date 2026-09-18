@@ -70,7 +70,7 @@ export function BusinessHoursTab() {
                 </div>
 
                 <div>
-                    <p className="mb-2 text-sm font-medium text-[var(--text-primary)]">
+                    <p className="mb-2 text-sm font-medium text-(--text-primary)">
                         Working days
                     </p>
                     <div className="flex flex-wrap gap-2">
@@ -84,8 +84,8 @@ export function BusinessHoursTab() {
                                     className={cn(
                                         'rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors',
                                         on
-                                            ? 'border-[var(--primary)] bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]'
-                                            : 'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                                            ? 'border-primary bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary'
+                                            : 'border-(--border-subtle) text-(--text-secondary) hover:text-(--text-primary)',
                                     )}
                                 >
                                     {d}
@@ -95,12 +95,12 @@ export function BusinessHoursTab() {
                     </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-3 rounded-xl bg-[var(--surface-secondary)] px-4 py-3">
+                <div className="flex items-center justify-between gap-3 rounded-xl bg-(--surface-secondary) px-4 py-3">
                     <div>
-                        <p className="text-sm font-medium text-[var(--text-primary)]">
+                        <p className="text-sm font-medium text-(--text-primary)">
                             Pause SLA outside business hours
                         </p>
-                        <p className="text-xs text-[var(--text-secondary)]">
+                        <p className="text-xs text-(--text-secondary)">
                             Countdown timers freeze after hours, on weekends, and
                             on holidays.
                         </p>
@@ -141,21 +141,21 @@ export function BusinessHoursTab() {
                 </div>
 
                 {bh.holidays.length === 0 ? (
-                    <p className="text-sm text-[var(--text-secondary)]">
+                    <p className="text-sm text-(--text-secondary)">
                         No holidays added.
                     </p>
                 ) : (
-                    <ul className="divide-y divide-[var(--border-subtle)]">
+                    <ul className="divide-y divide-(--border-subtle)">
                         {bh.holidays.map((h) => (
                             <li
                                 key={h.id}
                                 className="flex items-center justify-between gap-3 py-2.5"
                             >
                                 <div>
-                                    <span className="font-medium text-[var(--text-primary)]">
+                                    <span className="font-medium text-(--text-primary)">
                                         {h.label}
                                     </span>
-                                    <span className="ml-2 text-sm text-[var(--text-secondary)]">
+                                    <span className="ml-2 text-sm text-(--text-secondary)">
                                         {h.date}
                                     </span>
                                 </div>
@@ -164,7 +164,7 @@ export function BusinessHoursTab() {
                                     variant="ghost"
                                     leftIcon={<Trash2 size={14} />}
                                     onClick={() => removeHoliday(h.id)}
-                                    className="text-[var(--danger)] hover:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)]"
+                                    className="text-danger hover:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)]"
                                 >
                                     Remove
                                 </Button>

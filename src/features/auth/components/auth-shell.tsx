@@ -11,11 +11,11 @@ const highlights = [
 
 export function AuthShell({ children }: { children: ReactNode }) {
     return (
-        <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-[var(--background)] p-6">
+        <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-background p-6">
             <AuthBackdrop />
 
             <div className="relative z-10 w-full max-w-5xl">
-                <div className="grid min-h-[696px] overflow-hidden rounded-2xl bg-[var(--surface)] shadow-[0_1px_2px_rgba(15,23,42,0.05),0_24px_48px_-16px_rgba(15,23,42,0.25)] md:grid-cols-2">
+                <div className="grid min-h-[696px] overflow-hidden rounded-2xl bg-surface shadow-[0_1px_2px_rgba(15,23,42,0.05),0_24px_48px_-16px_rgba(15,23,42,0.25)] md:grid-cols-2">
                     {/* Brand panel (left) */}
                     <div className="relative hidden flex-col justify-between gap-10 overflow-hidden bg-[var(--sidebar-dark)] p-12 text-white md:flex">
                         <div className="relative flex items-center gap-3">
@@ -56,14 +56,14 @@ export function AuthShell({ children }: { children: ReactNode }) {
                     <div className="auth-fields flex flex-col justify-center bg-[color-mix(in_srgb,var(--text-secondary)_5%,var(--surface))] p-8 sm:p-12">
                         {/* compact brand for mobile (left panel is hidden) */}
                         <div className="mb-6 flex items-center gap-2.5 md:hidden">
-                            <div className="flex h-9 w-9 items-center justify-center rounded-4xl bg-[var(--primary)] text-white">
+                            <div className="flex h-9 w-9 items-center justify-center rounded-4xl bg-primary text-white">
                                 <img
                                     src="/Fieldops_logo.png"
                                     alt="FieldOps"
                                     className="h-8 w-8 shrink-0 rounded-4xl bg-white/15 object-contain p-0.5 ring-1 ring-white/20"
                                 />
                             </div>
-                            <span className="text-lg font-bold tracking-tight text-[var(--text-primary)]">
+                            <span className="text-lg font-bold tracking-tight text-(--text-primary)">
                                 FieldOps
                             </span>
                         </div>

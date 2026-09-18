@@ -56,7 +56,7 @@ export function ReportFilterBar({
                 <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
                         {!compact && (
-                            <h4 className="text-sm font-semibold text-[var(--text-primary)]">
+                            <h4 className="text-sm font-semibold text-(--text-primary)">
                                 Filters
                             </h4>
                         )}
@@ -146,7 +146,7 @@ export function ReportFilterBar({
             </div>
 
             {source.dateField && (
-                <p className="text-xs text-[var(--text-secondary)]">
+                <p className="text-xs text-(--text-secondary)">
                     Date range applies to{' '}
                     <span className="font-medium">
                         {source.columns.find((c) => c.key === source.dateField)

@@ -28,9 +28,9 @@ function healthColor(health: number) {
     return 'var(--danger)';
 }
 
-function AssetRow({ asset }: { asset: Asset }) {
+function AssetRow({ asset }: Readonly<{ asset: Asset }>) {
     return (
-        <div className="flex items-center justify-between gap-3 rounded-lg border border-[var(--border-subtle)] px-3 py-2">
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-(--border-subtle) px-3 py-2">
             <div className="flex min-w-0 items-center gap-3">
                 <AssetImage
                     asset={asset}
@@ -40,19 +40,19 @@ function AssetRow({ asset }: { asset: Asset }) {
                     <AssetDetailDialog
                         asset={asset}
                         trigger={
-                            <button className="truncate text-left text-sm font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--primary)] hover:underline">
+                            <button className="truncate text-left text-sm font-medium text-(--text-primary) transition-colors hover:text-primary hover:underline">
                                 {asset.name}
                             </button>
                         }
                     />
-                    <p className="text-xs text-[var(--text-secondary)]">
+                    <p className="text-xs text-(--text-secondary)">
                         {asset.category} · {asset.serial}
                     </p>
                 </div>
             </div>
             <div className="flex shrink-0 items-center gap-3">
-                <span className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
-                    <span className="h-1.5 w-12 rounded-full bg-[var(--background)]">
+                <span className="flex items-center gap-1.5 text-xs text-(--text-secondary)">
+                    <span className="h-1.5 w-12 rounded-full bg-background">
                         <span
                             className="block h-1.5 rounded-full"
                             style={{
@@ -71,13 +71,13 @@ function AssetRow({ asset }: { asset: Asset }) {
     );
 }
 
-export function CustomerSitesView({ customerName }: { customerName: string }) {
+export function CustomerSitesView({ customerName }: Readonly<{ customerName: string }>) {
     const mounted = useMounted();
     const customers = useCustomersStore((s) => s.items);
     const assets = useAssetsStore((s) => s.items);
 
     if (!mounted) {
-        return <Skeleton className="h-[420px] w-full" />;
+        return <Skeleton className="h-105 w-full" />;
     }
 
     const customer = findCustomerByName(customers, customerName);
@@ -101,7 +101,7 @@ export function CustomerSitesView({ customerName }: { customerName: string }) {
 
             {locations.length === 0 && customerAssets.length === 0 ? (
                 <Card>
-                    <p className="py-10 text-center text-sm text-[var(--text-secondary)]">
+                    <p className="py-10 text-center text-sm text-(--text-secondary)">
                         No sites or assets on file yet. Contact your account
                         manager to get set up.
                     </p>
@@ -115,14 +115,14 @@ export function CustomerSitesView({ customerName }: { customerName: string }) {
                         return (
                             <Card key={location.id} className="space-y-4">
                                 <div className="flex items-start gap-3">
-                                    <span className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]">
+                                    <span className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary">
                                         <MapPin size={18} />
                                     </span>
                                     <div>
-                                        <p className="font-semibold text-[var(--text-primary)]">
+                                        <p className="font-semibold text-(--text-primary)">
                                             {location.name}
                                         </p>
-                                        <p className="text-sm text-[var(--text-secondary)]">
+                                        <p className="text-sm text-(--text-secondary)">
                                             {location.address}
                                             {location.address && ', '}
                                             {location.city}
@@ -131,7 +131,7 @@ export function CustomerSitesView({ customerName }: { customerName: string }) {
                                 </div>
 
                                 <div>
-                                    <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+                                    <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-(--text-secondary)">
                                         Delivery Points (
                                         {location.deliveryPoints.length})
                                     </p>
@@ -139,17 +139,17 @@ export function CustomerSitesView({ customerName }: { customerName: string }) {
                                         {location.deliveryPoints.map((dp) => (
                                             <span
                                                 key={dp.id}
-                                                className="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--text-secondary)_12%,transparent)] px-2.5 py-1 text-xs text-[var(--text-primary)]"
+                                                className="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--text-secondary)_12%,transparent)] px-2.5 py-1 text-xs text-(--text-primary)"
                                             >
                                                 <Navigation
                                                     size={11}
-                                                    className="text-[var(--primary)]"
+                                                    className="text-primary"
                                                 />
                                                 {dp.name}
                                             </span>
                                         ))}
                                         {location.deliveryPoints.length === 0 && (
-                                            <span className="text-xs text-[var(--text-secondary)]">
+                                            <span className="text-xs text-(--text-secondary)">
                                                 No delivery points
                                             </span>
                                         )}
@@ -157,12 +157,12 @@ export function CustomerSitesView({ customerName }: { customerName: string }) {
                                 </div>
 
                                 <div>
-                                    <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+                                    <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-(--text-secondary)">
                                         <Boxes size={13} />
                                         Assets ({locationAssets.length})
                                     </p>
                                     {locationAssets.length === 0 ? (
-                                        <p className="text-xs text-[var(--text-secondary)]">
+                                        <p className="text-xs text-(--text-secondary)">
                                             No assets at this location.
                                         </p>
                                     ) : (
@@ -179,7 +179,7 @@ export function CustomerSitesView({ customerName }: { customerName: string }) {
 
                     {unplacedAssets.length > 0 && (
                         <Card className="space-y-3">
-                            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+                            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-(--text-secondary)">
                                 <Boxes size={13} />
                                 Other Assets ({unplacedAssets.length})
                             </p>

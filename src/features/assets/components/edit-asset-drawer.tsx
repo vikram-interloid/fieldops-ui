@@ -3,13 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import {
     Activity,
-    Building2,
-    Calendar,
     Cpu,
-    FileText,
-    MapPin,
-    Shield,
-    Tag,
 } from 'lucide-react';
 
 import { Badge, type BadgeVariant } from '@/components/ui/badge';
@@ -156,7 +150,7 @@ export function EditAssetDrawer({
             <DrawerContent>
                 <DrawerHeader>
                     <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-[var(--primary)]">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-primary">
                             <Cpu size={20} />
                         </div>
                         <div className="min-w-0 flex-1">
@@ -178,30 +172,30 @@ export function EditAssetDrawer({
                         {/* Context preview */}
                         <div className="rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-3.5">
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                                <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                                <span className="text-xs font-semibold uppercase tracking-wider text-(--text-secondary)">
                                     Serial: {asset.serial}
                                 </span>
                                 <Badge variant={statusVariant[asset.status]}>
                                     {asset.status}
                                 </Badge>
                             </div>
-                            <div className="mt-2 text-sm font-semibold text-[var(--text-primary)]">
+                            <div className="mt-2 text-sm font-semibold text-(--text-primary)">
                                 {asset.name}
                             </div>
-                            <div className="text-xs text-[var(--text-secondary)]">
+                            <div className="text-xs text-(--text-secondary)">
                                 {asset.customer} • Health: {asset.health}%
                             </div>
                         </div>
 
                         {error && (
-                            <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] p-3 text-xs font-medium text-[var(--danger)]">
+                            <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] p-3 text-xs font-medium text-danger">
                                 {error}
                             </div>
                         )}
 
                         {/* General details */}
                         <div className="rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-4 space-y-3.5">
-                            <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                            <h4 className="text-xs font-bold uppercase tracking-wider text-(--text-secondary)">
                                 Equipment Info
                             </h4>
 
@@ -274,7 +268,7 @@ export function EditAssetDrawer({
                                     <div className="relative">
                                         <Activity
                                             size={15}
-                                            className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]"
+                                            className="absolute left-3 top-1/2 -translate-y-1/2 text-(--text-secondary)"
                                         />
                                         <Input
                                             type="number"
@@ -316,7 +310,7 @@ export function EditAssetDrawer({
 
                         {/* Customer & Location */}
                         <div className="rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-4 space-y-3.5">
-                            <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                            <h4 className="text-xs font-bold uppercase tracking-wider text-(--text-secondary)">
                                 Assignment & Location
                             </h4>
 
@@ -368,7 +362,7 @@ export function EditAssetDrawer({
 
                         {/* Notes */}
                         <div className="rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-4 space-y-3.5">
-                            <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                            <h4 className="text-xs font-bold uppercase tracking-wider text-(--text-secondary)">
                                 Maintenance Notes
                             </h4>
                             <Textarea
@@ -395,7 +389,7 @@ export function EditAssetDrawer({
                                 type="button"
                                 variant="ghost"
                                 disabled={saving}
-                                className="w-full justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                                className="w-full justify-center text-(--text-secondary) hover:text-(--text-primary)"
                             >
                                 Cancel
                             </Button>

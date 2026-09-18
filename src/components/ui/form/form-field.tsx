@@ -27,16 +27,16 @@ export function FormField({
             <Label htmlFor={htmlFor} className="flex items-center gap-1.5">
                 {label}
                 {!required && (
-                    <span className="text-[11px] font-normal text-[var(--text-secondary)] opacity-60">
+                    <span className="text-[11px] font-normal text-(--text-secondary) opacity-60">
                         Optional
                     </span>
                 )}
             </Label>
             {children}
             {error ? (
-                <p className="text-xs text-[var(--danger)]">{error}</p>
+                <p className="text-xs text-danger">{error}</p>
             ) : hint ? (
-                <p className="text-xs text-[var(--text-secondary)]">{hint}</p>
+                <p className="text-xs text-(--text-secondary)">{hint}</p>
             ) : null}
         </div>
     );

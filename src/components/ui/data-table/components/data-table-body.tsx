@@ -81,7 +81,7 @@ export function DataTableBody<T extends object>({
     }
 
     return (
-        <tbody className="divide-y divide-[var(--border-subtle)]">
+        <tbody className="divide-y divide-(--border-subtle)">
             {rows.map((row, rowIndex) => {
                 const isSelected = row.getIsSelected();
                 const isEven = rowIndex % 2 === 0;
@@ -89,8 +89,8 @@ export function DataTableBody<T extends object>({
                 const rowBg = isSelected
                     ? selectionStyle.row
                     : striped && !isEven
-                        ? 'bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] dark:bg-[color-mix(in_srgb,var(--surface-secondary)_50%,var(--surface))] hover:bg-[var(--surface-hover)]'
-                        : 'bg-[var(--surface)] hover:bg-[var(--surface-hover)]';
+                        ? 'bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] dark:bg-[color-mix(in_srgb,var(--surface-secondary)_50%,var(--surface))] hover:bg-(--surface-hover)'
+                        : 'bg-surface hover:bg-(--surface-hover)';
 
                 return (
                     <tr
@@ -115,9 +115,9 @@ export function DataTableBody<T extends object>({
                                     }}
                                     className={cn(
                                         densityCell,
-                                        'align-middle text-[var(--text-primary)] leading-tight',
-                                        'border-b border-[var(--border-subtle)]',
-                                        verticalLines && 'border-r border-[var(--border-subtle)] dark:border-white/5 last:border-r-0',
+                                        'align-middle text-(--text-primary) leading-tight',
+                                        'border-b border-(--border-subtle)',
+                                        verticalLines && 'border-r border-(--border-subtle) dark:border-white/5 last:border-r-0',
                                         'transition-colors duration-150',
                                         isSelected && isFirstCell && selectionStyle.firstCell,
                                         meta?.align === 'center' && 'text-center',

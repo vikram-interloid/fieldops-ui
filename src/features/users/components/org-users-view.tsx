@@ -31,12 +31,12 @@ export function OrgUsersView() {
 
     return (
         <Card className="p-0">
-            <div className="flex items-center justify-between gap-4 border-b border-[var(--border-subtle)] px-5 py-4">
+            <div className="flex items-center justify-between gap-4 border-b border-(--border-subtle) px-5 py-4">
                 <div>
-                    <h2 className="text-base font-semibold text-[var(--text-primary)]">
+                    <h2 className="text-base font-semibold text-(--text-primary)">
                         Organization users
                     </h2>
-                    <p className="text-sm text-[var(--text-secondary)]">
+                    <p className="text-sm text-(--text-secondary)">
                         {isOrgAdmin
                             ? 'Add, view, and remove members of your organization.'
                             : 'People in your organization. Only an org admin can make changes.'}
@@ -56,9 +56,9 @@ export function OrgUsersView() {
             </div>
 
             <div className="overflow-x-auto">
-                <table className="w-full min-w-[640px] text-sm">
+                <table className="w-full min-w-160 text-sm">
                     <thead>
-                        <tr className="border-b border-[var(--border-subtle)] text-left text-xs uppercase tracking-wide text-[var(--text-secondary)]">
+                        <tr className="border-b border-(--border-subtle) text-left text-xs uppercase tracking-wide text-(--text-secondary)">
                             <th className="px-5 py-3 font-medium">Name</th>
                             <th className="px-5 py-3 font-medium">Email</th>
                             <th className="px-5 py-3 font-medium">Role</th>
@@ -70,7 +70,7 @@ export function OrgUsersView() {
                     <tbody>
                         {(!mounted || loading) &&
                             Array.from({ length: 3 }).map((_, i) => (
-                                <tr key={i} className="border-b border-[var(--border-subtle)]">
+                                <tr key={i} className="border-b border-(--border-subtle)">
                                     <td className="px-5 py-3" colSpan={6}>
                                         <Skeleton className="h-6 w-full" />
                                     </td>
@@ -82,15 +82,15 @@ export function OrgUsersView() {
                             items.map((u) => (
                                 <tr
                                     key={u.id}
-                                    className="border-b border-[var(--border-subtle)] last:border-0"
+                                    className="border-b border-(--border-subtle) last:border-0"
                                 >
-                                    <td className="px-5 py-3 font-medium text-[var(--text-primary)]">
+                                    <td className="px-5 py-3 font-medium text-(--text-primary)">
                                         {u.firstName} {u.lastName}
                                     </td>
-                                    <td className="px-5 py-3 text-[var(--text-secondary)]">
+                                    <td className="px-5 py-3 text-(--text-secondary)">
                                         {u.email}
                                     </td>
-                                    <td className="px-5 py-3 text-[var(--text-secondary)]">
+                                    <td className="px-5 py-3 text-(--text-secondary)">
                                         {u.role ?? '—'}
                                     </td>
                                     <td className="px-5 py-3">
@@ -121,7 +121,7 @@ export function OrgUsersView() {
                                                         trigger={
                                                             <button
                                                                 aria-label="Remove user"
-                                                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-[color-mix(in_srgb,var(--danger)_12%,transparent)] hover:text-[var(--danger)]"
+                                                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-(--text-secondary) transition-colors hover:bg-[color-mix(in_srgb,var(--danger)_12%,transparent)] hover:text-danger"
                                                             >
                                                                 <Trash2 size={16} />
                                                             </button>
@@ -137,7 +137,7 @@ export function OrgUsersView() {
                             <tr>
                                 <td
                                     colSpan={6}
-                                    className="px-5 py-10 text-center text-[var(--text-secondary)]"
+                                    className="px-5 py-10 text-center text-(--text-secondary)"
                                 >
                                     No users yet.
                                 </td>

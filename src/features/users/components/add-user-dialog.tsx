@@ -183,7 +183,7 @@ export function AddUserDialog({ trigger }: { trigger: ReactNode }) {
                     </div>
 
                     {submitError && (
-                        <p className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_40%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-3 py-2 text-sm text-[var(--danger)]">
+                        <p className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_40%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-3 py-2 text-sm text-danger">
                             {submitError}
                         </p>
                     )}

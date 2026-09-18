@@ -77,7 +77,7 @@ const EVENT_META: Record<string, { icon: LucideIcon; label: (e: WorkOrderEvent) 
     updated: { icon: Pencil, label: () => 'Details updated' },
 };
 
-function Stepper({ status }: { status: string }) {
+function Stepper({ status }: Readonly<{ status: string }>) {
     const active = stepIndex(status);
     const overdue = status === 'Overdue';
 
@@ -94,15 +94,15 @@ function Stepper({ status }: { status: string }) {
                                 className={cn(
                                     'flex h-9 w-9 items-center justify-center rounded-full border-2 text-sm font-semibold transition-colors',
                                     done &&
-                                        'border-[var(--primary)] bg-[var(--primary)] text-white',
+                                        'border-primary bg-primary text-white',
                                     current &&
                                         !warn &&
-                                        'border-[var(--primary)] text-[var(--primary)] ring-4 ring-[color-mix(in_srgb,var(--primary)_18%,transparent)]',
+                                        'border-primary text-primary ring-4 ring-[color-mix(in_srgb,var(--primary)_18%,transparent)]',
                                     warn &&
-                                        'border-[var(--danger)] text-[var(--danger)] ring-4 ring-[color-mix(in_srgb,var(--danger)_18%,transparent)]',
+                                        'border-danger text-danger ring-4 ring-[color-mix(in_srgb,var(--danger)_18%,transparent)]',
                                     !done &&
                                         !current &&
-                                        'border-[var(--border)] text-[var(--text-secondary)]',
+                                        'border-(--border) text-(--text-secondary)',
                                 )}
                             >
                                 {done ? <CheckCircle2 size={18} /> : i + 1}
@@ -112,9 +112,9 @@ function Stepper({ status }: { status: string }) {
                                     'text-xs font-medium',
                                     current
                                         ? warn
-                                            ? 'text-[var(--danger)]'
-                                            : 'text-[var(--text-primary)]'
-                                        : 'text-[var(--text-secondary)]',
+                                            ? 'text-danger'
+                                            : 'text-(--text-primary)'
+                                        : 'text-(--text-secondary)',
                                 )}
                             >
                                 {warn ? 'Overdue' : label}
@@ -125,8 +125,8 @@ function Stepper({ status }: { status: string }) {
                                 className={cn(
                                     'mx-2 h-0.5 flex-1 rounded-full',
                                     i < active
-                                        ? 'bg-[var(--primary)]'
-                                        : 'bg-[var(--border)]',
+                                        ? 'bg-primary'
+                                        : 'bg-(--border)',
                                 )}
                             />
                         )}
@@ -141,17 +141,17 @@ function DetailRow({
     icon: Icon,
     label,
     value,
-}: {
+}: Readonly<{
     icon: LucideIcon;
     label: string;
     value?: string;
-}) {
+}>) {
     return (
         <div className="flex items-start gap-2.5">
-            <Icon size={16} className="mt-0.5 shrink-0 text-[var(--text-secondary)]" />
+            <Icon size={16} className="mt-0.5 shrink-0 text-(--text-secondary)" />
             <div className="min-w-0">
-                <p className="text-xs text-[var(--text-secondary)]">{label}</p>
-                <p className="truncate text-sm font-medium text-[var(--text-primary)]">
+                <p className="text-xs text-(--text-secondary)">{label}</p>
+                <p className="truncate text-sm font-medium text-(--text-primary)">
                     {value || '—'}
                 </p>
             </div>
@@ -159,10 +159,10 @@ function DetailRow({
     );
 }
 
-function Timeline({ events }: { events: WorkOrderEvent[] }) {
+function Timeline({ events }: Readonly<{ events: WorkOrderEvent[] }>) {
     if (events.length === 0) {
         return (
-            <p className="text-sm text-[var(--text-secondary)]">
+            <p className="text-sm text-(--text-secondary)">
                 No history yet.
             </p>
         );
@@ -178,18 +178,18 @@ function Timeline({ events }: { events: WorkOrderEvent[] }) {
                 return (
                     <li key={e.id} className="flex gap-3">
                         <div className="flex flex-col items-center">
-                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]">
+                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary">
                                 <Icon size={15} />
                             </div>
                             {i < events.length - 1 && (
-                                <div className="mt-1 w-0.5 flex-1 bg-[var(--border)]" />
+                                <div className="mt-1 w-0.5 flex-1 bg-(--border)" />
                             )}
                         </div>
                         <div className="pb-1">
-                            <p className="text-sm font-medium text-[var(--text-primary)]">
+                            <p className="text-sm font-medium text-(--text-primary)">
                                 {meta.label(e)}
                             </p>
-                            <p className="text-xs text-[var(--text-secondary)]">
+                            <p className="text-xs text-(--text-secondary)">
                                 {formatTime(e.createdAt)}
                                 {e.actorName ? ` · ${e.actorName}` : ''}
                                 {e.note ? ` · ${e.note}` : ''}
@@ -207,12 +207,12 @@ export function WorkOrderDetailDialog({
     workOrderNo,
     open,
     onOpenChange,
-}: {
+}: Readonly<{
     workOrderId: string;
     workOrderNo: string;
     open: boolean;
     onOpenChange: (open: boolean) => void;
-}) {
+}>) {
     const [detail, setDetail] = useState<WorkOrderDetail | null>(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -276,17 +276,17 @@ export function WorkOrderDetailDialog({
                     </div>
                 )}
 
-                {error && <p className="text-sm text-[var(--danger)]">{error}</p>}
+                {error && <p className="text-sm text-danger">{error}</p>}
 
                 {detail && !loading && (
                     <div className="space-y-6">
                         {/* Checkpoint progress */}
-                        <div className="rounded-xl border border-[var(--border-subtle)] bg-[color-mix(in_srgb,var(--text-secondary)_4%,var(--surface))] p-5">
+                        <div className="rounded-xl border border-(--border-subtle) bg-[color-mix(in_srgb,var(--text-secondary)_4%,var(--surface))] p-5">
                             <Stepper status={detail.status} />
                         </div>
 
                         {detail.description && (
-                            <p className="text-sm text-[var(--text-secondary)]">
+                            <p className="text-sm text-(--text-secondary)">
                                 {detail.description}
                             </p>
                         )}
@@ -323,18 +323,18 @@ export function WorkOrderDetailDialog({
 
                         {detail.deliveryPoints.length > 0 && (
                             <div className="space-y-2">
-                                <p className="text-xs font-medium uppercase tracking-wide text-[var(--text-secondary)]">
+                                <p className="text-xs font-medium uppercase tracking-wide text-(--text-secondary)">
                                     Delivery locations
                                 </p>
                                 <div className="flex flex-wrap gap-1.5">
                                     {detail.deliveryPoints.map((dp, i) => (
                                         <span
                                             key={`${dp}-${i}`}
-                                            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] px-2 py-1 text-xs text-[var(--text-primary)]"
+                                            className="inline-flex items-center gap-1 rounded-lg border border-(--border-subtle) px-2 py-1 text-xs text-(--text-primary)"
                                         >
                                             <Navigation
                                                 size={12}
-                                                className="text-[var(--primary)]"
+                                                className="text-primary"
                                             />
                                             {dp}
                                         </span>
@@ -344,17 +344,17 @@ export function WorkOrderDetailDialog({
                         )}
 
                         {/* Technician card */}
-                        <div className="rounded-xl border border-[var(--border-subtle)] p-4">
+                        <div className="rounded-xl border border-(--border-subtle) p-4">
                             <div className="mb-3 flex items-center justify-between">
-                                <p className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
+                                <p className="flex items-center gap-2 text-sm font-semibold text-(--text-primary)">
                                     <UserRound size={16} />
                                     {tech ? tech.name : 'No technician assigned'}
                                 </p>
                                 {tech?.rating != null && (
-                                    <span className="flex items-center gap-1 text-sm text-[var(--text-primary)]">
+                                    <span className="flex items-center gap-1 text-sm text-(--text-primary)">
                                         <Star
                                             size={14}
-                                            className="fill-[var(--warning)] text-[var(--warning)]"
+                                            className="fill-warning text-warning"
                                         />
                                         {tech.rating.toFixed(1)}
                                     </span>
@@ -390,7 +390,7 @@ export function WorkOrderDetailDialog({
 
                         {/* History */}
                         <div>
-                            <h3 className="mb-3 text-sm font-semibold text-[var(--text-primary)]">
+                            <h3 className="mb-3 text-sm font-semibold text-(--text-primary)">
                                 History
                             </h3>
                             <Timeline events={detail.events} />

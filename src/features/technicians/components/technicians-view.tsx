@@ -86,7 +86,7 @@ export function TechniciansView() {
                 header: 'name',
                 meta: { filterVariant: 'text', filterLabel: 'Name' },
                 cell: ({ row }) => (
-                    <span className="font-medium text-[var(--text-primary)] truncate block">
+                    <span className="font-medium text-(--text-primary) truncate block">
                         {row.original.name}
                     </span>
                 ),
@@ -96,7 +96,7 @@ export function TechniciansView() {
                 header: 'role',
                 meta: { filterVariant: 'text', filterLabel: 'Role' },
                 cell: ({ getValue }) => (
-                    <span className="text-[var(--text-secondary)]">
+                    <span className="text-(--text-secondary)">
                         {getValue<string>() || '—'}
                     </span>
                 ),
@@ -121,7 +121,7 @@ export function TechniciansView() {
                 header: 'department',
                 meta: { filterVariant: 'text', filterLabel: 'Department' },
                 cell: ({ getValue }) => (
-                    <span className="text-[var(--text-secondary)]">
+                    <span className="text-(--text-secondary)">
                         {getValue<string>() || '—'}
                     </span>
                 ),
@@ -131,7 +131,7 @@ export function TechniciansView() {
                 header: 'region',
                 meta: { filterVariant: 'text', filterLabel: 'Region' },
                 cell: ({ getValue }) => (
-                    <span className="text-[var(--text-secondary)]">
+                    <span className="text-(--text-secondary)">
                         {getValue<string>() || '—'}
                     </span>
                 ),
@@ -183,10 +183,10 @@ export function TechniciansView() {
         <div className="space-y-4">
             {/* Grid-mode toolbar (styled identically to DataTableToolbar) */}
             {layout === 'grid' && (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 shadow-xs">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-(--border) bg-surface px-3 py-2.5 shadow-xs">
                     <div className="flex flex-wrap items-center gap-2">
                         {addButton}
-                        <span className="mx-1 hidden h-5 w-px bg-[var(--border)] sm:block" />
+                        <span className="mx-1 hidden h-5 w-px bg-(--border) sm:block" />
                         <FilterViews
                             viewsKey="technicians-grid"
                             defaults={GRID_VIEWS}
@@ -198,16 +198,16 @@ export function TechniciansView() {
                         />
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                        <div className="group relative flex h-8.5 w-full items-center rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 shadow-xs sm:w-64 transition-all duration-150 focus-within:border-[var(--primary)] focus-within:ring-2 focus-within:ring-[var(--primary-soft)]">
+                        <div className="group relative flex h-8.5 w-full items-center rounded-lg border border-(--border) bg-surface px-2.5 shadow-xs sm:w-64 transition-all duration-150 focus-within:border-primary focus-within:ring-2 focus-within:ring-(--primary-soft)">
                             <Search
                                 size={14}
-                                className="shrink-0 text-[var(--text-muted)] transition-colors group-focus-within:text-[var(--primary)]"
+                                className="shrink-0 text-(--text-muted) transition-colors group-focus-within:text-primary"
                             />
                             <input
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 placeholder="Search technicians..."
-                                className="h-full w-full bg-transparent pl-2 text-xs sm:text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
+                                className="h-full w-full bg-transparent pl-2 text-xs sm:text-sm text-(--text-primary) outline-none placeholder:text-(--text-muted)"
                             />
                         </div>
                         {loading && items.length > 0 && (
@@ -263,15 +263,15 @@ export function TechniciansView() {
             ) : filtered.length === 0 ? (
                 <Card>
                     <div className="flex flex-col items-center gap-2 py-12 text-center">
-                        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-[var(--primary)]">
+                        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-primary">
                             <Users size={22} />
                         </span>
-                        <p className="text-sm font-medium text-[var(--text-primary)]">
+                        <p className="text-sm font-medium text-(--text-primary)">
                             {items.length === 0
                                 ? 'No technicians yet'
                                 : 'No technicians match your filters'}
                         </p>
-                        <p className="text-sm text-[var(--text-secondary)]">
+                        <p className="text-sm text-(--text-secondary)">
                             {items.length === 0
                                 ? 'Add your first technician to get started.'
                                 : 'Try clearing the search or switching views.'}

@@ -23,7 +23,7 @@ export function EscalationTab() {
             wide
         >
             <div className="space-y-3">
-                <div className="grid grid-cols-[7rem_1fr_1fr_auto] items-center gap-3 text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+                <div className="grid grid-cols-[7rem_1fr_1fr_auto] items-center gap-3 text-xs font-semibold uppercase tracking-wide text-(--text-secondary)">
                     <span>At % used</span>
                     <span>Notify (role / team)</span>
                     <span>Email (optional)</span>
@@ -31,7 +31,7 @@ export function EscalationTab() {
                 </div>
 
                 {sorted.length === 0 && (
-                    <p className="rounded-xl border border-dashed border-[var(--border)] px-4 py-6 text-center text-sm text-[var(--text-secondary)]">
+                    <p className="rounded-xl border border-dashed border-(--border) px-4 py-6 text-center text-sm text-(--text-secondary)">
                         No escalation tiers. Add one to alert your team before a
                         breach.
                     </p>
@@ -57,7 +57,7 @@ export function EscalationTab() {
                                     }
                                     className="pr-6 text-right"
                                 />
-                                <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-sm text-[var(--text-secondary)]">
+                                <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-sm text-(--text-secondary)">
                                     %
                                 </span>
                             </div>
@@ -82,7 +82,7 @@ export function EscalationTab() {
                                 {over && (
                                     <span
                                         title="Fires at/after breach"
-                                        className="text-[var(--danger)]"
+                                        className="text-danger"
                                     >
                                         <TriangleAlert size={15} />
                                     </span>
@@ -91,7 +91,7 @@ export function EscalationTab() {
                                     size="icon"
                                     variant="ghost"
                                     onClick={() => remove(tier.id)}
-                                    className="text-[var(--danger)] hover:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)]"
+                                    className="text-danger hover:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)]"
                                     aria-label="Remove tier"
                                 >
                                     <Trash2 size={15} />

@@ -19,28 +19,28 @@ const STATUS_LEGEND: { label: string; color: string }[] = [
     { label: 'Completed', color: '#15803d' },
 ];
 
-export function JobsMap({ jobs }: { jobs: WorkOrder[] }) {
+export function JobsMap({ jobs }: Readonly<{ jobs: WorkOrder[] }>) {
     const plotted = mappableWorkOrders(jobs).length;
 
     return (
         <Card className="flex h-full flex-col p-0">
-            <div className="flex items-center justify-between border-b border-[var(--border)] px-5 py-4">
-                <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+            <div className="flex items-center justify-between border-b border-(--border) px-5 py-4">
+                <h3 className="text-sm font-semibold text-(--text-primary)">
                     Job Locations
                 </h3>
-                <span className="text-xs text-[var(--text-secondary)]">
+                <span className="text-xs text-(--text-secondary)">
                     {plotted} on map
                 </span>
             </div>
 
             <div className="flex min-h-0 flex-1 flex-col gap-3 p-4">
-                <WorkOrdersMap workOrders={jobs} className="min-h-[420px] flex-1" />
+                <WorkOrdersMap workOrders={jobs} className="min-h-105 flex-1" />
 
                 <div className="flex flex-wrap gap-3 text-[11px]">
                     {STATUS_LEGEND.map((entry) => (
                         <span
                             key={entry.label}
-                            className="flex items-center gap-1.5 text-[var(--text-secondary)]"
+                            className="flex items-center gap-1.5 text-(--text-secondary)"
                         >
                             <span
                                 className="h-2 w-2 rounded-full"

@@ -22,10 +22,10 @@ import {
 
 /** Solid block fill per priority. */
 const priorityFill: Record<WorkOrderPriority, string> = {
-    Low: 'bg-[color-mix(in_srgb,var(--text-secondary)_35%,var(--surface))] text-[var(--text-primary)]',
-    Medium: 'bg-[color-mix(in_srgb,var(--primary)_30%,var(--surface))] text-[var(--text-primary)]',
-    High: 'bg-[color-mix(in_srgb,var(--warning)_40%,var(--surface))] text-[var(--text-primary)]',
-    Critical: 'bg-[color-mix(in_srgb,var(--danger)_45%,var(--surface))] text-[var(--text-primary)]',
+    Low: 'bg-[color-mix(in_srgb,var(--text-secondary)_35%,var(--surface))] text-(--text-primary)',
+    Medium: 'bg-[color-mix(in_srgb,var(--primary)_30%,var(--surface))] text-(--text-primary)',
+    High: 'bg-[color-mix(in_srgb,var(--warning)_40%,var(--surface))] text-(--text-primary)',
+    Critical: 'bg-[color-mix(in_srgb,var(--danger)_45%,var(--surface))] text-(--text-primary)',
 };
 
 /** Ring highlight for at-risk / breached SLA. */
@@ -76,7 +76,7 @@ export function TimelineBoard() {
     if (now === 0) {
         return (
             <Card className="p-4">
-                <Skeleton className="h-[420px] w-full" />
+                <Skeleton className="h-105 w-full" />
             </Card>
         );
     }
@@ -99,16 +99,16 @@ export function TimelineBoard() {
         <div className="space-y-4">
             {/* Backlog rail */}
             <Card className="p-3">
-                <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
-                    <Inbox size={15} className="text-[var(--text-secondary)]" />
+                <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-(--text-primary)">
+                    <Inbox size={15} className="text-(--text-secondary)" />
                     Unassigned backlog
                     <Badge variant="neutral">{timeline.backlog.length}</Badge>
-                    <span className="ml-auto text-xs font-normal text-[var(--text-secondary)]">
+                    <span className="ml-auto text-xs font-normal text-(--text-secondary)">
                         Drag a job onto a technician lane to assign it
                     </span>
                 </div>
                 {timeline.backlog.length === 0 ? (
-                    <p className="py-2 text-center text-xs text-[var(--text-secondary)]">
+                    <p className="py-2 text-center text-xs text-(--text-secondary)">
                         Nothing unassigned.
                     </p>
                 ) : (
@@ -123,7 +123,7 @@ export function TimelineBoard() {
                                     setOverTech(null);
                                 }}
                                 className={cn(
-                                    'flex shrink-0 cursor-grab items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-secondary)] px-2.5 py-1.5 text-xs active:cursor-grabbing',
+                                    'flex shrink-0 cursor-grab items-center gap-1.5 rounded-lg border border-(--border-subtle) bg-(--surface-secondary) px-2.5 py-1.5 text-xs active:cursor-grabbing',
                                     priorityFill[order.priority],
                                     slaRing[sla.tier],
                                     draggingId === order.id && 'opacity-40',
@@ -146,8 +146,8 @@ export function TimelineBoard() {
             {/* Timeline grid */}
             <Card className="overflow-hidden p-0">
                 {/* Hour ruler */}
-                <div className="flex border-b border-[var(--border-subtle)] bg-[var(--surface-secondary)]">
-                    <div className="w-44 shrink-0 border-r border-[var(--border-subtle)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)]">
+                <div className="flex border-b border-(--border-subtle) bg-(--surface-secondary)">
+                    <div className="w-44 shrink-0 border-r border-(--border-subtle) px-3 py-2 text-xs font-semibold text-(--text-secondary)">
                         Technician
                     </div>
                     <div className="relative flex-1">
@@ -155,7 +155,7 @@ export function TimelineBoard() {
                             {hours.slice(0, -1).map((h) => (
                                 <div
                                     key={h}
-                                    className="flex-1 border-r border-[var(--border-subtle)] px-1 py-2 text-[10px] text-[var(--text-secondary)]"
+                                    className="flex-1 border-r border-(--border-subtle) px-1 py-2 text-[10px] text-(--text-secondary)"
                                 >
                                     {hourLabel(h)}
                                 </div>
@@ -165,26 +165,26 @@ export function TimelineBoard() {
                 </div>
 
                 {/* Lanes */}
-                <div className="max-h-[calc(100vh-20rem)] min-h-[300px] overflow-y-auto">
+                <div className="max-h-[calc(100vh-20rem)] min-h-75 overflow-y-auto">
                     {timeline.lanes.map((lane) => {
                         const isOver = overTech === lane.technician.name;
                         return (
                             <div
                                 key={lane.technician.id}
-                                className="flex border-b border-[var(--border-subtle)] last:border-b-0"
+                                className="flex border-b border-(--border-subtle) last:border-b-0"
                             >
                                 {/* Lane label */}
-                                <div className="w-44 shrink-0 border-r border-[var(--border-subtle)] px-3 py-2.5">
-                                    <div className="truncate text-sm font-medium text-[var(--text-primary)]">
+                                <div className="w-44 shrink-0 border-r border-(--border-subtle) px-3 py-2.5">
+                                    <div className="truncate text-sm font-medium text-(--text-primary)">
                                         {lane.technician.name}
                                     </div>
                                     <div className="mt-0.5 flex items-center gap-1.5">
-                                        <span className="text-[11px] text-[var(--text-secondary)]">
+                                        <span className="text-[11px] text-(--text-secondary)">
                                             {lane.bookedHours}h · {lane.technician.status}
                                         </span>
                                         {lane.overbooked && (
                                             <span
-                                                className="flex items-center gap-0.5 text-[10px] font-medium text-[var(--danger)]"
+                                                className="flex items-center gap-0.5 text-[10px] font-medium text-danger"
                                                 title="Scheduled beyond shift capacity"
                                             >
                                                 <TriangleAlert size={11} />
@@ -221,7 +221,7 @@ export function TimelineBoard() {
                                         if (id) drop(lane.technician.name, id);
                                     }}
                                     className={cn(
-                                        'relative min-h-[52px] flex-1 transition-colors',
+                                        'relative min-h-13 flex-1 transition-colors',
                                         isOver &&
                                             'bg-[color-mix(in_srgb,var(--primary)_8%,transparent)]',
                                     )}
@@ -231,7 +231,7 @@ export function TimelineBoard() {
                                         {hours.slice(0, -1).map((h) => (
                                             <div
                                                 key={h}
-                                                className="flex-1 border-r border-[var(--border-subtle)]"
+                                                className="flex-1 border-r border-(--border-subtle)"
                                             />
                                         ))}
                                     </div>
@@ -255,7 +255,7 @@ export function TimelineBoard() {
                                                 priorityFill[seg.order.priority],
                                                 slaRing[seg.sla.tier],
                                                 seg.overflow &&
-                                                    'border-r-2 border-dashed border-[var(--danger)]',
+                                                    'border-r-2 border-dashed border-danger',
                                                 draggingId === seg.order.id &&
                                                     'opacity-40',
                                             )}
@@ -267,7 +267,7 @@ export function TimelineBoard() {
                                     ))}
 
                                     {lane.segments.length === 0 && (
-                                        <div className="pointer-events-none flex h-[52px] items-center px-3 text-[11px] text-[var(--text-secondary)]">
+                                        <div className="pointer-events-none flex h-13 items-center px-3 text-[11px] text-(--text-secondary)">
                                             {isOver ? 'Drop to assign' : 'No jobs'}
                                         </div>
                                     )}

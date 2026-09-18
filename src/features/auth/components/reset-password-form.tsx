@@ -57,15 +57,15 @@ export function ResetPasswordForm() {
     if (!token) {
         return (
             <div className="space-y-4">
-                <h2 className="text-2xl font-bold text-[var(--text-primary)]">
+                <h2 className="text-2xl font-bold text-(--text-primary)">
                     Invalid link
                 </h2>
-                <p className="text-sm text-[var(--text-secondary)]">
+                <p className="text-sm text-(--text-secondary)">
                     This reset link is missing its token. Request a new one.
                 </p>
                 <Link
                     href="/forgot-password"
-                    className="inline-block text-sm font-medium text-[var(--primary)] hover:underline"
+                    className="inline-block text-sm font-medium text-primary hover:underline"
                 >
                     Request a new link
                 </Link>
@@ -76,13 +76,13 @@ export function ResetPasswordForm() {
     if (done) {
         return (
             <div className="space-y-4">
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]">
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary">
                     <CheckCircle2 size={20} />
                 </span>
-                <h2 className="text-2xl font-bold text-[var(--text-primary)]">
+                <h2 className="text-2xl font-bold text-(--text-primary)">
                     Password updated
                 </h2>
-                <p className="text-sm text-[var(--text-secondary)]">
+                <p className="text-sm text-(--text-secondary)">
                     Redirecting you to sign in…
                 </p>
             </div>
@@ -92,20 +92,20 @@ export function ResetPasswordForm() {
     return (
         <div className="space-y-7">
             <div className="space-y-3">
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]">
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary">
                     <ShieldCheck size={20} />
                 </span>
-                <h2 className="text-2xl font-bold text-[var(--text-primary)]">
+                <h2 className="text-2xl font-bold text-(--text-primary)">
                     Set a new password
                 </h2>
-                <p className="text-sm text-[var(--text-secondary)]">
+                <p className="text-sm text-(--text-secondary)">
                     Choose a strong password for your account.
                 </p>
             </div>
 
             <form onSubmit={onSubmit} className="space-y-5">
                 {error && (
-                    <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_40%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-4 py-3 text-sm text-[var(--danger)]">
+                    <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_40%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-4 py-3 text-sm text-danger">
                         {error}
                     </div>
                 )}

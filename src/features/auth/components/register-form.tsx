@@ -238,10 +238,10 @@ export function RegisterForm({ onSwitch }: { readonly onSwitch?: () => void }) {
             <div className="space-y-4">
                 <div className="space-y-3">
                     <div className="flex items-center gap-3">
-                        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]">
+                        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary">
                             <heading.Icon size={20} />
                         </span>
-                        <h2 className="text-2xl font-bold text-[var(--text-primary)]">
+                        <h2 className="text-2xl font-bold text-(--text-primary)">
                             {stepKey === 'account' && 'Create your account'}
                             {stepKey === 'verify' && 'Verify your email'}
                             {stepKey === 'location' && 'Add your HQ location'}
@@ -249,7 +249,7 @@ export function RegisterForm({ onSwitch }: { readonly onSwitch?: () => void }) {
                             {stepKey === 'request' && 'File your first request'}
                         </h2>
                     </div>
-                    <p className="text-sm text-[var(--text-secondary)]">
+                    <p className="text-sm text-(--text-secondary)">
                         {stepKey === 'account' &&
                             'Set up your organization’s FieldOps workspace.'}
                         {stepKey === 'verify' &&
@@ -270,8 +270,8 @@ export function RegisterForm({ onSwitch }: { readonly onSwitch?: () => void }) {
                                 className={cn(
                                     'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-colors',
                                     stepIndex >= i
-                                        ? 'bg-[var(--primary)] text-white'
-                                        : 'bg-[color-mix(in_srgb,var(--text-secondary)_15%,transparent)] text-[var(--text-secondary)]',
+                                        ? 'bg-primary text-white'
+                                        : 'bg-[color-mix(in_srgb,var(--text-secondary)_15%,transparent)] text-(--text-secondary)',
                                 )}
                             >
                                 {i + 1}
@@ -281,7 +281,7 @@ export function RegisterForm({ onSwitch }: { readonly onSwitch?: () => void }) {
                                     className={cn(
                                         'h-0.5 w-10 rounded transition-colors',
                                         stepIndex > i
-                                            ? 'bg-[var(--primary)]'
+                                            ? 'bg-primary'
                                             : 'bg-[color-mix(in_srgb,var(--text-secondary)_15%,transparent)]',
                                     )}
                                 />
@@ -293,7 +293,7 @@ export function RegisterForm({ onSwitch }: { readonly onSwitch?: () => void }) {
 
             <form onSubmit={handleSubmit(finish)} className="space-y-4">
                 {error && (
-                    <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_40%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-4 py-3 text-sm text-[var(--danger)]">
+                    <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_40%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-4 py-3 text-sm text-danger">
                         {error}
                     </div>
                 )}
@@ -303,14 +303,14 @@ export function RegisterForm({ onSwitch }: { readonly onSwitch?: () => void }) {
                     <>
                         {/* Account kind — compact radio group */}
                         <fieldset>
-                            <legend className="mb-1.5 text-sm font-medium text-[var(--text-primary)]">
+                            <legend className="mb-1.5 text-sm font-medium text-(--text-primary)">
                                 Account type
                             </legend>
                             <div className="flex flex-wrap gap-4">
                                 {ORG_TYPES.map((opt) => (
                                     <label
                                         key={opt.value}
-                                        className="flex cursor-pointer items-center gap-2 text-sm text-[var(--text-primary)]"
+                                        className="flex cursor-pointer items-center gap-2 text-sm text-(--text-primary)"
                                     >
                                         <input
                                             type="radio"
@@ -319,7 +319,7 @@ export function RegisterForm({ onSwitch }: { readonly onSwitch?: () => void }) {
                                             onChange={() =>
                                                 setValue('orgType', opt.value)
                                             }
-                                            className="h-4 w-4 accent-[var(--primary)]"
+                                            className="h-4 w-4 accent-primary"
                                         />
                                         {opt.title}
                                     </label>
@@ -410,26 +410,26 @@ export function RegisterForm({ onSwitch }: { readonly onSwitch?: () => void }) {
                         </div>
 
                         <div className="space-y-1">
-                            <label className="flex cursor-pointer items-start gap-2 text-sm text-[var(--text-secondary)]">
+                            <label className="flex cursor-pointer items-start gap-2 text-sm text-(--text-secondary)">
                                 <input
                                     type="checkbox"
-                                    className="mt-0.5 h-4 w-4 rounded border-[var(--border)] accent-[var(--primary)]"
+                                    className="mt-0.5 h-4 w-4 rounded border-(--border) accent-primary"
                                     {...register('acceptTerms')}
                                 />
                                 <span>
                                     I agree to the{' '}
-                                    <span className="font-medium text-[var(--primary)]">
+                                    <span className="font-medium text-primary">
                                         Terms of Service
                                     </span>{' '}
                                     and{' '}
-                                    <span className="font-medium text-[var(--primary)]">
+                                    <span className="font-medium text-primary">
                                         Privacy Policy
                                     </span>
                                     .
                                 </span>
                             </label>
                             {errors.acceptTerms && (
-                                <p className="text-xs text-[var(--danger)]">
+                                <p className="text-xs text-danger">
                                     {errors.acceptTerms.message}
                                 </p>
                             )}
@@ -450,9 +450,9 @@ export function RegisterForm({ onSwitch }: { readonly onSwitch?: () => void }) {
                 {/* ---------- Step: verify email (OTP) ---------- */}
                 {stepKey === 'verify' && (
                     <div className="space-y-5">
-                        <p className="text-center text-sm text-[var(--text-secondary)]">
+                        <p className="text-center text-sm text-(--text-secondary)">
                             Sent to{' '}
-                            <span className="font-medium text-[var(--text-primary)]">
+                            <span className="font-medium text-(--text-primary)">
                                 {email}
                             </span>
                         </p>
@@ -466,7 +466,7 @@ export function RegisterForm({ onSwitch }: { readonly onSwitch?: () => void }) {
                         />
 
                         {otpError && (
-                            <p className="text-center text-sm text-[var(--danger)]">
+                            <p className="text-center text-sm text-danger">
                                 {otpError}
                             </p>
                         )}
@@ -495,7 +495,7 @@ export function RegisterForm({ onSwitch }: { readonly onSwitch?: () => void }) {
                             type="button"
                             onClick={resendOtp}
                             disabled={sendOtpMutation.isPending}
-                            className="w-full text-center text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--primary)] disabled:opacity-50"
+                            className="w-full text-center text-sm font-medium text-(--text-secondary) hover:text-primary disabled:opacity-50"
                         >
                             {sendOtpMutation.isPending ? 'Sending…' : 'Resend code'}
                         </button>
@@ -516,7 +516,7 @@ export function RegisterForm({ onSwitch }: { readonly onSwitch?: () => void }) {
                             <button
                                 type="button"
                                 onClick={captureLocation}
-                                className="flex h-10 items-center justify-center gap-2 rounded-lg border border-[var(--border)] px-4 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                                className="flex h-10 items-center justify-center gap-2 rounded-lg border border-(--border) px-4 text-sm font-medium text-(--text-primary) transition-colors hover:border-primary hover:text-primary"
                             >
                                 <MapPin size={15} />
                                 {geoStatus === 'loading'
@@ -547,12 +547,12 @@ export function RegisterForm({ onSwitch }: { readonly onSwitch?: () => void }) {
                             </FormField>
                         </div>
                         {geoStatus === 'success' && (
-                            <p className="-mt-2 text-xs text-[var(--success,#16a34a)]">
+                            <p className="-mt-2 text-xs text-(--success,#16a34a)">
                                 Location captured. It’ll be saved as your HQ.
                             </p>
                         )}
                         {geoStatus === 'error' && (
-                            <p className="-mt-2 text-xs text-[var(--danger)]">
+                            <p className="-mt-2 text-xs text-danger">
                                 Couldn’t get your location — enter the address
                                 manually instead.
                             </p>
@@ -579,7 +579,7 @@ export function RegisterForm({ onSwitch }: { readonly onSwitch?: () => void }) {
                         <button
                             type="button"
                             onClick={() => setStepIndex(3)}
-                            className="w-full text-center text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--primary)]"
+                            className="w-full text-center text-sm font-medium text-(--text-secondary) hover:text-primary"
                         >
                             Skip for now
                         </button>
@@ -606,8 +606,8 @@ export function RegisterForm({ onSwitch }: { readonly onSwitch?: () => void }) {
                                             className={cn(
                                                 'rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors',
                                                 active
-                                                    ? 'border-[var(--primary)] bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-[var(--primary)]'
-                                                    : 'border-[var(--border)] text-[var(--text-secondary)] hover:border-[color-mix(in_srgb,var(--primary)_45%,var(--border))]',
+                                                    ? 'border-primary bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-primary'
+                                                    : 'border-(--border) text-(--text-secondary) hover:border-[color-mix(in_srgb,var(--primary)_45%,var(--border))]',
                                             )}
                                         >
                                             {CATEGORY_LABELS[cat]}
@@ -718,7 +718,7 @@ export function RegisterForm({ onSwitch }: { readonly onSwitch?: () => void }) {
                                 setValue('requestSubject', '');
                                 handleSubmit(finish)();
                             }}
-                            className="w-full text-center text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--primary)] disabled:opacity-50"
+                            className="w-full text-center text-sm font-medium text-(--text-secondary) hover:text-primary disabled:opacity-50"
                         >
                             Skip &amp; finish
                         </button>
@@ -726,20 +726,20 @@ export function RegisterForm({ onSwitch }: { readonly onSwitch?: () => void }) {
                 )}
             </form>
 
-            <p className="text-center text-sm text-[var(--text-secondary)]">
+            <p className="text-center text-sm text-(--text-secondary)">
                 Already have an account?{' '}
                 {onSwitch ? (
                     <button
                         type="button"
                         onClick={onSwitch}
-                        className="font-medium text-[var(--primary)] hover:underline"
+                        className="font-medium text-primary hover:underline"
                     >
                         Sign in
                     </button>
                 ) : (
                     <Link
                         href="/login"
-                        className="font-medium text-[var(--primary)] hover:underline"
+                        className="font-medium text-primary hover:underline"
                     >
                         Sign in
                     </Link>

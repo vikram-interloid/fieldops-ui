@@ -185,8 +185,8 @@ export function WorkOrderFormDialog({
                                     className={cn(
                                         'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-colors',
                                         step >= s.n
-                                            ? 'bg-[var(--primary)] text-white'
-                                            : 'bg-[color-mix(in_srgb,var(--text-secondary)_15%,transparent)] text-[var(--text-secondary)]',
+                                            ? 'bg-primary text-white'
+                                            : 'bg-[color-mix(in_srgb,var(--text-secondary)_15%,transparent)] text-(--text-secondary)',
                                     )}
                                 >
                                     {s.n}
@@ -195,8 +195,8 @@ export function WorkOrderFormDialog({
                                     className={cn(
                                         'text-sm',
                                         step === s.n
-                                            ? 'font-medium text-[var(--text-primary)]'
-                                            : 'text-[var(--text-secondary)]',
+                                            ? 'font-medium text-(--text-primary)'
+                                            : 'text-(--text-secondary)',
                                     )}
                                 >
                                     {s.label}
@@ -206,7 +206,7 @@ export function WorkOrderFormDialog({
                                         className={cn(
                                             'h-0.5 w-8 rounded transition-colors',
                                             step > s.n
-                                                ? 'bg-[var(--primary)]'
+                                                ? 'bg-primary'
                                                 : 'bg-[color-mix(in_srgb,var(--text-secondary)_15%,transparent)]',
                                         )}
                                     />

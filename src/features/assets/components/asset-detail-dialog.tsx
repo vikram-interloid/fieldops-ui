@@ -34,13 +34,13 @@ function healthColor(health: number) {
     return 'var(--danger)';
 }
 
-function Spec({ label, value }: { label: string; value?: string | number }) {
+function Spec({ label, value }: Readonly<{ label: string; value?: string | number }>) {
     return (
         <div>
-            <p className="text-xs uppercase tracking-wide text-[var(--text-secondary)]">
+            <p className="text-xs uppercase tracking-wide text-(--text-secondary)">
                 {label}
             </p>
-            <p className="mt-0.5 text-sm font-medium text-[var(--text-primary)]">
+            <p className="mt-0.5 text-sm font-medium text-(--text-primary)">
                 {value != null && value !== '' ? value : '—'}
             </p>
         </div>
@@ -95,7 +95,7 @@ export function AssetDetailDialog({
                             className="absolute inset-0 h-full w-full"
                         />
                         {/* scrim so the overlaid text stays legible on any photo */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                        <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/20 to-transparent" />
                         <div className="relative">
                             <Badge variant={statusVariant[asset.status]}>
                                 {asset.status}
@@ -112,14 +112,14 @@ export function AssetDetailDialog({
                     {/* Health */}
                     <div>
                         <div className="mb-1.5 flex items-center justify-between text-sm">
-                            <span className="font-medium text-[var(--text-primary)]">
+                            <span className="font-medium text-(--text-primary)">
                                 Health
                             </span>
-                            <span className="text-[var(--text-secondary)]">
+                            <span className="text-(--text-secondary)">
                                 {asset.health}%
                             </span>
                         </div>
-                        <div className="h-2.5 w-full rounded-full bg-[var(--background)]">
+                        <div className="h-2.5 w-full rounded-full bg-background">
                             <div
                                 className="h-2.5 rounded-full transition-all"
                                 style={{
@@ -131,35 +131,35 @@ export function AssetDetailDialog({
                     </div>
 
                     {/* Place hierarchy */}
-                    <div className="rounded-xl border border-[var(--border)] p-4">
-                        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+                    <div className="rounded-xl border border-(--border) p-4">
+                        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-(--text-secondary)">
                             Installed Location
                         </p>
                         <div className="space-y-3">
                             <div className="flex items-center gap-3">
-                                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]">
+                                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary">
                                     <Building2 size={16} />
                                 </span>
                                 <div>
-                                    <p className="text-sm font-medium text-[var(--text-primary)]">
+                                    <p className="text-sm font-medium text-(--text-primary)">
                                         {asset.customer}
                                     </p>
-                                    <p className="text-xs text-[var(--text-secondary)]">
+                                    <p className="text-xs text-(--text-secondary)">
                                         Customer
                                     </p>
                                 </div>
                             </div>
 
                             {location && (
-                                <div className="flex items-center gap-3 border-l border-dashed border-[var(--border)] pl-3.5 ml-4">
-                                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]">
+                                <div className="flex items-center gap-3 border-l border-dashed border-(--border) pl-3.5 ml-4">
+                                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary">
                                         <MapPin size={16} />
                                     </span>
                                     <div>
-                                        <p className="text-sm font-medium text-[var(--text-primary)]">
+                                        <p className="text-sm font-medium text-(--text-primary)">
                                             {location.name}
                                         </p>
-                                        <p className="text-xs text-[var(--text-secondary)]">
+                                        <p className="text-xs text-(--text-secondary)">
                                             {location.address}, {location.city}
                                         </p>
                                     </div>
@@ -167,15 +167,15 @@ export function AssetDetailDialog({
                             )}
 
                             {deliveryPoint && (
-                                <div className="flex items-center gap-3 border-l border-dashed border-[var(--border)] pl-3.5 ml-4">
-                                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]">
+                                <div className="flex items-center gap-3 border-l border-dashed border-(--border) pl-3.5 ml-4">
+                                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary">
                                         <Navigation size={16} />
                                     </span>
                                     <div>
-                                        <p className="text-sm font-medium text-[var(--text-primary)]">
+                                        <p className="text-sm font-medium text-(--text-primary)">
                                             {deliveryPoint.name}
                                         </p>
-                                        <p className="text-xs text-[var(--text-secondary)]">
+                                        <p className="text-xs text-(--text-secondary)">
                                             Delivery Point
                                         </p>
                                     </div>
@@ -183,7 +183,7 @@ export function AssetDetailDialog({
                             )}
 
                             {!location && (
-                                <p className="text-sm text-[var(--text-secondary)]">
+                                <p className="text-sm text-(--text-secondary)">
                                     No specific location assigned.
                                 </p>
                             )}
@@ -202,10 +202,10 @@ export function AssetDetailDialog({
 
                     {asset.notes && (
                         <div>
-                            <p className="text-xs uppercase tracking-wide text-[var(--text-secondary)]">
+                            <p className="text-xs uppercase tracking-wide text-(--text-secondary)">
                                 Notes
                             </p>
-                            <p className="mt-1 text-sm text-[var(--text-primary)]">
+                            <p className="mt-1 text-sm text-(--text-primary)">
                                 {asset.notes}
                             </p>
                         </div>
@@ -213,11 +213,11 @@ export function AssetDetailDialog({
 
                     {/* Related work orders */}
                     <div>
-                        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+                        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-(--text-secondary)">
                             Related Work Orders ({relatedOrders.length})
                         </p>
                         {relatedOrders.length === 0 ? (
-                            <p className="text-sm text-[var(--text-secondary)]">
+                            <p className="text-sm text-(--text-secondary)">
                                 No work orders for this customer.
                             </p>
                         ) : (
@@ -225,9 +225,9 @@ export function AssetDetailDialog({
                                 {relatedOrders.slice(0, 5).map((wo) => (
                                     <div
                                         key={wo.id}
-                                        className="flex items-center justify-between rounded-lg border border-[var(--border)] px-3 py-2 text-sm"
+                                        className="flex items-center justify-between rounded-lg border border-(--border) px-3 py-2 text-sm"
                                     >
-                                        <span className="font-medium text-[var(--text-primary)]">
+                                        <span className="font-medium text-(--text-primary)">
                                             {wo.id}
                                         </span>
                                         <div className="flex items-center gap-2">
