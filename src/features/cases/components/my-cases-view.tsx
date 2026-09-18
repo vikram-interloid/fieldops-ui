@@ -1,6 +1,8 @@
 'use client';
 
+import { Pencil } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { priorityVariant } from '@/features/work-orders/lib/badges';
@@ -9,6 +11,7 @@ import { useAuthStore } from '@/store/auth-store';
 import { useCasesStore } from '@/store/cases-store';
 
 import { caseStatusVariant } from '../lib/badges';
+import { EditCaseDrawer } from './edit-case-drawer';
 
 export function MyCasesView() {
     const mounted = useMounted();
@@ -67,7 +70,7 @@ export function MyCasesView() {
                                         {c.description}
                                     </p>
                                 </div>
-                                <div className="flex flex-col items-end gap-2">
+                                <div className="flex flex-col items-end gap-2 shrink-0">
                                     <Badge variant={caseStatusVariant[c.status]}>
                                         {c.status}
                                     </Badge>
@@ -79,6 +82,20 @@ export function MyCasesView() {
                                     <span className="text-xs text-[var(--text-secondary)]">
                                         {c.createdAt}
                                     </span>
+                                    {c.status !== 'Converted' && c.status !== 'Rejected' && (
+                                        <EditCaseDrawer
+                                            caseItem={c}
+                                            trigger={
+                                                <Button
+                                                    size="sm"
+                                                    variant="outline"
+                                                    leftIcon={<Pencil size={13} />}
+                                                >
+                                                    Edit
+                                                </Button>
+                                            }
+                                        />
+                                    )}
                                 </div>
                             </div>
                         </Card>

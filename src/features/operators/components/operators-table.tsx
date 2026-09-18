@@ -16,6 +16,7 @@ import {
     type ServiceCategory,
 } from '../data/operators';
 import { OperatorFormDialog } from './operator-form-dialog';
+import { EditOperatorDrawer } from './edit-operator-drawer';
 
 export function OperatorsTable() {
     const items = useOperatorsStore((s) => s.items);
@@ -32,8 +33,8 @@ export function OperatorsTable() {
         () => [
             {
                 accessorKey: 'name',
-                header: 'Operator',
-                meta: { filterVariant: 'text', filterLabel: 'Operator' },
+                header: 'name',
+                meta: { filterVariant: 'text', filterLabel: 'Name' },
                 cell: ({ row }) => (
                     <span className="font-medium text-[var(--text-primary)]">
                         {row.original.name}
@@ -42,8 +43,8 @@ export function OperatorsTable() {
             },
             {
                 id: 'categories',
-                header: 'Categories',
-                meta: { columnLabel: 'Categories' },
+                header: 'categories',
+                meta: { columnLabel: 'categories' },
                 cell: ({ row }) => (
                     <div className="flex flex-wrap gap-1">
                         {row.original.categories.map((c) => (
@@ -56,8 +57,8 @@ export function OperatorsTable() {
             },
             {
                 id: 'coverage',
-                header: 'Coverage',
-                meta: { columnLabel: 'Coverage' },
+                header: 'coverage',
+                meta: { columnLabel: 'coverage' },
                 cell: ({ row }) => (
                     <span className="text-[var(--text-secondary)]">
                         {row.original.serviceAreas.length} area
@@ -67,7 +68,7 @@ export function OperatorsTable() {
             },
             {
                 accessorKey: 'region',
-                header: 'Region',
+                header: 'region',
                 meta: { filterVariant: 'text', filterLabel: 'Region' },
                 cell: ({ getValue }) => (
                     <span className="text-[var(--text-secondary)]">
@@ -77,7 +78,7 @@ export function OperatorsTable() {
             },
             {
                 accessorKey: 'status',
-                header: 'Status',
+                header: 'status',
                 meta: {
                     filterVariant: 'enum',
                     filterLabel: 'Status',
@@ -96,7 +97,7 @@ export function OperatorsTable() {
             },
             {
                 accessorKey: 'rating',
-                header: 'Rating',
+                header: 'rating',
                 cell: ({ getValue }) => (
                     <span className="text-[var(--text-secondary)]">
                         {getValue<number>()?.toFixed(1) ?? '—'}
@@ -109,7 +110,7 @@ export function OperatorsTable() {
                 enableSorting: false,
                 meta: { columnLabel: 'Actions' },
                 cell: ({ row }) => (
-                    <OperatorFormDialog
+                    <EditOperatorDrawer
                         operator={row.original}
                         trigger={
                             <Button 

@@ -48,27 +48,32 @@ export function AssetsTable() {
         () => [
             {
                 accessorKey: 'name',
-                header: 'Asset',
-                meta: { filterVariant: 'text', filterLabel: 'Asset' },
+                header: 'name',
+                meta: { filterVariant: 'text', filterLabel: 'Name' },
                 cell: ({ row }) => (
                     <AssetDetailDialog
                         asset={row.original}
                         trigger={
-                            <button className="block text-left">
-                                <span className="block font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--primary)] hover:underline">
-                                    {row.original.name}
-                                </span>
-                                <span className="block text-xs text-[var(--text-secondary)]">
-                                    {row.original.category ?? '—'}
-                                </span>
+                            <button className="text-left font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--primary)] hover:underline truncate block">
+                                {row.original.name}
                             </button>
                         }
                     />
                 ),
             },
             {
+                accessorKey: 'category',
+                header: 'category',
+                meta: { filterVariant: 'text', filterLabel: 'Category' },
+                cell: ({ getValue }) => (
+                    <span className="text-[var(--text-secondary)]">
+                        {getValue<string>() ?? '—'}
+                    </span>
+                ),
+            },
+            {
                 accessorKey: 'serial',
-                header: 'Serial No.',
+                header: 'serial_no',
                 meta: { filterVariant: 'text', filterLabel: 'Serial No.' },
                 cell: ({ getValue }) => (
                     <span className="text-[var(--text-secondary)]">
@@ -78,11 +83,11 @@ export function AssetsTable() {
             },
             {
                 accessorKey: 'customer',
-                header: 'Customer',
+                header: 'customer',
                 meta: {
                     filterVariant: 'enum',
                     filterLabel: 'Customer',
-                    columnLabel: 'Customer',
+                    columnLabel: 'customer',
                 },
                 cell: ({ row }) => (
                     <CustomerLink name={row.original.customer} />
@@ -90,11 +95,11 @@ export function AssetsTable() {
             },
             {
                 accessorKey: 'health',
-                header: 'Health',
+                header: 'health',
                 meta: { filterVariant: 'number', filterLabel: 'Health' },
                 cell: ({ row }) => (
                     <div className="flex items-center gap-2">
-                        <div className="h-2 w-24 rounded-full bg-[var(--background)]">
+                        <div className="h-2 w-20 rounded-full bg-[var(--background)]">
                             <div
                                 className="h-2 rounded-full transition-all"
                                 style={{
@@ -113,7 +118,7 @@ export function AssetsTable() {
             },
             {
                 accessorKey: 'warranty',
-                header: 'Warranty',
+                header: 'warranty',
                 meta: {
                     filterVariant: 'enum',
                     filterLabel: 'Warranty',
@@ -127,7 +132,7 @@ export function AssetsTable() {
             },
             {
                 accessorKey: 'status',
-                header: 'Status',
+                header: 'status',
                 meta: {
                     filterVariant: 'enum',
                     filterLabel: 'Status',
@@ -237,13 +242,13 @@ export function AssetsTable() {
             }
             exportFileName="assets.csv"
             exportColumns={[
-                { key: 'name', label: 'Asset' },
-                { key: 'category', label: 'Category' },
-                { key: 'serial', label: 'Serial' },
-                { key: 'customer', label: 'Customer' },
-                { key: 'health', label: 'Health' },
-                { key: 'warranty', label: 'Warranty' },
-                { key: 'status', label: 'Status' },
+                { key: 'name', label: 'name' },
+                { key: 'category', label: 'category' },
+                { key: 'serial', label: 'serial_no' },
+                { key: 'customer', label: 'customer' },
+                { key: 'health', label: 'health' },
+                { key: 'warranty', label: 'warranty' },
+                { key: 'status', label: 'status' },
             ]}
             actions={
                 canManage ? (

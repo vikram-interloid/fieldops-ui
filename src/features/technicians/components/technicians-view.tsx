@@ -51,13 +51,15 @@ const TABLE_VIEWS: SavedView[] = GRID_VIEWS.map((v) =>
           },
 );
 
+import { ViewToggle } from '@/components/ui/view-toggle';
+
 export function TechniciansView() {
     const mounted = useMounted();
     const items = useTechniciansStore((s) => s.items);
     const loading = useTechniciansStore((s) => s.loading);
     const remove = useTechniciansStore((s) => s.remove);
 
-    const [layout, setLayout] = useState<'grid' | 'table'>('grid');
+    const [layout, setLayout] = useState<'table' | 'grid'>('table');
     const [search, setSearch] = useState('');
     const [statuses, setStatuses] = useState<TechnicianStatus[]>([]);
 
@@ -81,27 +83,32 @@ export function TechniciansView() {
         () => [
             {
                 accessorKey: 'name',
-                header: 'Name',
+                header: 'name',
                 meta: { filterVariant: 'text', filterLabel: 'Name' },
                 cell: ({ row }) => (
-                    <div className="min-w-0">
-                        <div className="font-medium text-[var(--text-primary)]">
-                            {row.original.name}
-                        </div>
-                        <div className="truncate text-xs text-[var(--text-secondary)]">
-                            {row.original.role}
-                        </div>
-                    </div>
+                    <span className="font-medium text-[var(--text-primary)] truncate block">
+                        {row.original.name}
+                    </span>
+                ),
+            },
+            {
+                accessorKey: 'role',
+                header: 'role',
+                meta: { filterVariant: 'text', filterLabel: 'Role' },
+                cell: ({ getValue }) => (
+                    <span className="text-[var(--text-secondary)]">
+                        {getValue<string>() || '—'}
+                    </span>
                 ),
             },
             {
                 accessorKey: 'status',
-                header: 'Status',
+                header: 'status',
                 meta: {
                     filterVariant: 'enum',
                     filterLabel: 'Status',
                     filterOptions: ['Available', 'On Job', 'Off Duty'],
-                    columnLabel: 'Status',
+                    columnLabel: 'status',
                 },
                 cell: ({ row }) => (
                     <Badge dot variant={statusVariant[row.original.status]}>
@@ -111,7 +118,7 @@ export function TechniciansView() {
             },
             {
                 accessorKey: 'department',
-                header: 'Department',
+                header: 'department',
                 meta: { filterVariant: 'text', filterLabel: 'Department' },
                 cell: ({ getValue }) => (
                     <span className="text-[var(--text-secondary)]">
@@ -121,7 +128,7 @@ export function TechniciansView() {
             },
             {
                 accessorKey: 'region',
-                header: 'Region',
+                header: 'region',
                 meta: { filterVariant: 'text', filterLabel: 'Region' },
                 cell: ({ getValue }) => (
                     <span className="text-[var(--text-secondary)]">
@@ -131,12 +138,12 @@ export function TechniciansView() {
             },
             {
                 accessorKey: 'rating',
-                header: 'Rating',
+                header: 'rating',
                 cell: ({ getValue }) => getValue<number>().toFixed(1),
             },
             {
                 accessorKey: 'activeJobs',
-                header: 'Active Jobs',
+                header: 'active_jobs',
             },
             {
                 id: 'actions',
@@ -162,42 +169,24 @@ export function TechniciansView() {
     );
 
     const layoutToggle = (
-        <div className="inline-flex rounded-lg border border-[var(--border)] p-0.5">
-            {(
-                [
-                    { key: 'grid', icon: LayoutGrid, label: 'Grid' },
-                    { key: 'table', icon: Table2, label: 'Table' },
-                ] as const
-            ).map((opt) => {
-                const active = layout === opt.key;
-                return (
-                    <button
-                        key={opt.key}
-                        type="button"
-                        onClick={() => setLayout(opt.key)}
-                        aria-label={`${opt.label} view`}
-                        className={cn(
-                            'flex h-8 w-8 items-center justify-center rounded-md transition-colors',
-                            active
-                                ? 'bg-[var(--primary)] text-white'
-                                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
-                        )}
-                    >
-                        <opt.icon size={16} />
-                    </button>
-                );
-            })}
-        </div>
+        <ViewToggle
+            value={layout}
+            onChange={setLayout}
+            options={[
+                { value: 'table', label: 'Table', icon: Table2 },
+                { value: 'grid', label: 'Grid', icon: LayoutGrid },
+            ]}
+        />
     );
 
     return (
         <div className="space-y-4">
-            {/* Grid-mode toolbar (table mode uses the DataTable's own bar) */}
+            {/* Grid-mode toolbar (styled identically to DataTableToolbar) */}
             {layout === 'grid' && (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2">
-                    <div className="flex min-h-8 flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 shadow-xs">
+                    <div className="flex flex-wrap items-center gap-2">
                         {addButton}
-                        <span className="mx-1 hidden h-6 w-px bg-[var(--border)] sm:block" />
+                        <span className="mx-1 hidden h-5 w-px bg-[var(--border)] sm:block" />
                         <FilterViews
                             viewsKey="technicians-grid"
                             defaults={GRID_VIEWS}
@@ -208,21 +197,18 @@ export function TechniciansView() {
                             }
                         />
                     </div>
-                    <div className="flex items-center gap-2">
-                        {/* Grey outer shell with a white search bar inside */}
-                        <div className="flex items-center rounded-xl bg-[var(--surface-secondary)] p-1 transition-shadow focus-within:ring-2 focus-within:ring-[color-mix(in_srgb,var(--primary)_30%,transparent)]">
-                            <div className="relative flex h-8 w-full items-center rounded-lg border border-[var(--field-border)] bg-[var(--surface)] px-2.5 shadow-sm sm:w-64">
-                                <Search
-                                    size={15}
-                                    className="shrink-0 text-[var(--text-secondary)]"
-                                />
-                                <input
-                                    value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
-                                    placeholder="Search technicians..."
-                                    className="h-full w-full bg-transparent pl-2 text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-secondary)]"
-                                />
-                            </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <div className="group relative flex h-8.5 w-full items-center rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 shadow-xs sm:w-64 transition-all duration-150 focus-within:border-[var(--primary)] focus-within:ring-2 focus-within:ring-[var(--primary-soft)]">
+                            <Search
+                                size={14}
+                                className="shrink-0 text-[var(--text-muted)] transition-colors group-focus-within:text-[var(--primary)]"
+                            />
+                            <input
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                placeholder="Search technicians..."
+                                className="h-full w-full bg-transparent pl-2 text-xs sm:text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
+                            />
                         </div>
                         {loading && items.length > 0 && (
                             <Spinner size={16} label="Refreshing…" />
@@ -249,13 +235,13 @@ export function TechniciansView() {
                     }
                     exportFileName="technicians.csv"
                     exportColumns={[
-                        { key: 'name', label: 'Name' },
-                        { key: 'role', label: 'Role' },
-                        { key: 'status', label: 'Status' },
-                        { key: 'department', label: 'Department' },
-                        { key: 'region', label: 'Region' },
-                        { key: 'rating', label: 'Rating' },
-                        { key: 'activeJobs', label: 'Active Jobs' },
+                        { key: 'name', label: 'name' },
+                        { key: 'role', label: 'role' },
+                        { key: 'status', label: 'status' },
+                        { key: 'department', label: 'department' },
+                        { key: 'region', label: 'region' },
+                        { key: 'rating', label: 'rating' },
+                        { key: 'activeJobs', label: 'active_jobs' },
                     ]}
                     toolbarEnd={
                         <>

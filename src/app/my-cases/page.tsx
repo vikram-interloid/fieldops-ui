@@ -23,8 +23,9 @@ export default function MyCasesPage() {
                         <CaseFormDialog
                             customerName={customerName}
                             trigger={
-                                <Button>
-                                    <Plus size={16} />
+                                <Button
+                                    leftIcon={<Plus size={16} />}
+                                >
                                     Raise a Case
                                 </Button>
                             }

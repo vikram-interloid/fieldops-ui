@@ -34,11 +34,11 @@ const stockVariant: Record<StockStatus, BadgeVariant> = {
 const columns: ColumnDef<Part>[] = [
     {
         accessorKey: 'name',
-        header: 'Part',
+        header: 'name',
         meta: {
             filterVariant: 'text',
             filterLabel: 'Part',
-            columnLabel: 'Part',
+            columnLabel: 'name',
         },
         cell: ({ getValue }) => (
             <span className="font-medium text-[var(--text-primary)]">
@@ -48,11 +48,11 @@ const columns: ColumnDef<Part>[] = [
     },
     {
         accessorKey: 'sku',
-        header: 'SKU',
+        header: 'sku',
         meta: {
             filterVariant: 'text',
             filterLabel: 'SKU',
-            columnLabel: 'SKU',
+            columnLabel: 'sku',
         },
         cell: ({ getValue }) => (
             <span className="text-[var(--text-secondary)]">
@@ -62,11 +62,11 @@ const columns: ColumnDef<Part>[] = [
     },
     {
         accessorKey: 'category',
-        header: 'Category',
+        header: 'category',
         meta: {
             filterVariant: 'enum',
             filterLabel: 'Category',
-            columnLabel: 'Category',
+            columnLabel: 'category',
             filterOptions: PART_CATEGORIES,
         },
         cell: ({ getValue }) => (
@@ -77,11 +77,11 @@ const columns: ColumnDef<Part>[] = [
     },
     {
         accessorKey: 'location',
-        header: 'Location',
+        header: 'location',
         meta: {
             filterVariant: 'text',
             filterLabel: 'Location',
-            columnLabel: 'Location',
+            columnLabel: 'location',
         },
         cell: ({ getValue }) => (
             <span className="text-[var(--text-secondary)]">
@@ -91,20 +91,20 @@ const columns: ColumnDef<Part>[] = [
     },
     {
         accessorKey: 'quantity',
-        header: 'Qty',
+        header: 'quantity',
         meta: {
             filterVariant: 'number',
             filterLabel: 'Quantity',
-            columnLabel: 'Quantity',
+            columnLabel: 'quantity',
         },
     },
     {
         accessorKey: 'unitPrice',
-        header: 'Unit Price',
+        header: 'unit_price',
         meta: {
             filterVariant: 'number',
             filterLabel: 'Unit Price',
-            columnLabel: 'Unit Price',
+            columnLabel: 'unit_price',
         },
         cell: ({ getValue }) => (
             <span className="text-[var(--text-secondary)]">
@@ -114,12 +114,12 @@ const columns: ColumnDef<Part>[] = [
     },
     {
         id: 'stock',
-        header: 'Stock',
+        header: 'stock_status',
         accessorFn: (p) => stockStatus(p),
         meta: {
             filterVariant: 'enum',
             filterLabel: 'Stock',
-            columnLabel: 'Stock',
+            columnLabel: 'stock_status',
             filterOptions: STOCK_STATUSES,
         },
         cell: ({ getValue }) => {
@@ -159,13 +159,13 @@ export function InventoryTable() {
             }
             exportFileName="inventory.csv"
             exportColumns={[
-                { key: 'name', label: 'Part' },
-                { key: 'sku', label: 'SKU' },
-                { key: 'category', label: 'Category' },
-                { key: 'location', label: 'Location' },
-                { key: 'quantity', label: 'Quantity' },
-                { key: 'reorderLevel', label: 'Reorder Level' },
-                { key: 'unitPrice', label: 'Unit Price' },
+                { key: 'name', label: 'name' },
+                { key: 'sku', label: 'sku' },
+                { key: 'category', label: 'category' },
+                { key: 'location', label: 'location' },
+                { key: 'quantity', label: 'quantity' },
+                { key: 'reorderLevel', label: 'reorder_level' },
+                { key: 'unitPrice', label: 'unit_price' },
             ]}
             actions={
                 canManage ? (

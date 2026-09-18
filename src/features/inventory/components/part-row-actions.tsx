@@ -14,7 +14,7 @@ import {
 import { useInventoryStore } from '@/store/inventory-store';
 
 import type { Part } from '../data/inventory';
-import { PartFormDialog } from './part-form-dialog';
+import { EditPartDrawer } from './edit-part-drawer';
 
 export function PartRowActions({ part }: { part: Part }) {
     const [editOpen, setEditOpen] = useState(false);
@@ -72,7 +72,7 @@ export function PartRowActions({ part }: { part: Part }) {
                 </DropdownMenuContent>
             </DropdownMenu>
 
-            <PartFormDialog
+            <EditPartDrawer
                 part={part}
                 open={editOpen}
                 onOpenChange={setEditOpen}

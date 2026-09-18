@@ -51,7 +51,9 @@ const WORK_ORDER_VIEWS: SavedView[] = [
 const DEFAULT_WORK_ORDER_FILTERS =
     WORK_ORDER_VIEWS[1].value as ColumnFiltersState;
 
-export function WorkOrdersTable() {
+export function WorkOrdersTable({
+    toolbarEnd,
+}: Readonly<{ toolbarEnd?: React.ReactNode }> = {}) {
     const mounted = useMounted();
     const items = useWorkOrdersStore((s) => s.items);
     const loading = useWorkOrdersStore((s) => s.loading);
@@ -76,8 +78,8 @@ export function WorkOrdersTable() {
         return [
             {
                 accessorKey: 'workOrderNo',
-                header: 'Workorder',
-                meta: { filterVariant: 'text', filterLabel: 'WO #' },
+                header: 'work_order_no',
+                meta: { filterVariant: 'text', filterLabel: 'Work Order No.' },
                 cell: ({ getValue }) => (
                     <span className="font-medium text-[var(--text-primary)]">
                         {getValue<string>()}
@@ -86,7 +88,7 @@ export function WorkOrdersTable() {
             },
             {
                 accessorKey: 'customer',
-                header: 'Customer',
+                header: 'customer',
                 meta: { filterVariant: 'text', filterLabel: 'Customer' },
                 cell: ({ row }) => (
                     <CustomerLink name={row.original.customer} />
@@ -94,7 +96,7 @@ export function WorkOrdersTable() {
             },
             {
                 accessorKey: 'serviceType',
-                header: 'Service Type',
+                header: 'service_type',
                 meta: {
                     filterVariant: 'enum',
                     filterLabel: 'Service Type',
@@ -108,7 +110,7 @@ export function WorkOrdersTable() {
             },
             {
                 accessorKey: 'priority',
-                header: 'Priority',
+                header: 'priority',
                 meta: {
                     filterVariant: 'enum',
                     filterLabel: 'Priority',
@@ -122,7 +124,7 @@ export function WorkOrdersTable() {
             },
             {
                 accessorKey: 'technician',
-                header: 'Technician',
+                header: 'technician',
                 meta: { filterVariant: 'text', filterLabel: 'Technician' },
                 cell: ({ getValue }) => (
                     <span className="text-[var(--text-secondary)]">
@@ -132,7 +134,7 @@ export function WorkOrdersTable() {
             },
             {
                 accessorKey: 'status',
-                header: 'Status',
+                header: 'status',
                 meta: {
                     filterVariant: 'enum',
                     filterLabel: 'Status',
@@ -146,8 +148,8 @@ export function WorkOrdersTable() {
             },
             {
                 accessorKey: 'due',
-                header: 'SLA Due',
-                meta: { filterVariant: 'date', filterLabel: 'SLA Due' },
+                header: 'due_date',
+                meta: { filterVariant: 'date', filterLabel: 'Due Date' },
                 cell: ({ getValue }) => (
                     <span className="text-[var(--text-secondary)]">
                         {getValue<string>()}
@@ -156,26 +158,26 @@ export function WorkOrdersTable() {
             },
             {
                 id: 'slaRisk',
-                header: 'SLA Risk',
+                header: 'sla_risk',
                 accessorFn: (wo) => SLA_RISK_LABEL[slaRisk(wo, now).tier],
                 meta: {
                     filterVariant: 'enum',
                     filterLabel: 'SLA Risk',
                     filterOptions: SLA_RISK_ORDER.map((t) => SLA_RISK_LABEL[t]),
-                    columnLabel: 'SLA Risk',
+                    columnLabel: 'sla_risk',
                 },
                 // Sort by urgency (rank), not the label alphabetically.
                 sortingFn: (a, b) =>
                     slaRisk(a.original, now).rank - slaRisk(b.original, now).rank,
                 cell: ({ row }) => (
-                    <SlaRiskChip risk={slaRisk(row.original, now)} showTime />
+                    <SlaRiskChip risk={slaRisk(row.original, now)} />
                 ),
             },
             {
                 id: 'slaTimer',
-                header: 'SLA',
+                header: 'sla_timer',
                 enableSorting: false,
-                meta: { columnLabel: 'SLA' },
+                meta: { columnLabel: 'sla_timer' },
                 cell: ({ row }) => <SlaTimer workOrder={row.original} />,
             },
             {
@@ -289,13 +291,13 @@ export function WorkOrdersTable() {
             onDeleteSelected={(rows) => rows.forEach((r) => remove(r.id))}
             exportFileName="work-orders.csv"
             exportColumns={[
-                { key: 'id', label: 'WO #' },
-                { key: 'customer', label: 'Customer' },
-                { key: 'serviceType', label: 'Service Type' },
-                { key: 'priority', label: 'Priority' },
-                { key: 'technician', label: 'Technician' },
-                { key: 'status', label: 'Status' },
-                { key: 'due', label: 'SLA Due' },
+                { key: 'workOrderNo', label: 'work_order_no' },
+                { key: 'customer', label: 'customer' },
+                { key: 'serviceType', label: 'service_type' },
+                { key: 'priority', label: 'priority' },
+                { key: 'technician', label: 'technician' },
+                { key: 'status', label: 'status' },
+                { key: 'due', label: 'due_date' },
             ]}
             actions={
                 <WorkOrderFormDialog
@@ -310,6 +312,7 @@ export function WorkOrdersTable() {
                 />
             }
             emptyMessage="No work orders match your filters."
+            toolbarEnd={toolbarEnd}
         />
     );
 }

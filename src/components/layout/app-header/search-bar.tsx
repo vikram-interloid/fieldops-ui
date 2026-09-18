@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
     Search,
     ClipboardList,
@@ -10,6 +10,7 @@ import {
     Package,
     Truck,
     Loader2,
+    X,
     type LucideIcon,
 } from 'lucide-react';
 
@@ -34,12 +35,15 @@ const MAX_TOTAL = 10;
 
 export function SearchBar() {
     const router = useRouter();
+    const pathname = usePathname();
     const [query, setQuery] = useState('');
     const [debouncedQuery, setDebouncedQuery] = useState('');
     const [open, setOpen] = useState(false);
+    const [mobileOpen, setMobileOpen] = useState(false);
     const [active, setActive] = useState(0);
     const containerRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
+    const mobileInputRef = useRef<HTMLInputElement>(null);
 
     const workOrders = useWorkOrdersStore((s) => s.items);
     const customers = useCustomersStore((s) => s.items);
@@ -169,17 +173,27 @@ export function SearchBar() {
         return () => document.removeEventListener('mousedown', onDown);
     }, []);
 
+    // Auto-close on route change
+    useEffect(() => {
+        setMobileOpen(false);
+        setOpen(false);
+    }, [pathname]);
+
     const go = (href: string) => {
         router.push(href);
         setOpen(false);
+        setMobileOpen(false);
         setQuery('');
         inputRef.current?.blur();
+        mobileInputRef.current?.blur();
     };
 
     const onKeyDown = (e: React.KeyboardEvent) => {
         if (e.key === 'Escape') {
             setOpen(false);
+            setMobileOpen(false);
             inputRef.current?.blur();
+            mobileInputRef.current?.blur();
             return;
         }
         if (!results.length) return;
@@ -198,96 +212,214 @@ export function SearchBar() {
     const showDropdown = open && query.trim().length > 0;
 
     return (
-        <div
-            ref={containerRef}
-            className="relative hidden w-full max-w-md md:block"
-        >
-            {/* Grey outer shell with a white search bar inside */}
-            <div
-                className={cn(
-                    'flex items-center rounded-xl bg-[var(--surface-secondary)] p-1',
-                    'transition-shadow duration-200',
-                    'focus-within:ring-2 focus-within:ring-[color-mix(in_srgb,var(--primary)_30%,transparent)]',
-                )}
+        <>
+            {/* ── Mobile Search Trigger (md:hidden) ── */}
+            <button
+                type="button"
+                onClick={() => {
+                    setMobileOpen(true);
+                    setTimeout(() => mobileInputRef.current?.focus(), 50);
+                }}
+                aria-label="Search"
+                className="
+                    flex h-9 w-9 items-center justify-center rounded-xl
+                    text-[var(--text-secondary)] transition-colors
+                    hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)]
+                    md:hidden
+                "
             >
-                <div className="flex h-9 w-full items-center gap-2 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] px-3 shadow-sm">
-                    <Search size={16} className="shrink-0 text-[var(--text-secondary)]" />
-                    <input
-                        ref={inputRef}
-                        value={query}
-                        onChange={(e) => {
-                            setQuery(e.target.value);
-                            setOpen(true);
-                        }}
-                        onFocus={() => setOpen(true)}
-                        onKeyDown={onKeyDown}
-                        placeholder="Search work orders, customers, assets..."
-                        className="h-full w-full bg-transparent text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-secondary)]"
-                    />
-                    {searching ? (
-                        <Loader2
-                            size={15}
-                            className="shrink-0 animate-spin text-[var(--text-secondary)]"
-                        />
-                    ) : (
-                        <kbd className="hidden shrink-0 items-center rounded-md bg-[var(--surface-secondary)] px-1.5 text-[10px] font-medium text-[var(--text-secondary)] lg:inline-flex">
-                            ⌘K
-                        </kbd>
-                    )}
-                </div>
-            </div>
+                <Search size={18} />
+            </button>
 
-            {/* Results dropdown */}
-            {showDropdown && (
-                <div className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-xl">
-                    {searching ? (
-                        <div className="flex items-center justify-center gap-2 px-4 py-6 text-sm text-[var(--text-secondary)]">
-                            <Loader2 size={16} className="animate-spin" />
-                            Searching…
-                        </div>
-                    ) : results.length === 0 ? (
-                        <p className="px-4 py-6 text-center text-sm text-[var(--text-secondary)]">
-                            No results for “{debouncedQuery.trim() || query.trim()}”.
-                        </p>
-                    ) : (
-                        <ul className="max-h-80 overflow-y-auto py-1">
-                            {results.map((r, i) => {
-                                const Icon = r.icon;
-                                return (
-                                    <li key={r.id}>
-                                        <button
-                                            type="button"
-                                            onMouseEnter={() => setActive(i)}
-                                            onClick={() => go(r.href)}
-                                            className={cn(
-                                                'flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors',
-                                                i === active
-                                                    ? 'bg-[var(--surface-hover)]'
-                                                    : 'hover:bg-[var(--surface-hover)]',
-                                            )}
-                                        >
-                                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-secondary)] text-[var(--text-secondary)]">
-                                                <Icon size={15} />
-                                            </span>
-                                            <span className="min-w-0 flex-1">
-                                                <span className="block truncate text-sm font-medium text-[var(--text-primary)]">
-                                                    {r.label}
+            {/* ── Mobile Search Fullscreen Overlay (md:hidden) ── */}
+            {mobileOpen && (
+                <div className="fixed inset-0 z-50 flex flex-col bg-[var(--surface)] md:hidden">
+                    <div className="flex h-14 shrink-0 items-center gap-2 border-b border-[var(--border)] px-3">
+                        <Search size={18} className="shrink-0 text-[var(--text-secondary)]" />
+                        <input
+                            ref={mobileInputRef}
+                            value={query}
+                            onChange={(e) => {
+                                setQuery(e.target.value);
+                                setOpen(true);
+                            }}
+                            onKeyDown={onKeyDown}
+                            placeholder="Search work orders, customers, assets..."
+                            className="h-full flex-1 bg-transparent text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-secondary)]"
+                        />
+                        {searching ? (
+                            <Loader2
+                                size={16}
+                                className="shrink-0 animate-spin text-[var(--text-secondary)]"
+                            />
+                        ) : query.trim() ? (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setQuery('');
+                                    mobileInputRef.current?.focus();
+                                }}
+                                className="p-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                            >
+                                <X size={15} />
+                            </button>
+                        ) : null}
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setMobileOpen(false);
+                                setQuery('');
+                                setOpen(false);
+                            }}
+                            className="rounded-lg px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)]"
+                        >
+                            Cancel
+                        </button>
+                    </div>
+
+                    {/* Mobile Results Container */}
+                    <div className="flex-1 overflow-y-auto p-2">
+                        {searching ? (
+                            <div className="flex items-center justify-center gap-2 px-4 py-8 text-sm text-[var(--text-secondary)]">
+                                <Loader2 size={16} className="animate-spin" />
+                                Searching…
+                            </div>
+                        ) : results.length === 0 && query.trim().length > 0 ? (
+                            <p className="px-4 py-8 text-center text-sm text-[var(--text-secondary)]">
+                                No results for “{debouncedQuery.trim() || query.trim()}”.
+                            </p>
+                        ) : (
+                            <ul className="divide-y divide-[var(--border-subtle)]">
+                                {results.map((r, i) => {
+                                    const Icon = r.icon;
+                                    return (
+                                        <li key={r.id}>
+                                            <button
+                                                type="button"
+                                                onClick={() => go(r.href)}
+                                                className={cn(
+                                                    'flex w-full items-center gap-3 px-3 py-3 text-left transition-colors',
+                                                    i === active
+                                                        ? 'bg-[var(--surface-hover)]'
+                                                        : 'hover:bg-[var(--surface-hover)]',
+                                                )}
+                                            >
+                                                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-secondary)] text-[var(--text-secondary)]">
+                                                    <Icon size={16} />
                                                 </span>
-                                                <span className="block truncate text-xs text-[var(--text-secondary)]">
-                                                    {r.sublabel}
+                                                <span className="min-w-0 flex-1">
+                                                    <span className="block truncate text-sm font-medium text-[var(--text-primary)]">
+                                                        {r.label}
+                                                    </span>
+                                                    <span className="block truncate text-xs text-[var(--text-secondary)]">
+                                                        {r.sublabel}
+                                                    </span>
                                                 </span>
-                                            </span>
-                                            <span className="shrink-0 rounded-md bg-[var(--surface-secondary)] px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-[var(--text-muted)]">
-                                                {r.type}
-                                            </span>
-                                        </button>
-                                    </li>
-                                );
-                            })}
-                        </ul>
-                    )}
+                                                <span className="shrink-0 rounded-md bg-[var(--surface-secondary)] px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-[var(--text-muted)]">
+                                                    {r.type}
+                                                </span>
+                                            </button>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        )}
+                    </div>
                 </div>
             )}
-        </div>
+
+            {/* ── Desktop Search Bar (hidden md:block) ── */}
+            <div
+                ref={containerRef}
+                className="relative hidden w-full max-w-md md:block"
+            >
+                {/* Grey outer shell with a white search bar inside */}
+                <div
+                    className={cn(
+                        'flex items-center rounded-xl bg-[var(--surface-secondary)] p-1',
+                        'transition-shadow duration-200',
+                        'focus-within:ring-2 focus-within:ring-[color-mix(in_srgb,var(--primary)_30%,transparent)]',
+                    )}
+                >
+                    <div className="flex h-9 w-full items-center gap-2 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] px-3 shadow-sm">
+                        <Search size={16} className="shrink-0 text-[var(--text-secondary)]" />
+                        <input
+                            ref={inputRef}
+                            value={query}
+                            onChange={(e) => {
+                                setQuery(e.target.value);
+                                setOpen(true);
+                            }}
+                            onFocus={() => setOpen(true)}
+                            onKeyDown={onKeyDown}
+                            placeholder="Search work orders, customers, assets..."
+                            className="h-full w-full bg-transparent text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-secondary)]"
+                        />
+                        {searching ? (
+                            <Loader2
+                                size={15}
+                                className="shrink-0 animate-spin text-[var(--text-secondary)]"
+                            />
+                        ) : (
+                            <kbd className="hidden shrink-0 items-center rounded-md bg-[var(--surface-secondary)] px-1.5 text-[10px] font-medium text-[var(--text-secondary)] lg:inline-flex">
+                                ⌘K
+                            </kbd>
+                        )}
+                    </div>
+                </div>
+
+                {/* Results dropdown */}
+                {showDropdown && (
+                    <div className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-xl">
+                        {searching ? (
+                            <div className="flex items-center justify-center gap-2 px-4 py-6 text-sm text-[var(--text-secondary)]">
+                                <Loader2 size={16} className="animate-spin" />
+                                Searching…
+                            </div>
+                        ) : results.length === 0 ? (
+                            <p className="px-4 py-6 text-center text-sm text-[var(--text-secondary)]">
+                                No results for “{debouncedQuery.trim() || query.trim()}”.
+                            </p>
+                        ) : (
+                            <ul className="max-h-80 overflow-y-auto py-1">
+                                {results.map((r, i) => {
+                                    const Icon = r.icon;
+                                    return (
+                                        <li key={r.id}>
+                                            <button
+                                                type="button"
+                                                onMouseEnter={() => setActive(i)}
+                                                onClick={() => go(r.href)}
+                                                className={cn(
+                                                    'flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors',
+                                                    i === active
+                                                        ? 'bg-[var(--surface-hover)]'
+                                                        : 'hover:bg-[var(--surface-hover)]',
+                                                )}
+                                            >
+                                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-secondary)] text-[var(--text-secondary)]">
+                                                    <Icon size={15} />
+                                                </span>
+                                                <span className="min-w-0 flex-1">
+                                                    <span className="block truncate text-sm font-medium text-[var(--text-primary)]">
+                                                        {r.label}
+                                                    </span>
+                                                    <span className="block truncate text-xs text-[var(--text-secondary)]">
+                                                        {r.sublabel}
+                                                    </span>
+                                                </span>
+                                                <span className="shrink-0 rounded-md bg-[var(--surface-secondary)] px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-[var(--text-muted)]">
+                                                    {r.type}
+                                                </span>
+                                            </button>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        )}
+                    </div>
+                )}
+            </div>
+        </>
     );
 }

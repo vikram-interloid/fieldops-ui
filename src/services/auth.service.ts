@@ -21,6 +21,8 @@ function toSession(res: AuthApiResponse): AuthSession {
         avatarUrl: res.user.avatarUrl ?? undefined,
         customerName: res.user.customerName ?? undefined,
         technicianName: res.user.technicianName ?? undefined,
+        organizationName:
+            res.user.organizationName ?? res.user.customerName ?? undefined,
         orgType:
             res.user.orgType === 'operator' ||
                 res.user.orgType === 'customer' ||

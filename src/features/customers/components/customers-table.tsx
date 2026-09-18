@@ -46,42 +46,50 @@ export function CustomersTable() {
         () => [
             {
                 accessorKey: 'name',
-                header: 'Company',
-                meta: { filterVariant: 'text', filterLabel: 'Company' },
+                header: 'name',
+                meta: { filterVariant: 'text', filterLabel: 'Name' },
                 cell: ({ row }) => (
-                    <div>
-                        <Link
-                            href={`/customers/detail?id=${row.original.id}`}
-                            className="font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--primary)] hover:underline"
-                        >
-                            {row.original.name}
-                        </Link>
-                        {row.original.city && (
-                            <div className="text-xs text-[var(--text-secondary)]">
-                                {row.original.city}
-                            </div>
-                        )}
-                    </div>
+                    <Link
+                        href={`/customers/detail?id=${row.original.id}`}
+                        className="font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--primary)] hover:underline truncate block"
+                    >
+                        {row.original.name}
+                    </Link>
+                ),
+            },
+            {
+                accessorKey: 'city',
+                header: 'city',
+                meta: { filterVariant: 'text', filterLabel: 'City' },
+                cell: ({ row }) => (
+                    <span className="text-[var(--text-secondary)]">
+                        {row.original.city || '—'}
+                    </span>
                 ),
             },
             {
                 accessorKey: 'contactName',
-                header: 'Contact',
-                meta: { filterVariant: 'text', filterLabel: 'Contact' },
+                header: 'contact_name',
+                meta: { filterVariant: 'text', filterLabel: 'Contact Name' },
                 cell: ({ row }) => (
-                    <div>
-                        <div className="text-[var(--text-primary)]">
-                            {row.original.contactName}
-                        </div>
-                        <div className="text-xs text-[var(--text-secondary)]">
-                            {row.original.email}
-                        </div>
-                    </div>
+                    <span className="text-[var(--text-primary)]">
+                        {row.original.contactName}
+                    </span>
+                ),
+            },
+            {
+                accessorKey: 'email',
+                header: 'email',
+                meta: { filterVariant: 'text', filterLabel: 'Email' },
+                cell: ({ row }) => (
+                    <span className="text-[var(--text-secondary)]">
+                        {row.original.email}
+                    </span>
                 ),
             },
             {
                 accessorKey: 'industry',
-                header: 'Industry',
+                header: 'industry',
                 meta: { filterVariant: 'enum', filterLabel: 'Industry' },
                 cell: ({ getValue }) => (
                     <span className="text-[var(--text-secondary)]">
@@ -91,10 +99,10 @@ export function CustomersTable() {
             },
             {
                 accessorKey: 'contractType',
-                header: 'Contract',
+                header: 'contract_type',
                 meta: {
                     filterVariant: 'enum',
-                    filterLabel: 'Contract',
+                    filterLabel: 'Contract Type',
                     filterOptions: CONTRACT_TYPES,
                 },
                 cell: ({ row }) => (
@@ -105,7 +113,7 @@ export function CustomersTable() {
             },
             {
                 id: 'openOrders',
-                header: 'Open Orders',
+                header: 'open_orders',
                 meta: { filterVariant: 'number', filterLabel: 'Open Orders' },
                 accessorFn: (c) =>
                     workOrders.filter(
@@ -120,7 +128,7 @@ export function CustomersTable() {
             },
             {
                 accessorKey: 'status',
-                header: 'Status',
+                header: 'status',
                 meta: {
                     filterVariant: 'enum',
                     filterLabel: 'Status',
@@ -138,7 +146,7 @@ export function CustomersTable() {
                 meta: {
                     filterVariant: 'number',
                     filterLabel: 'Locations',
-                    columnLabel: 'Locations',
+                    columnLabel: 'locations',
                     relation: true,
                     defaultHidden: true,
                 },
@@ -153,7 +161,7 @@ export function CustomersTable() {
                 meta: {
                     filterVariant: 'number',
                     filterLabel: 'Delivery Points',
-                    columnLabel: 'Delivery Points',
+                    columnLabel: 'delivery_points',
                     relation: true,
                     defaultHidden: true,
                 },
@@ -165,7 +173,7 @@ export function CustomersTable() {
                 meta: {
                     filterVariant: 'number',
                     filterLabel: 'Assets',
-                    columnLabel: 'Assets',
+                    columnLabel: 'assets',
                     relation: true,
                     defaultHidden: true,
                 },
@@ -191,13 +199,14 @@ export function CustomersTable() {
             onDeleteSelected={(rows) => rows.forEach((r) => remove(r.id))}
             exportFileName="customers.csv"
             exportColumns={[
-                { key: 'name', label: 'Company' },
-                { key: 'contactName', label: 'Contact' },
-                { key: 'email', label: 'Email' },
-                { key: 'phone', label: 'Phone' },
-                { key: 'industry', label: 'Industry' },
-                { key: 'contractType', label: 'Contract' },
-                { key: 'status', label: 'Status' },
+                { key: 'name', label: 'name' },
+                { key: 'city', label: 'city' },
+                { key: 'contactName', label: 'contact_name' },
+                { key: 'email', label: 'email' },
+                { key: 'phone', label: 'phone' },
+                { key: 'industry', label: 'industry' },
+                { key: 'contractType', label: 'contract_type' },
+                { key: 'status', label: 'status' },
             ]}
             actions={
                 <CustomerFormDialog

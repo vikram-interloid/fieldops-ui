@@ -80,6 +80,22 @@ export const casesService = {
         });
         return fromApi(data);
     },
+    async update(
+        id: string,
+        input: Partial<CaseFormInput>,
+    ): Promise<ServiceCase> {
+        const data = await apiClient.patch<ServiceCaseApi>(
+            `/service-cases/${id}`,
+            {
+                subject: input.subject,
+                description: input.description,
+                serviceType: input.serviceType,
+                priority: input.priority,
+                location: input.location,
+            },
+        );
+        return fromApi(data);
+    },
     async setStatus(id: string, status: CaseStatus): Promise<ServiceCase> {
         const data = await apiClient.patch<ServiceCaseApi>(
             `/service-cases/${id}/status`,

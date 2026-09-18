@@ -38,6 +38,12 @@ type CustomersState = {
         locationId: string,
         name: string,
     ) => Promise<void>;
+    updateDeliveryPoint: (
+        customerId: string,
+        locationId: string,
+        deliveryPointId: string,
+        input: { name?: string; contactName?: string; contactPhone?: string; instructions?: string },
+    ) => Promise<void>;
     removeDeliveryPoint: (
         customerId: string,
         locationId: string,
@@ -99,6 +105,15 @@ export const useCustomersStore = create<CustomersState>()((set) => {
         },
         addDeliveryPoint: async (customerId, locationId, name) => {
             await customersService.addDeliveryPoint(locationId, name);
+            await refreshOne(customerId);
+        },
+        updateDeliveryPoint: async (
+            customerId,
+            locationId,
+            deliveryPointId,
+            input,
+        ) => {
+            await customersService.updateDeliveryPoint(deliveryPointId, input);
             await refreshOne(customerId);
         },
         removeDeliveryPoint: async (customerId, locationId, deliveryPointId) => {

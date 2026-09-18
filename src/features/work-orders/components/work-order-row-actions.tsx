@@ -15,14 +15,13 @@ import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
-    DropdownMenuLabel,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useWorkOrdersStore } from '@/store/work-orders-store';
 
 import type { WorkOrder } from '../data/work-orders';
-import { WorkOrderFormDialog } from './work-order-form-dialog';
+import { EditWorkOrderDrawer } from './edit-work-order-drawer';
 import { WorkOrderDetailDialog } from './work-order-detail-dialog';
 
 export function WorkOrderRowActions({ workOrder }: { workOrder: WorkOrder }) {
@@ -89,7 +88,7 @@ export function WorkOrderRowActions({ workOrder }: { workOrder: WorkOrder }) {
                 </DropdownMenuContent>
             </DropdownMenu>
 
-            <WorkOrderFormDialog
+            <EditWorkOrderDrawer
                 workOrder={workOrder}
                 open={editOpen}
                 onOpenChange={setEditOpen}

@@ -1,39 +1,71 @@
 'use client';
 
 import { flexRender, Table } from '@tanstack/react-table';
-import { Inbox } from 'lucide-react';
-import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/cn';
+import { DataTableEmptyState } from './empty-state';
+import { DataTableLoadingState } from './loading-state';
+import type { TableDensity, TableSelectionColor } from '../types';
 
 type DataTableBodyProps<T extends object> = Readonly<{
     table: Table<T>;
     loading: boolean;
     emptyMessage: string;
     columnCount: number;
+    density?: TableDensity;
+    striped?: boolean;
+    selectionColor?: TableSelectionColor;
+    verticalLines?: boolean;
 }>;
+
+const DENSITY_BODY_CELL: Record<TableDensity, string> = {
+    compact: 'px-3.5 py-2 text-xs',
+    normal: 'px-4 py-2.5 text-sm',
+    spacious: 'px-5 py-3.5 text-sm',
+};
+
+const SELECTION_STYLES: Record<TableSelectionColor, { row: string; firstCell: string }> = {
+    primary: {
+        row: 'bg-[color-mix(in_srgb,var(--primary)_9%,var(--surface))] dark:bg-[color-mix(in_srgb,var(--primary)_18%,var(--surface))] hover:bg-[color-mix(in_srgb,var(--primary)_13%,var(--surface))]',
+        firstCell: 'shadow-[inset_3.5px_0_0_var(--primary)] bg-[color-mix(in_srgb,var(--primary)_14%,var(--surface))] dark:bg-[color-mix(in_srgb,var(--primary)_24%,var(--surface))]',
+    },
+    blue: {
+        row: 'bg-blue-50/90 dark:bg-blue-950/40 hover:bg-blue-100/80 dark:hover:bg-blue-950/60',
+        firstCell: 'shadow-[inset_3.5px_0_0_#3b82f6] bg-blue-100/90 dark:bg-blue-900/40',
+    },
+    indigo: {
+        row: 'bg-indigo-50/90 dark:bg-indigo-950/40 hover:bg-indigo-100/80 dark:hover:bg-indigo-950/60',
+        firstCell: 'shadow-[inset_3.5px_0_0_#6366f1] bg-indigo-100/90 dark:bg-indigo-900/40',
+    },
+    emerald: {
+        row: 'bg-emerald-50/90 dark:bg-emerald-950/40 hover:bg-emerald-100/80 dark:hover:bg-emerald-950/60',
+        firstCell: 'shadow-[inset_3.5px_0_0_#10b981] bg-emerald-100/90 dark:bg-emerald-900/40',
+    },
+    amber: {
+        row: 'bg-amber-50/90 dark:bg-amber-950/40 hover:bg-amber-100/80 dark:hover:bg-amber-950/60',
+        firstCell: 'shadow-[inset_3.5px_0_0_#f59e0b] bg-amber-100/90 dark:bg-amber-900/40',
+    },
+    neutral: {
+        row: 'bg-slate-100/90 dark:bg-neutral-800/60 hover:bg-slate-200/80 dark:hover:bg-neutral-800/80',
+        firstCell: 'shadow-[inset_3.5px_0_0_#64748b] bg-slate-200/90 dark:bg-neutral-700/60',
+    },
+};
 
 export function DataTableBody<T extends object>({
     table,
     loading,
     emptyMessage,
     columnCount,
+    density = 'compact',
+    striped = true,
+    selectionColor = 'primary',
+    verticalLines = true,
 }: DataTableBodyProps<T>) {
     const rows = table.getRowModel().rows;
+    const selectionStyle = SELECTION_STYLES[selectionColor] ?? SELECTION_STYLES.primary;
+    const densityCell = DENSITY_BODY_CELL[density] ?? DENSITY_BODY_CELL.compact;
 
     if (loading) {
-        return (
-            <tbody>
-                {Array.from({ length: 6 }).map((_, i) => (
-                    <tr key={i}>
-                        {Array.from({ length: columnCount }).map((_, j) => (
-                            <td key={j} className="px-4 py-4">
-                                <Skeleton className="h-4 w-20" />
-                            </td>
-                        ))}
-                    </tr>
-                ))}
-            </tbody>
-        );
+        return <DataTableLoadingState columnCount={columnCount} verticalLines={verticalLines} />;
     }
 
     if (rows.length === 0) {
@@ -41,39 +73,7 @@ export function DataTableBody<T extends object>({
             <tbody>
                 <tr>
                     <td colSpan={columnCount} className="p-0">
-                        <div className="relative flex min-h-[60vh] flex-col">
-                            {/* Faded full-width placeholder rows that stretch to
-                                fill the full height, so the empty view keeps the
-                                table's shape behind the message. */}
-                            <div
-                                aria-hidden="true"
-                                className="pointer-events-none flex flex-1 flex-col opacity-40"
-                            >
-                                {Array.from({ length: 8 }).map((_, rowIndex) => (
-                                    <div
-                                        key={rowIndex}
-                                        className="flex flex-1 items-center border-b border-[var(--border-subtle)] px-6"
-                                    >
-                                        <Skeleton className="h-4 w-full rounded" />
-                                    </div>
-                                ))}
-                            </div>
-
-                            {/* Message overlay */}
-                            <div className="absolute inset-0 flex items-center justify-center">
-                                <div className="flex flex-col items-center gap-2 rounded-2xl bg-[color-mix(in_srgb,var(--surface)_90%,transparent)] px-8 py-6 text-center backdrop-blur-sm">
-                                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--surface-secondary)] text-[var(--text-muted)]">
-                                        <Inbox size={22} />
-                                    </div>
-                                    <p className="text-sm font-semibold text-[var(--text-primary)]">
-                                        {emptyMessage}
-                                    </p>
-                                    <p className="text-xs text-[var(--text-secondary)]">
-                                        Try adjusting your filters or search.
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
+                        <DataTableEmptyState message={emptyMessage} />
                     </td>
                 </tr>
             </tbody>
@@ -81,23 +81,28 @@ export function DataTableBody<T extends object>({
     }
 
     return (
-        <tbody className="space-y-2">
+        <tbody className="divide-y divide-[var(--border-subtle)]">
             {rows.map((row, rowIndex) => {
-                const isFirstRow = rowIndex === 0;
-                const isLastRow = rowIndex === rows.length - 1;
-
                 const isSelected = row.getIsSelected();
+                const isEven = rowIndex % 2 === 0;
+
+                const rowBg = isSelected
+                    ? selectionStyle.row
+                    : striped && !isEven
+                        ? 'bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] dark:bg-[color-mix(in_srgb,var(--surface-secondary)_50%,var(--surface))] hover:bg-[var(--surface-hover)]'
+                        : 'bg-[var(--surface)] hover:bg-[var(--surface-hover)]';
 
                 return (
                     <tr
                         key={row.id}
                         onClick={row.getToggleSelectedHandler()}
-                        className="group cursor-pointer"
+                        className={cn(
+                            'group cursor-pointer transition-colors duration-150',
+                            rowBg
+                        )}
                     >
-                        {row.getVisibleCells().map((cell, cellIndex, cells) => {
+                        {row.getVisibleCells().map((cell, cellIndex) => {
                             const isFirstCell = cellIndex === 0;
-                            const isLastCell = cellIndex === cells.length - 1;
-
                             const meta = cell.column.columnDef.meta;
 
                             return (
@@ -109,24 +114,23 @@ export function DataTableBody<T extends object>({
                                         maxWidth: meta?.maxWidth,
                                     }}
                                     className={cn(
-                                        isSelected
-                                            ? "bg-(--surface-tr)"
-                                            : "bg-(--surface)",
-                                        "px-6 py-3 align-middle",
-                                        "group-hover:bg-(--surface-secondary)",
-                                        "transition-colors",
+                                        densityCell,
+                                        'align-middle text-[var(--text-primary)] leading-tight',
+                                        'border-b border-[var(--border-subtle)]',
+                                        verticalLines && 'border-r border-[var(--border-subtle)] dark:border-white/5 last:border-r-0',
+                                        'transition-colors duration-150',
+                                        isSelected && isFirstCell && selectionStyle.firstCell,
+                                        meta?.align === 'center' && 'text-center',
+                                        meta?.align === 'right' && 'text-right',
+                                        (!meta?.align || meta.align === 'left') && 'text-left',
 
-                                        !isLastRow && "border-b border-(--border-subtle)",
+                                        meta?.sticky === 'left' &&
+                                            'sticky left-0 z-10 bg-inherit shadow-[1px_0_0_0_var(--border-subtle)]',
 
-                                        isFirstRow && isFirstCell && "rounded-tl-3xl",
-                                        isFirstRow && isLastCell && "rounded-tr-3xl",
-                                        isLastRow && isFirstCell && "rounded-bl-2xl",
-                                        isLastRow && isLastCell && "rounded-br-2xl"
+                                        meta?.sticky === 'right' &&
+                                            'sticky right-0 z-10 bg-inherit shadow-[-1px_0_0_0_var(--border-subtle)]'
                                     )}
                                 >
-                                    {/* Mirror the header's flex alignment so centered/
-                                        right columns (e.g. the checkbox) line up with
-                                        their header cell. */}
                                     {meta?.align === 'center' || meta?.align === 'right' ? (
                                         <div
                                             className={cn(
@@ -136,10 +140,16 @@ export function DataTableBody<T extends object>({
                                                     : 'justify-end',
                                             )}
                                         >
-                                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                            {flexRender(
+                                                cell.column.columnDef.cell,
+                                                cell.getContext(),
+                                            )}
                                         </div>
                                     ) : (
-                                        flexRender(cell.column.columnDef.cell, cell.getContext())
+                                        flexRender(
+                                            cell.column.columnDef.cell,
+                                            cell.getContext(),
+                                        )
                                     )}
                                 </td>
                             );

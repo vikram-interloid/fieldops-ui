@@ -20,6 +20,10 @@ export type DataTableVariant =
   | "date"
   | "actions";
 
+export type TableDensity = 'compact' | 'normal' | 'spacious';
+
+export type TableSelectionColor = 'primary' | 'blue' | 'indigo' | 'emerald' | 'amber' | 'neutral';
+
 export interface DataTableProps<T extends object> {
     columns: DataTableColumnDef<T>[];
     data: T[];
@@ -46,6 +50,21 @@ export interface DataTableProps<T extends object> {
     viewsKey?: string;
     /** Initial column filters — used to open on a default view. */
     initialFilters?: ColumnFiltersState;
+    /** Default page size, defaults to 25. */
+    defaultPageSize?: number;
+
+    /* Configurable table features */
+    /** Row density: compact (small padding, tight single-line rows), normal (standard), spacious. Default is 'compact'. */
+    density?: TableDensity;
+    onDensityChange?: (density: TableDensity) => void;
+    /** Whether to show the density toggle in the toolbar. Defaults to true. */
+    enableDensityToggle?: boolean;
+    /** Whether to alternate row colors (white & light grey zebra striping). Defaults to true. */
+    striped?: boolean;
+    /** Color scheme for selected rows/cells. Defaults to 'primary'. */
+    selectionColor?: TableSelectionColor;
+    /** Whether to render lighter vertical column separator lines for column visibility. Defaults to true. */
+    verticalLines?: boolean;
 }
 
 interface DataTableSelectionProps<T extends object> {
@@ -80,6 +99,11 @@ export interface DataTableToolbarProps<T extends object> {
     viewsKey?: string;
     columnFilters?: ColumnFiltersState;
     onApplyView?: (value: ColumnFiltersState) => void;
+
+    /* Configurable table options */
+    density?: TableDensity;
+    onDensityChange?: (density: TableDensity) => void;
+    enableDensityToggle?: boolean;
 }
 
 export interface DataTableToolbarOptions {

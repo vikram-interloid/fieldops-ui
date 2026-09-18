@@ -15,7 +15,7 @@ import { useAssetsStore } from '@/store/assets-store';
 
 import type { Asset } from '../data/assets';
 import { AssetDetailDialog } from './asset-detail-dialog';
-import { AssetFormDialog } from './asset-form-dialog';
+import { EditAssetDrawer } from './edit-asset-drawer';
 
 export function AssetRowActions({ asset }: { asset: Asset }) {
     const [editOpen, setEditOpen] = useState(false);
@@ -65,7 +65,7 @@ export function AssetRowActions({ asset }: { asset: Asset }) {
                 </DropdownMenuContent>
             </DropdownMenu>
 
-            <AssetFormDialog
+            <EditAssetDrawer
                 asset={asset}
                 open={editOpen}
                 onOpenChange={setEditOpen}

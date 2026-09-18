@@ -1,239 +1,656 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Building2, MapPin, Navigation, Warehouse } from 'lucide-react';
+import {
+    Building2,
+    LayoutGrid,
+    MapPin,
+    Navigation,
+    Pencil,
+    Plus,
+    Table2,
+    Trash2,
+    Warehouse,
+} from 'lucide-react';
+import type { ColumnDef } from '@tanstack/react-table';
 
 import { autoGridStyle } from '@/components/ui/auto-grid';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { DataTable } from '@/components/ui/data-table';
 import { GoogleMap, type MapMarker } from '@/components/ui/google-map';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StatCard } from '@/components/ui/stat-card';
+import { ViewToggle } from '@/components/ui/view-toggle';
+import { CustomerLink } from '@/features/customers/components/customer-link';
+import { findCustomerByName } from '@/features/customers/data/customers';
 import { buildSiteGeoIndex } from '@/features/work-orders/lib/work-order-location';
 import { useMounted } from '@/hooks/use-mounted';
 import { locationsService, type OrgLocation } from '@/services/locations.service';
+import { useAuthStore } from '@/store/auth-store';
 import { useCustomersStore } from '@/store/customers-store';
 import { useWorkOrdersStore } from '@/store/work-orders-store';
+import { EditDeliveryLocationDrawer } from '@/features/delivery-locations/components/edit-delivery-location-drawer';
+import { EditLocationDrawer } from './edit-location-drawer';
 
 function escapeHtml(value: string): string {
     return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-const typeLabel: Record<string, string> = {
+const TYPE_LABEL: Record<string, string> = {
     hq: 'Headquarters',
     warehouse: 'Warehouse',
     customer_site: 'Customer Site',
 };
 
-/** Locations & delivery points across the network — org facilities plus the
- *  service sites (with their delivery points) that technicians visit. */
+export type LocationItem = {
+    id: string;
+    name: string;
+    type: 'hq' | 'warehouse' | 'customer_site';
+    typeLabel: string;
+    customerId?: string;
+    customerName?: string;
+    address: string;
+    city: string;
+    deliveryPoints: {
+        id: string;
+        name: string;
+        contactName?: string | null;
+        contactPhone?: string | null;
+        instructions?: string | null;
+    }[];
+    lat?: number;
+    lng?: number;
+};
+
 export function LocationsView() {
     const mounted = useMounted();
     const customers = useCustomersStore((s) => s.items);
+    const hydrated = useCustomersStore((s) => s.hydrated);
+    const fetchCustomers = useCustomersStore((s) => s.fetch);
+    const removeCustomerLocation = useCustomersStore((s) => s.removeLocation);
     const workOrders = useWorkOrdersStore((s) => s.items);
+
+    const user = useAuthStore((s) => s.user);
+    const role = useAuthStore((s) => s.role);
+
+    const isCustomerTenant =
+        role === 'customer' ||
+        user?.orgType === 'customer' ||
+        Boolean(user?.customerName && user.orgType !== 'platform');
+
     const [facilities, setFacilities] = useState<OrgLocation[]>([]);
-    const [loading, setLoading] = useState(true);
+    const [facilitiesLoading, setFacilitiesLoading] = useState(true);
 
-    // Facilities carry their own coordinates; customer sites don't, so they
-    // borrow a position from a work order at the same site.
-    const markers = useMemo<MapMarker[]>(() => {
-        const geo = buildSiteGeoIndex(workOrders);
-        const out: MapMarker[] = [];
+    const [selectedFilter, setSelectedFilter] = useState<string>('all');
+    const [view, setView] = useState<'table' | 'map' | 'cards'>('table');
+    const [cardSearch, setCardSearch] = useState('');
 
-        for (const f of facilities) {
-            if (typeof f.lat !== 'number' || typeof f.lng !== 'number') continue;
-            out.push({
-                id: `facility-${f.id}`,
-                lat: f.lat,
-                lng: f.lng,
-                title: f.name,
-                color: '#0f766e',
-                infoHtml: `<div style="font-family:system-ui,sans-serif"><strong>${escapeHtml(f.name)}</strong><br/>${escapeHtml([f.address, f.city].filter(Boolean).join(', '))}</div>`,
-            });
+    const refreshFacilities = () => {
+        locationsService
+            .list()
+            .then((all) => setFacilities(all.filter((l) => l.type !== 'customer_site')))
+            .catch(() => setFacilities([]))
+            .finally(() => setFacilitiesLoading(false));
+    };
+
+    useEffect(() => {
+        if (!hydrated) void fetchCustomers();
+        refreshFacilities();
+    }, [hydrated, fetchCustomers]);
+
+    // Scoped customer sites based on role and filter
+    const scopedCustomers = useMemo(() => {
+        if (isCustomerTenant) {
+            const myName = user?.customerName || user?.organizationName || '';
+            const found = findCustomerByName(customers, myName);
+            return found ? [found] : [];
         }
+        if (selectedFilter === 'facilities_only') return [];
+        if (selectedFilter !== 'all') {
+            return customers.filter((c) => c.id === selectedFilter);
+        }
+        return customers;
+    }, [customers, isCustomerTenant, user, selectedFilter]);
 
-        for (const c of customers) {
-            for (const l of c.locations ?? []) {
-                const coords = geo.bySite(l.name, l.city);
-                if (!coords) continue;
-                out.push({
-                    id: `site-${l.id}`,
-                    lat: coords.lat,
-                    lng: coords.lng,
-                    title: l.name,
-                    color: '#0369a1',
-                    infoHtml: `<div style="font-family:system-ui,sans-serif"><strong>${escapeHtml(l.name)}</strong><br/>${escapeHtml(c.name)}<br/>${escapeHtml([l.address, l.city].filter(Boolean).join(', '))}</div>`,
+    // Build unified items list
+    const locationItems = useMemo<LocationItem[]>(() => {
+        const geo = buildSiteGeoIndex(workOrders);
+        const list: LocationItem[] = [];
+
+        // Include facilities if not a customer tenant and not filtering to a specific customer
+        if (!isCustomerTenant && (selectedFilter === 'all' || selectedFilter === 'facilities_only')) {
+            for (const f of facilities) {
+                list.push({
+                    id: f.id,
+                    name: f.name,
+                    type: (f.type as 'hq' | 'warehouse') || 'warehouse',
+                    typeLabel: TYPE_LABEL[f.type] ?? f.type,
+                    address: f.address ?? '',
+                    city: f.city ?? '',
+                    deliveryPoints: [],
+                    lat: f.lat,
+                    lng: f.lng,
                 });
             }
         }
 
-        return out;
-    }, [facilities, customers, workOrders]);
+        // Include customer sites
+        for (const c of scopedCustomers) {
+            for (const loc of c.locations ?? []) {
+                const coords = geo.bySite(loc.name, loc.city);
+                list.push({
+                    id: loc.id,
+                    name: loc.name,
+                    type: 'customer_site',
+                    typeLabel: 'Customer Site',
+                    customerId: c.id,
+                    customerName: c.name,
+                    address: loc.address ?? '',
+                    city: loc.city ?? '',
+                    deliveryPoints: loc.deliveryPoints ?? [],
+                    lat: coords?.lat,
+                    lng: coords?.lng,
+                });
+            }
+        }
 
-    useEffect(() => {
-        let active = true;
-        locationsService
-            .list()
-            .then((all) => {
-                if (active) setFacilities(all.filter((l) => l.type !== 'customer_site'));
-            })
-            .catch(() => {
-                if (active) setFacilities([]);
-            })
-            .finally(() => {
-                if (active) setLoading(false);
+        return list;
+    }, [facilities, scopedCustomers, workOrders, isCustomerTenant, selectedFilter]);
+
+    // Map markers
+    const mapMarkers = useMemo<MapMarker[]>(() => {
+        const markers: MapMarker[] = [];
+        for (const item of locationItems) {
+            if (typeof item.lat !== 'number' || typeof item.lng !== 'number') continue;
+            const isFacility = item.type !== 'customer_site';
+            markers.push({
+                id: `loc-${item.id}`,
+                lat: item.lat,
+                lng: item.lng,
+                title: item.name,
+                color: isFacility ? '#0f766e' : '#0369a1',
+                infoHtml: `
+                    <div style="font-family:system-ui,sans-serif;min-width:200px">
+                        <div style="font-weight:600;font-size:14px;margin-bottom:2px">${escapeHtml(item.name)}</div>
+                        <div style="font-size:12px;color:#0369a1;margin-bottom:4px">
+                            ${escapeHtml(item.typeLabel)}${item.customerName ? ` · ${escapeHtml(item.customerName)}` : ''}
+                        </div>
+                        <div style="font-size:12px;color:#555">${escapeHtml([item.address, item.city].filter(Boolean).join(', '))}</div>
+                        ${item.deliveryPoints.length > 0 ? `<div style="font-size:11px;margin-top:4px;color:#888">${item.deliveryPoints.length} delivery point(s)</div>` : ''}
+                    </div>
+                `,
             });
-        return () => {
-            active = false;
-        };
-    }, []);
+        }
+        return markers;
+    }, [locationItems]);
 
-    if (!mounted) {
-        return <Skeleton className="h-[420px] w-full" />;
-    }
-
-    const sites = customers.flatMap((c) =>
-        (c.locations ?? []).map((l) => ({ ...l, customerName: c.name })),
-    );
-    const deliveryPointCount = sites.reduce(
-        (sum, s) => sum + s.deliveryPoints.length,
+    // KPI Metrics
+    const totalLocations = locationItems.length;
+    const totalFacilities = locationItems.filter((l) => l.type !== 'customer_site').length;
+    const totalSites = locationItems.filter((l) => l.type === 'customer_site').length;
+    const totalDeliveryPoints = locationItems.reduce(
+        (sum, l) => sum + l.deliveryPoints.length,
         0,
     );
 
+    // Cards view filtering
+    const filteredCardItems = useMemo(() => {
+        const q = cardSearch.trim().toLowerCase();
+        if (!q) return locationItems;
+        return locationItems.filter((item) =>
+            [item.name, item.customerName, item.address, item.city, item.typeLabel]
+                .filter(Boolean)
+                .some((v) => String(v).toLowerCase().includes(q)),
+        );
+    }, [locationItems, cardSearch]);
+
+    // Table column definitions with database field names
+    const columns = useMemo<ColumnDef<LocationItem>[]>(
+        () => [
+            {
+                accessorKey: 'name',
+                header: 'name',
+                meta: { filterVariant: 'text', filterLabel: 'Name' },
+                cell: ({ row }) => {
+                    const isFacility = row.original.type !== 'customer_site';
+                    return (
+                        <div className="flex items-center gap-2 min-w-0">
+                            {isFacility ? (
+                                <Building2 size={15} className="shrink-0 text-[var(--primary)]" />
+                            ) : (
+                                <MapPin size={15} className="shrink-0 text-sky-600 dark:text-sky-400" />
+                            )}
+                            <span className="truncate font-medium text-[var(--text-primary)]">
+                                {row.original.name}
+                            </span>
+                        </div>
+                    );
+                },
+            },
+            {
+                accessorKey: 'type',
+                header: 'type',
+                meta: { filterVariant: 'enum', filterLabel: 'Type' },
+                cell: ({ row }) => (
+                    <Badge variant={row.original.type === 'customer_site' ? 'neutral' : 'primary'}>
+                        {row.original.typeLabel}
+                    </Badge>
+                ),
+            },
+            ...(!isCustomerTenant
+                ? [
+                      {
+                          accessorKey: 'customerName',
+                          header: 'customer',
+                          meta: { filterVariant: 'text', filterLabel: 'Customer' },
+                          cell: ({ row }: { row: { original: LocationItem } }) =>
+                              row.original.customerName ? (
+                                  <CustomerLink name={row.original.customerName} />
+                              ) : (
+                                  <span className="text-[var(--text-muted)]">—</span>
+                              ),
+                      } as ColumnDef<LocationItem>,
+                  ]
+                : []),
+            {
+                accessorKey: 'address',
+                header: 'address',
+                meta: { filterVariant: 'text', filterLabel: 'Address' },
+                cell: ({ row }) => (
+                    <span className="truncate text-[var(--text-secondary)]">
+                        {row.original.address || '—'}
+                    </span>
+                ),
+            },
+            {
+                accessorKey: 'city',
+                header: 'city',
+                meta: { filterVariant: 'text', filterLabel: 'City' },
+                cell: ({ row }) => (
+                    <span className="text-[var(--text-secondary)]">
+                        {row.original.city || '—'}
+                    </span>
+                ),
+            },
+            {
+                accessorKey: 'deliveryPoints',
+                header: 'delivery_points',
+                cell: ({ row }) => {
+                    const count = row.original.deliveryPoints.length;
+                    return (
+                        <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
+                            <Navigation size={13} className="shrink-0 text-[var(--primary)]" />
+                            <span>{count} point{count === 1 ? '' : 's'}</span>
+                        </div>
+                    );
+                },
+            },
+            {
+                id: 'actions',
+                header: '',
+                enableSorting: false,
+                cell: ({ row }) => (
+                    <div className="flex items-center justify-end gap-1">
+                        {row.original.customerId && (
+                            <EditDeliveryLocationDrawer
+                                customerId={row.original.customerId}
+                                locationId={row.original.id}
+                                locationName={row.original.name}
+                                trigger={
+                                    <Button
+                                        size="sm"
+                                        variant="ghost"
+                                        aria-label={`Add delivery point to ${row.original.name}`}
+                                        title="Add delivery point"
+                                        className="text-[var(--text-secondary)] hover:text-[var(--primary)]"
+                                    >
+                                        <Plus size={13} />
+                                    </Button>
+                                }
+                            />
+                        )}
+                        <EditLocationDrawer
+                            location={{
+                                id: row.original.id,
+                                name: row.original.name,
+                                address: row.original.address,
+                                city: row.original.city,
+                                customerId: row.original.customerId,
+                                customerName: row.original.customerName,
+                                type: row.original.type,
+                            }}
+                            onSuccess={refreshFacilities}
+                            trigger={
+                                <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    aria-label={`Edit ${row.original.name}`}
+                                >
+                                    <Pencil size={13} />
+                                </Button>
+                            }
+                        />
+                        <Button
+                            size="sm"
+                            variant="ghost"
+                            aria-label={`Delete ${row.original.name}`}
+                            onClick={async (e) => {
+                                e.stopPropagation();
+                                if (window.confirm(`Delete "${row.original.name}"?`)) {
+                                    if (row.original.customerId) {
+                                        await removeCustomerLocation(
+                                            row.original.customerId,
+                                            row.original.id,
+                                        );
+                                    } else {
+                                        await locationsService.delete(row.original.id);
+                                        refreshFacilities();
+                                    }
+                                }
+                            }}
+                            className="text-[var(--text-secondary)] hover:text-[var(--danger)]"
+                        >
+                            <Trash2 size={13} />
+                        </Button>
+                    </div>
+                ),
+            },
+        ],
+        [isCustomerTenant, removeCustomerLocation],
+    );
+
+    const layoutToggle = (
+        <ViewToggle
+            value={view}
+            onChange={setView}
+            options={[
+                { value: 'table', label: 'Table', icon: Table2 },
+                { value: 'map', label: 'Map', icon: MapPin },
+                { value: 'cards', label: 'Cards', icon: LayoutGrid },
+            ]}
+        />
+    );
+
+    const newButton = (
+        <EditLocationDrawer
+            onSuccess={refreshFacilities}
+            trigger={
+                <Button size="sm" leftIcon={<Plus size={15} />}>
+                    New Location
+                </Button>
+            }
+        />
+    );
+
+    const organizationSelector = !isCustomerTenant && (
+        <select
+            value={selectedFilter}
+            onChange={(e) => setSelectedFilter(e.target.value)}
+            aria-label="Filter by organization"
+            className="h-8.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs text-[var(--text-primary)] outline-none transition-colors focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-soft)]"
+        >
+            <option value="all">All Locations ({customers.length} orgs + facilities)</option>
+            <option value="facilities_only">Org Facilities Only ({facilities.length})</option>
+            {customers.map((c) => (
+                <option key={c.id} value={c.id}>
+                    {c.name} ({c.locations?.length ?? 0} sites)
+                </option>
+            ))}
+        </select>
+    );
+
+    if (!mounted) {
+        return (
+            <div style={autoGridStyle(300)}>
+                {Array.from({ length: 4 }).map((_, i) => (
+                    <Card key={i}>
+                        <Skeleton className="h-32 w-full" />
+                    </Card>
+                ))}
+            </div>
+        );
+    }
+
     return (
-        <div className="space-y-6">
+        <div className="space-y-5">
+            {/* KPI StatCards */}
             <div style={autoGridStyle(220)}>
                 <StatCard
-                    title="Facilities"
-                    value={String(facilities.length)}
-                    icon={Warehouse}
-                />
-                <StatCard
-                    title="Service Sites"
-                    value={String(sites.length)}
+                    title="Total Locations"
+                    value={String(totalLocations)}
                     icon={MapPin}
+                />
+                {!isCustomerTenant && (
+                    <StatCard
+                        title="Org Facilities"
+                        value={String(totalFacilities)}
+                        icon={Warehouse}
+                    />
+                )}
+                <StatCard
+                    title="Customer Sites"
+                    value={String(totalSites)}
+                    icon={Building2}
                 />
                 <StatCard
                     title="Delivery Points"
-                    value={String(deliveryPointCount)}
+                    value={String(totalDeliveryPoints)}
                     icon={Navigation}
                 />
             </div>
 
-            {/* Network map — facilities plus service sites with known coordinates */}
-            <div className="space-y-2">
-                <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-                    Network map
-                </h3>
-                <GoogleMap markers={markers} className="min-h-[380px]" />
-            </div>
-
-            {/* Org facilities */}
-            <div className="space-y-3">
-                <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-                    Facilities
-                </h3>
-                {loading ? (
-                    <Skeleton className="h-24 w-full" />
-                ) : facilities.length === 0 ? (
-                    <Card>
-                        <p className="py-6 text-center text-sm text-[var(--text-secondary)]">
-                            No facilities on file yet.
-                        </p>
-                    </Card>
-                ) : (
-                    <div style={autoGridStyle(280)}>
-                        {facilities.map((f) => (
-                            <Card key={f.id} className="space-y-2">
-                                <div className="flex items-start gap-3">
-                                    <span className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]">
-                                        <Building2 size={18} />
-                                    </span>
-                                    <div className="min-w-0">
-                                        <p className="font-semibold text-[var(--text-primary)]">
-                                            {f.name}
-                                        </p>
-                                        <p className="text-sm text-[var(--text-secondary)]">
-                                            {[f.address, f.city]
-                                                .filter(Boolean)
-                                                .join(', ') || '—'}
-                                        </p>
-                                    </div>
-                                </div>
-                                <Badge variant="neutral">
-                                    {typeLabel[f.type] ?? f.type}
-                                </Badge>
-                            </Card>
-                        ))}
+            {/* View Switcher content */}
+            {view === 'table' ? (
+                <DataTable
+                    columns={columns}
+                    data={locationItems}
+                    loading={!hydrated || facilitiesLoading}
+                    searchPlaceholder="Search locations, address, city, customer..."
+                    recordLabel="location"
+                    getRowId={(l) => l.id}
+                    actions={
+                        <div className="flex items-center gap-2">
+                            {newButton}
+                            {organizationSelector}
+                        </div>
+                    }
+                    toolbarEnd={layoutToggle}
+                    exportFileName="locations.csv"
+                    exportColumns={[
+                        { key: 'name', label: 'name' },
+                        { key: 'typeLabel', label: 'type' },
+                        { key: 'customerName', label: 'customer' },
+                        { key: 'address', label: 'address' },
+                        { key: 'city', label: 'city' },
+                    ]}
+                    emptyMessage="No locations found."
+                />
+            ) : view === 'map' ? (
+                <div className="space-y-4">
+                    {/* Map toolbar */}
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 shadow-xs">
+                        <div className="flex flex-wrap items-center gap-2">
+                            {newButton}
+                            {organizationSelector}
+                            <span className="text-xs text-[var(--text-secondary)]">
+                                Showing {mapMarkers.length} mapped facilities &amp; sites
+                            </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            {layoutToggle}
+                        </div>
                     </div>
-                )}
-            </div>
 
-            {/* Service sites + delivery points */}
-            <div className="space-y-3">
-                <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-                    Service sites &amp; delivery points
-                </h3>
-                {sites.length === 0 ? (
-                    <Card>
-                        <p className="py-6 text-center text-sm text-[var(--text-secondary)]">
-                            No service sites yet.
-                        </p>
+                    <Card className="p-0 overflow-hidden border border-[var(--border)]">
+                        <GoogleMap markers={mapMarkers} className="min-h-[500px] h-full" />
                     </Card>
-                ) : (
-                    <div className="space-y-4">
-                        {sites.map((s) => (
-                            <Card key={s.id} className="space-y-3">
-                                <div className="flex items-start justify-between gap-3">
-                                    <div className="flex items-start gap-3">
-                                        <span className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]">
-                                            <MapPin size={18} />
-                                        </span>
-                                        <div>
-                                            <p className="font-semibold text-[var(--text-primary)]">
-                                                {s.name}
-                                            </p>
-                                            <p className="text-sm text-[var(--text-secondary)]">
-                                                {[s.address, s.city]
-                                                    .filter(Boolean)
-                                                    .join(', ') || '—'}
-                                            </p>
+                </div>
+            ) : (
+                <div className="space-y-4">
+                    {/* Cards view toolbar */}
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 shadow-xs">
+                        <div className="flex flex-wrap items-center gap-2">
+                            {newButton}
+                            {organizationSelector}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <div className="group relative flex h-8.5 w-full items-center rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 shadow-xs sm:w-64 transition-all duration-150 focus-within:border-[var(--primary)] focus-within:ring-2 focus-within:ring-[var(--primary-soft)]">
+                                <input
+                                    value={cardSearch}
+                                    onChange={(e) => setCardSearch(e.target.value)}
+                                    placeholder="Search locations..."
+                                    className="h-full w-full bg-transparent text-xs sm:text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
+                                />
+                            </div>
+                            {layoutToggle}
+                        </div>
+                    </div>
+
+                    {filteredCardItems.length === 0 ? (
+                        <Card>
+                            <div className="py-12 text-center text-sm text-[var(--text-secondary)]">
+                                No locations match your criteria.
+                            </div>
+                        </Card>
+                    ) : (
+                        <div style={autoGridStyle(320)}>
+                            {filteredCardItems.map((item) => {
+                                const isFacility = item.type !== 'customer_site';
+                                return (
+                                    <Card
+                                        key={item.id}
+                                        className="flex flex-col justify-between gap-3 p-4 border border-[var(--border-subtle)] hover:border-[var(--border)] transition-colors"
+                                    >
+                                        <div className="space-y-2.5">
+                                            <div className="flex items-start justify-between gap-2">
+                                                <div className="flex items-center gap-2.5 min-w-0">
+                                                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]">
+                                                        {isFacility ? (
+                                                            <Building2 size={16} />
+                                                        ) : (
+                                                            <MapPin size={16} />
+                                                        )}
+                                                    </span>
+                                                    <div className="min-w-0">
+                                                        <h4 className="font-semibold text-sm text-[var(--text-primary)] truncate">
+                                                            {item.name}
+                                                        </h4>
+                                                        <p className="text-xs text-[var(--text-secondary)] truncate">
+                                                            {item.address || item.city || 'No address set'}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                <Badge
+                                                    variant={isFacility ? 'primary' : 'neutral'}
+                                                    className="shrink-0 text-[11px]"
+                                                >
+                                                    {item.city || item.typeLabel}
+                                                </Badge>
+                                            </div>
+
+                                            <div className="space-y-1.5 text-xs text-[var(--text-secondary)] border-t border-[var(--border-subtle)] pt-2">
+                                                {!isCustomerTenant && item.customerName && (
+                                                    <div className="flex items-center gap-1.5">
+                                                        <Building2 size={13} className="shrink-0 text-[var(--text-muted)]" />
+                                                        <span className="truncate">
+                                                            <CustomerLink name={item.customerName} />
+                                                        </span>
+                                                    </div>
+                                                )}
+
+                                                <div className="flex items-center gap-1.5">
+                                                    <MapPin size={13} className="shrink-0 text-[var(--text-muted)]" />
+                                                    <span className="truncate">
+                                                        {[item.address, item.city].filter(Boolean).join(', ') || '—'}
+                                                    </span>
+                                                </div>
+
+                                                <div className="pt-1">
+                                                    <div className="mb-1.5 flex items-center justify-between text-[11px] font-medium text-[var(--text-secondary)]">
+                                                        <span>Delivery Points ({item.deliveryPoints.length})</span>
+                                                        {item.customerId && (
+                                                            <EditDeliveryLocationDrawer
+                                                                customerId={item.customerId}
+                                                                locationId={item.id}
+                                                                locationName={item.name}
+                                                                customerName={item.customerName}
+                                                                trigger={
+                                                                    <button
+                                                                        type="button"
+                                                                        className="text-[var(--primary)] hover:underline flex items-center gap-1"
+                                                                    >
+                                                                        <Plus size={11} /> Add
+                                                                    </button>
+                                                                }
+                                                            />
+                                                        )}
+                                                    </div>
+                                                    {item.deliveryPoints.length > 0 ? (
+                                                        <div className="flex flex-wrap gap-1">
+                                                            {item.deliveryPoints.map((dp) => (
+                                                                <span
+                                                                    key={dp.id}
+                                                                    className="inline-flex items-center gap-1 rounded-md bg-[var(--surface-muted)] px-2 py-0.5 text-[11px] text-[var(--text-primary)]"
+                                                                >
+                                                                    <Navigation size={10} className="text-[var(--primary)]" />
+                                                                    {dp.name}
+                                                                </span>
+                                                            ))}
+                                                        </div>
+                                                    ) : (
+                                                        <span className="text-[11px] text-[var(--text-muted)] italic">
+                                                            No delivery points configured
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <Badge variant="neutral">
-                                        {s.customerName}
-                                    </Badge>
-                                </div>
 
-                                <div>
-                                    <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-                                        Delivery Points ({s.deliveryPoints.length})
-                                    </p>
-                                    <div className="flex flex-wrap gap-2">
-                                        {s.deliveryPoints.map((dp) => (
-                                            <span
-                                                key={dp.id}
-                                                className="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--text-secondary)_12%,transparent)] px-2.5 py-1 text-xs text-[var(--text-primary)]"
+                                        <div className="flex items-center justify-end gap-1.5 border-t border-[var(--border-subtle)] pt-2.5">
+                                            <EditLocationDrawer
+                                                location={{
+                                                    id: item.id,
+                                                    name: item.name,
+                                                    address: item.address,
+                                                    city: item.city,
+                                                    customerId: item.customerId,
+                                                    customerName: item.customerName,
+                                                    type: item.type,
+                                                }}
+                                                onSuccess={refreshFacilities}
+                                                trigger={
+                                                    <Button size="sm" variant="ghost" leftIcon={<Pencil size={12} />}>
+                                                        Edit
+                                                    </Button>
+                                                }
+                                            />
+                                            <Button
+                                                size="sm"
+                                                variant="ghost"
+                                                onClick={async () => {
+                                                    if (window.confirm(`Delete location "${item.name}"?`)) {
+                                                        if (item.customerId) {
+                                                            await removeCustomerLocation(item.customerId, item.id);
+                                                        } else {
+                                                            await locationsService.delete(item.id);
+                                                            refreshFacilities();
+                                                        }
+                                                    }
+                                                }}
+                                                className="text-[var(--text-secondary)] hover:text-[var(--danger)]"
                                             >
-                                                <Navigation
-                                                    size={11}
-                                                    className="text-[var(--primary)]"
-                                                />
-                                                {dp.name}
-                                            </span>
-                                        ))}
-                                        {s.deliveryPoints.length === 0 && (
-                                            <span className="text-xs text-[var(--text-secondary)]">
-                                                No delivery points
-                                            </span>
-                                        )}
-                                    </div>
-                                </div>
-                            </Card>
-                        ))}
-                    </div>
-                )}
-            </div>
+                                                <Trash2 size={12} />
+                                            </Button>
+                                        </div>
+                                    </Card>
+                                );
+                            })}
+                        </div>
+                    )}
+                </div>
+            )}
         </div>
     );
 }

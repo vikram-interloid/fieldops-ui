@@ -1,5 +1,4 @@
 'use client';
-
 import { useState } from 'react';
 import {
     Bell,
@@ -11,7 +10,6 @@ import {
     X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -21,14 +19,12 @@ import {
     useNotificationsStore,
     type NotificationType,
 } from '@/store/notifications-store';
-
 const typeMeta: Record<NotificationType, { icon: LucideIcon; color: string }> = {
     info: { icon: Info, color: 'var(--primary)' },
     success: { icon: CircleCheck, color: 'var(--success)' },
     warning: { icon: TriangleAlert, color: 'var(--warning)' },
     danger: { icon: CircleAlert, color: 'var(--danger)' },
 };
-
 export function NotificationsList() {
     const mounted = useMounted();
     const items = useNotificationsStore((s) => s.items);
@@ -36,7 +32,6 @@ export function NotificationsList() {
     const markAllRead = useNotificationsStore((s) => s.markAllRead);
     const remove = useNotificationsStore((s) => s.remove);
     const [filter, setFilter] = useState<'all' | 'unread'>('all');
-
     if (!mounted) {
         return (
             <div className="space-y-3">
@@ -48,11 +43,9 @@ export function NotificationsList() {
             </div>
         );
     }
-
     const unreadCount = items.filter((n) => !n.read).length;
     const visible =
         filter === 'unread' ? items.filter((n) => !n.read) : items;
-
     return (
         <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -80,7 +73,6 @@ export function NotificationsList() {
                         Unread ({unreadCount})
                     </button>
                 </div>
-
                 <Button
                     size="sm"
                     variant="outline"
@@ -91,7 +83,6 @@ export function NotificationsList() {
                     Mark all read
                 </Button>
             </div>
-
             {visible.length === 0 ? (
                 <Card>
                     <div className="flex flex-col items-center gap-2 py-10 text-center">
@@ -126,7 +117,6 @@ export function NotificationsList() {
                                 >
                                     <meta.icon size={17} />
                                 </span>
-
                                 <div className="min-w-0 flex-1">
                                     <div className="flex items-center gap-2">
                                         <p className="font-medium text-[var(--text-primary)]">
@@ -143,7 +133,6 @@ export function NotificationsList() {
                                         {n.time}
                                     </p>
                                 </div>
-
                                 <div className="flex shrink-0 items-center gap-1">
                                     {!n.read && (
                                         <button

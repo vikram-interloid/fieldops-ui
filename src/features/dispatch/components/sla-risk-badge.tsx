@@ -41,7 +41,7 @@ export function SlaRiskChip({
     showTime?: boolean;
 }) {
     return (
-        <Badge dot variant={SLA_RISK_VARIANT[risk.tier]}>
+        <Badge dot variant={SLA_RISK_VARIANT[risk.tier]} className="whitespace-nowrap">
             {SLA_RISK_LABEL[risk.tier]}
             {showTime && risk.tier !== 'none' && ` · ${risk.label}`}
         </Badge>

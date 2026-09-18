@@ -21,6 +21,9 @@ export type Industry = (typeof INDUSTRIES)[number];
 export type DeliveryPoint = {
     id: string;
     name: string;
+    contactName?: string | null;
+    contactPhone?: string | null;
+    instructions?: string | null;
 };
 
 /** A physical site belonging to a customer; may have many delivery points. */

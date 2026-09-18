@@ -45,8 +45,9 @@ export function OrgUsersView() {
                 {isOrgAdmin && (
                     <AddUserDialog
                         trigger={
-                            <Button>
-                                <UserPlus size={16} />
+                            <Button
+                                leftIcon={<UserPlus size={16} />}
+                            >
                                 Add user
                             </Button>
                         }

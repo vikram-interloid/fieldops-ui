@@ -15,7 +15,7 @@ import { cn } from '@/lib/cn';
 import { useTechniciansStore } from '@/store/technicians-store';
 
 import type { Technician } from '../data/technicians';
-import { TechnicianFormDialog } from './technician-form-dialog';
+import { EditTechnicianDrawer } from './edit-technician-drawer';
 import { TechnicianHistoryDialog } from './technician-history-dialog';
 
 /** Shared actions menu (Edit / History / Remove) for a technician. */
@@ -72,7 +72,7 @@ export function TechnicianRowActions({
                 </DropdownMenuContent>
             </DropdownMenu>
 
-            <TechnicianFormDialog
+            <EditTechnicianDrawer
                 technician={technician}
                 open={editOpen}
                 onOpenChange={setEditOpen}

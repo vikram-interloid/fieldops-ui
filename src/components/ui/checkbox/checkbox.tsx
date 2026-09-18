@@ -37,26 +37,18 @@ export function Checkbox({
                 'flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-all duration-150',
 
                 // Background when NOT checked
-                !filled && {
-                    default:
-                        'border-[var(--border)] bg-white hover:border-[var(--primary)]',
-
-                    header:
-                        'border-[var(--border)] bg-(--surface-th) hover:border-[var(--primary)]',
-
-                    row:
-                        'border-[var(--border)] bg-(--surface-tr) hover:border-[var(--primary)]',
-                }[variant],
+                !filled &&
+                    'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--primary-soft)]',
 
                 // Background when checked
                 filled &&
-                    'border-[var(--primary)] bg-[var(--primary)] text-white',
+                    'border-[var(--primary)] bg-[var(--primary)] text-white shadow-xs',
             )}
         >
             {indeterminate ? (
-                <Minus size={12} />
+                <Minus size={12} strokeWidth={2.5} />
             ) : checked ? (
-                <Check size={12} />
+                <Check size={12} strokeWidth={2.5} />
             ) : null}
         </button>
     );

@@ -10,7 +10,6 @@ import {
 } from 'lucide-react';
 
 import type { DataTablePaginationProps } from '../types';
-
 import { PageBtn } from '../data-table-page-button';
 import {
     DropdownMenu,
@@ -19,23 +18,18 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu/dropdown-menu';
 
+const PAGE_SIZES = [10, 25, 50, 100];
+
 export function DataTablePagination<T extends object>({
     table,
 }: Readonly<DataTablePaginationProps<T>>) {
-    const {
-        pageIndex,
-        pageSize,
-    } = table.getState().pagination;
-
+    const { pageIndex, pageSize } = table.getState().pagination;
     const pageCount = Math.max(table.getPageCount(), 1);
-    const PAGE_SIZES = [10, 25, 50, 100];
 
     return (
-        <div className="flex items-center gap-5">
-            <div className="flex items-center gap-2 text-sm">
-                <span className="text-[var(--text-secondary)]">
-                    Rows
-                </span>
+        <div className="flex flex-wrap items-center gap-4 sm:gap-6">
+            <div className="flex items-center gap-2 text-xs sm:text-sm">
+                <span className="text-[var(--text-secondary)] font-medium">Rows</span>
 
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -43,52 +37,52 @@ export function DataTablePagination<T extends object>({
                             type="button"
                             className="
                                 flex
-                                h-9
+                                h-8
                                 items-center
-                                gap-2
+                                gap-1.5
                                 rounded-lg
                                 border
                                 border-[var(--border)]
                                 bg-[var(--surface)]
-                                px-2
-                                py-1
-                                text-sm
+                                px-2.5
+                                text-xs
                                 font-medium
                                 text-[var(--text-primary)]
                                 shadow-xs
-                                transition-colors
+                                transition-all
                                 hover:border-[var(--primary)]
+                                hover:bg-[var(--surface-hover)]
                                 focus:outline-none
                             "
                         >
                             <span>{pageSize}</span>
-                            <ChevronDown size={14} className="text-[var(--text-secondary)]" />
+                            <ChevronDown size={13} className="text-[var(--text-muted)]" />
                         </button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start" className="min-w-12 px-1">
+                    <DropdownMenuContent align="start" className="min-w-28 p-1">
                         {PAGE_SIZES.map((size) => (
                             <DropdownMenuItem
                                 key={size}
                                 onClick={() => table.setPageSize(size)}
-                                className="justify-between"
+                                className="flex items-center justify-between text-xs py-1.5"
                             >
-                                <span>{size}</span>
-                                {/* {pageSize === size && (
-                                    <Check size={14} className="text-[var(--primary)]" />
-                                )} */}
+                                <span>{size} rows</span>
+                                {pageSize === size && (
+                                    <Check size={13} className="text-[var(--primary)]" />
+                                )}
                             </DropdownMenuItem>
                         ))}
                     </DropdownMenuContent>
                 </DropdownMenu>
             </div>
 
-            <span className="text-sm text-[var(--text-secondary)]">
-                Page{" "}
-                <span className="font-medium text-[var(--text-primary)]">
+            <span className="text-xs sm:text-sm text-[var(--text-secondary)]">
+                Page{' '}
+                <span className="font-semibold text-[var(--text-primary)]">
                     {pageIndex + 1}
-                </span>{" "}
-                of{" "}
-                <span className="font-medium text-[var(--text-primary)]">
+                </span>{' '}
+                of{' '}
+                <span className="font-semibold text-[var(--text-primary)]">
                     {pageCount}
                 </span>
             </span>
@@ -99,7 +93,7 @@ export function DataTablePagination<T extends object>({
                     onClick={() => table.setPageIndex(0)}
                     disabled={!table.getCanPreviousPage()}
                 >
-                    <ChevronsLeft size={16} />
+                    <ChevronsLeft size={15} />
                 </PageBtn>
 
                 <PageBtn
@@ -107,7 +101,7 @@ export function DataTablePagination<T extends object>({
                     onClick={() => table.previousPage()}
                     disabled={!table.getCanPreviousPage()}
                 >
-                    <ChevronLeft size={16} />
+                    <ChevronLeft size={15} />
                 </PageBtn>
 
                 <PageBtn
@@ -115,19 +109,15 @@ export function DataTablePagination<T extends object>({
                     onClick={() => table.nextPage()}
                     disabled={!table.getCanNextPage()}
                 >
-                    <ChevronRight size={16} />
+                    <ChevronRight size={15} />
                 </PageBtn>
 
                 <PageBtn
                     label="Last page"
-                    onClick={() =>
-                        table.setPageIndex(
-                            table.getPageCount() - 1
-                        )
-                    }
+                    onClick={() => table.setPageIndex(table.getPageCount() - 1)}
                     disabled={!table.getCanNextPage()}
                 >
-                    <ChevronsRight size={16} />
+                    <ChevronsRight size={15} />
                 </PageBtn>
             </div>
         </div>

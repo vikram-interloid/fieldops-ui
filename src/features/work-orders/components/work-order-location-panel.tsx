@@ -16,7 +16,7 @@ import {
  * Location block for a single work order: site name, postal address, a map of
  * the service point, and a directions link.
  */
-export function WorkOrderLocationPanel({ order }: { order: WorkOrder }) {
+export function WorkOrderLocationPanel({ order }: Readonly<{ order: WorkOrder }>) {
     const coords = siteCoordinates(order);
     const address = formatSiteAddress(order.site);
     const directions = directionsUrl(order);

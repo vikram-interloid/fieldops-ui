@@ -29,7 +29,7 @@ type ApiOrg = Omit<ReviewableOrg, 'verificationStatus'> & {
 };
 
 function normalize(o: ApiOrg): ReviewableOrg {
-    const s = o.verificationStatus;
+    const s = o.verificationStatus?.toLowerCase();
     return {
         ...o,
         verificationStatus:
@@ -38,6 +38,20 @@ function normalize(o: ApiOrg): ReviewableOrg {
 }
 
 export const orgVerificationService = {
+    async getCurrentOrg(): Promise<ReviewableOrg> {
+        const res = await apiClient.get<ApiOrg>('/organizations/current');
+        return normalize(res);
+    },
+
+    /** Update current organization details (Org admin only). */
+    async updateCurrentOrg(input: {
+        name?: string;
+        industry?: string;
+        region?: string;
+    }): Promise<ReviewableOrg> {
+        const res = await apiClient.patch<ApiOrg>('/organizations/current', input);
+        return normalize(res);
+    },
     /** Platform-only: orgs to review, optionally filtered by status. */
     async list(status?: string): Promise<ReviewableOrg[]> {
         const q = status ? `?status=${encodeURIComponent(status)}` : '';

@@ -3,10 +3,9 @@
 import { useState } from 'react';
 import {
     ArrowRight,
-    Clock,
     Eye,
     FileClock,
-    Link2,
+    Pencil,
     Users,
     XCircle,
 } from 'lucide-react';
@@ -38,6 +37,7 @@ import { caseStatusVariant } from '../lib/badges';
 import { ConvertCaseDialog } from './convert-case-dialog';
 import { AssignOperatorDialog } from './assign-operator-dialog';
 import { CaseDetailDialog } from './case-detail-dialog';
+import { EditCaseDrawer } from './edit-case-drawer';
 
 /** Most recent case first (falls back to id order when dates tie). */
 function byRecency(a: ServiceCase, b: ServiceCase) {
@@ -92,6 +92,21 @@ function CaseActions({
                 onOpenChange={setDetailOpen}
             />
 
+            {!terminal && (
+                <EditCaseDrawer
+                    caseItem={c}
+                    trigger={
+                        <Button
+                            size="sm"
+                            variant="ghost"
+                            leftIcon={<Pencil size={14} />}
+                        >
+                            Edit
+                        </Button>
+                    }
+                />
+            )}
+
             <AssignOperatorDialog
                 serviceCase={c}
                 trigger={
@@ -112,8 +127,8 @@ function CaseActions({
                             size="sm"
                             variant="outline"
                             onClick={() => setStatus(c.id, 'In Review')}
+                            leftIcon={<Eye size={15} />}
                         >
-                            <Eye size={15} />
                             Review
                         </Button>
                     )}

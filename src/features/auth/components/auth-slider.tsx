@@ -33,11 +33,11 @@ export function AuthSlider({ initialMode = 'login' }: { readonly initialMode?: M
     };
 
     return (
-        <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-[var(--background)] p-6">
+        <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-background p-6">
             <AuthBackdrop />
 
             <div className="relative z-10 w-full max-w-5xl">
-                <div className="relative grid min-h-[696px] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] shadow-[0_1px_2px_rgba(15,23,42,0.05),0_24px_48px_-16px_rgba(15,23,42,0.25)] md:grid-cols-2">
+                <div className="relative grid min-h-174 overflow-hidden rounded-2xl border border-(--border-subtle) bg-surface shadow-[0_1px_2px_rgba(15,23,42,0.05),0_24px_48px_-16px_rgba(15,23,42,0.25)] md:grid-cols-2">
                     {/* Register form — left column */}
                     <div
                         className={cn(
@@ -65,7 +65,7 @@ export function AuthSlider({ initialMode = 'login' }: { readonly initialMode?: M
                     {/* Sliding brand panel — covers the inactive form */}
                     <div
                         className={cn(
-                            'pointer-events-none absolute inset-y-0 left-0 z-10 hidden w-1/2 flex-col justify-between gap-10 overflow-hidden bg-[var(--sidebar-dark)] p-12 text-white transition-transform duration-700 ease-in-out md:flex',
+                            'pointer-events-none absolute inset-y-0 left-0 z-10 hidden w-1/2 flex-col justify-between gap-10 overflow-hidden bg-(--sidebar-dark) p-12 text-white transition-transform duration-700 ease-in-out md:flex',
                             isLogin ? 'translate-x-0' : 'translate-x-full',
                         )}
                     >

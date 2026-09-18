@@ -40,4 +40,20 @@ export const locationsService = {
         const data = await apiClient.get<LocationApi[]>('/locations');
         return data.map(fromApi);
     },
+    async update(
+        id: string,
+        input: { name?: string; address?: string; city?: string },
+    ): Promise<OrgLocation> {
+        const data = await apiClient.patch<LocationApi>(`/locations/${id}`, input);
+        return fromApi(data);
+    },
+    async create(
+        input: { name: string; type?: string; address?: string; city?: string },
+    ): Promise<OrgLocation> {
+        const data = await apiClient.post<LocationApi>('/locations', input);
+        return fromApi(data);
+    },
+    async delete(id: string): Promise<void> {
+        await apiClient.delete(`/locations/${id}`);
+    },
 };

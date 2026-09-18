@@ -10,6 +10,7 @@ export interface AuthApiResponse {
         roles?: string[];
         customerName?: string | null;
         technicianName?: string | null;
+        organizationName?: string | null;
         orgType?: string | null;
         isOrgAdmin?: boolean | null;
         verificationStatus?: string | null;

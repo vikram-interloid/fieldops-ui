@@ -11,7 +11,7 @@ import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useMounted } from '@/hooks/use-mounted';
 import { useCustomersStore } from '@/store/customers-store';
-import { CustomerFormDialog } from '@/features/customers/components/customer-form-dialog';
+import { EditCustomerDrawer } from '@/features/customers/components/edit-customer-drawer';
 import { CustomerLocationsManager } from '@/features/customers/components/customer-locations-manager';
 import type { CustomerStatus } from '@/features/customers/data/customers';
 
@@ -83,14 +83,13 @@ export function CustomerDetailView() {
                                     </div>
                                 </div>
 
-                                <CustomerFormDialog
+                                <EditCustomerDrawer
                                     customer={customer}
                                     trigger={
                                         <Button 
                                         variant="outline"
                                         leftIcon={<Pencil size={15} />}
                                         >
-                                            
                                             Edit Customer
                                         </Button>
                                     }

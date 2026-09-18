@@ -23,6 +23,8 @@ import { useCustomersStore } from '@/store/customers-store';
 import { useWorkOrdersStore } from '@/store/work-orders-store';
 
 import type { Asset } from '@/features/assets/data/assets';
+import { EditLocationDrawer } from '@/features/locations/components/edit-location-drawer';
+import { EditDeliveryLocationDrawer } from '@/features/delivery-locations/components/edit-delivery-location-drawer';
 import type { Customer, CustomerLocation } from '../data/customers';
 
 function LocationCard({
@@ -130,13 +132,24 @@ function LocationCard({
                         </div>
                     </div>
                     <div className="flex items-center gap-1">
-                        <button
-                            onClick={() => setEditing(true)}
-                            title="Edit location"
-                            className="rounded-lg p-1.5 text-[var(--text-secondary)] transition-colors hover:bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] hover:text-[var(--primary)]"
-                        >
-                            <Pencil size={15} />
-                        </button>
+                        <EditLocationDrawer
+                            location={{
+                                id: location.id,
+                                name: location.name,
+                                address: location.address,
+                                city: location.city,
+                                customerId,
+                                type: 'customer_site',
+                            }}
+                            trigger={
+                                <button
+                                    title="Edit location"
+                                    className="rounded-lg p-1.5 text-[var(--text-secondary)] transition-colors hover:bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] hover:text-[var(--primary)]"
+                                >
+                                    <Pencil size={15} />
+                                </button>
+                            }
+                        />
                         <ConfirmDialog
                             title={`Remove ${location.name}?`}
                             description="This location and its delivery points will be removed."
@@ -172,7 +185,27 @@ function LocationCard({
                                 size={11}
                                 className="text-[var(--primary)]"
                             />
-                            {dp.name}
+                            <EditDeliveryLocationDrawer
+                                customerId={customerId}
+                                locationId={location.id}
+                                locationName={location.name}
+                                deliveryPoint={{
+                                    id: dp.id,
+                                    name: dp.name,
+                                    contactName: dp.contactName,
+                                    contactPhone: dp.contactPhone,
+                                    instructions: dp.instructions,
+                                }}
+                                trigger={
+                                    <button
+                                        type="button"
+                                        title="Edit delivery point in drawer"
+                                        className="hover:text-[var(--primary)] transition-colors cursor-pointer"
+                                    >
+                                        {dp.name}
+                                    </button>
+                                }
+                            />
                             <button
                                 onClick={() =>
                                     removeDeliveryPoint(

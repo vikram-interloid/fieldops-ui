@@ -6,7 +6,6 @@ import {
     Building2,
     CheckCircle2,
     ClipboardList,
-    Link2,
     MapPin,
     Pencil,
     PlusCircle,
@@ -14,6 +13,7 @@ import {
 } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogContent,
@@ -21,6 +21,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { EditCaseDrawer } from './edit-case-drawer';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/cn';
 import { casesService, type CaseDetail } from '@/services/cases.service';
@@ -140,12 +141,18 @@ export function CaseDetailDialog({
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
+    const handleOpenChange = (val: boolean) => {
+        if (val) {
+            setLoading(true);
+            setError(null);
+            setDetail(null);
+        }
+        onOpenChange(val);
+    };
+
     useEffect(() => {
         if (!open) return;
         let alive = true;
-        setLoading(true);
-        setError(null);
-        setDetail(null);
         casesService
             .getDetail(caseId)
             .then((d) => alive && setDetail(d))
@@ -161,28 +168,70 @@ export function CaseDetailDialog({
     }, [open, caseId]);
     
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
+        <Dialog open={open} onOpenChange={handleOpenChange}>
             <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
                 <DialogHeader>
-                    <DialogTitle className="flex flex-wrap items-center gap-2">
-                        Case {caseNo}
-                        {detail && (
-                            <>
-                                <Badge variant={caseStatusVariant[detail.status]}>
-                                    {detail.status}
-                                </Badge>
-                                <Badge
-                                    variant={
-                                        priorityVariant[
-                                            detail.priority as WorkOrderPriority
-                                        ]
-                                    }
-                                >
-                                    {detail.priority}
-                                </Badge>
-                            </>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <DialogTitle className="flex flex-wrap items-center gap-2">
+                            Case {caseNo}
+                            {detail && (
+                                <>
+                                    <Badge variant={caseStatusVariant[detail.status]}>
+                                        {detail.status}
+                                    </Badge>
+                                    <Badge
+                                        variant={
+                                            priorityVariant[
+                                                detail.priority as WorkOrderPriority
+                                            ]
+                                        }
+                                    >
+                                        {detail.priority}
+                                    </Badge>
+                                </>
+                            )}
+                        </DialogTitle>
+                        {detail && detail.status !== 'Converted' && detail.status !== 'Rejected' && (
+                            <EditCaseDrawer
+                                caseItem={{
+                                    id: detail.id,
+                                    caseNo: detail.caseNo,
+                                    customerName: detail.customerName ?? '',
+                                    subject: detail.subject,
+                                    description: detail.description,
+                                    serviceType: detail.serviceType as 'Installation' | 'Repair' | 'Maintenance' | 'Inspection' | 'Emergency',
+                                    priority: detail.priority as 'Low' | 'Medium' | 'High' | 'Critical',
+                                    location: detail.location,
+                                    status: detail.status,
+                                    createdAt: detail.createdAt,
+                                    interestedOperatorIds: [],
+                                }}
+                                trigger={
+                                    <Button
+                                        size="sm"
+                                        variant="outline"
+                                        leftIcon={<Pencil size={13} />}
+                                    >
+                                        Edit case
+                                    </Button>
+                                }
+                                onSuccess={(updated) => {
+                                    setDetail((prev) =>
+                                        prev
+                                            ? {
+                                                  ...prev,
+                                                  subject: updated.subject,
+                                                  description: updated.description,
+                                                  serviceType: updated.serviceType,
+                                                  priority: updated.priority,
+                                                  location: updated.location,
+                                              }
+                                            : prev,
+                                    );
+                                }}
+                            />
                         )}
-                    </DialogTitle>
+                    </div>
                     <DialogDescription>
                         {detail?.subject ?? 'Progress and full history.'}
                     </DialogDescription>

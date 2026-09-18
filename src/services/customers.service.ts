@@ -6,6 +6,9 @@ import { apiClient } from './api-client';
 type DeliveryPointApi = {
     id: string;
     name: string;
+    contactName?: string | null;
+    contactPhone?: string | null;
+    instructions?: string | null;
 };
 
 /** Raw location shape returned by the NestJS API (numeric id, nested points). */
@@ -62,6 +65,9 @@ function fromApi(c: CustomerApi): Customer {
                 deliveryPoints: loc.deliveryPoints.map((dp) => ({
                     id: String(dp.id),
                     name: dp.name,
+                    contactName: dp.contactName ?? undefined,
+                    contactPhone: dp.contactPhone ?? undefined,
+                    instructions: dp.instructions ?? undefined,
                 })),
             })) ?? [],
     };
@@ -127,6 +133,12 @@ export const customersService = {
         await apiClient.post(`/locations/${locationId}/delivery-points`, {
             name,
         });
+    },
+    async updateDeliveryPoint(
+        deliveryPointId: string,
+        input: { name?: string; contactName?: string; contactPhone?: string; instructions?: string },
+    ): Promise<void> {
+        await apiClient.patch(`/delivery-points/${deliveryPointId}`, input);
     },
     async removeDeliveryPoint(deliveryPointId: string): Promise<void> {
         await apiClient.delete(`/delivery-points/${deliveryPointId}`);

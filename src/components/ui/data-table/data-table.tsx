@@ -10,7 +10,7 @@ import {
     type ColumnDef,
     type ColumnFiltersState,
 } from "@tanstack/react-table";
-import { DataTableProps } from "./types";
+import { DataTableProps, type TableDensity } from "./types";
 import { DataTableToolbar } from "./components/data-table-toolbar";
 import { DataTableHeader } from "./components/data-table-header";
 import { DataTableBody } from "./components/data-table-body";
@@ -37,7 +37,21 @@ export function DataTable<T extends object>({
     views,
     viewsKey,
     initialFilters,
+    defaultPageSize = 25,
+    density: propDensity = 'compact',
+    onDensityChange: propOnDensityChange,
+    enableDensityToggle = true,
+    striped = true,
+    selectionColor = 'primary',
+    verticalLines = true,
 }: Readonly<DataTableProps<T>>) {
+
+    const [internalDensity, setInternalDensity] = useState<TableDensity>(propDensity ?? 'compact');
+    const density = propDensity !== 'compact' && propDensity !== internalDensity ? propDensity : internalDensity;
+    const handleDensityChange = (d: TableDensity) => {
+        setInternalDensity(d);
+        propOnDensityChange?.(d);
+    };
 
     const [globalFilter, setGlobalFilter] = useState("");
     const [rowSelection, setRowSelection] = useState({});
@@ -69,10 +83,10 @@ export function DataTable<T extends object>({
             enableSorting: false,
             enableHiding: false,
             enableResizing: false,
-            size: 52,
+            size: 48,
             meta: {
-                minWidth: 52,
-                maxWidth: 52,
+                minWidth: 48,
+                maxWidth: 48,
                 align: 'center',
             },
         };
@@ -119,6 +133,9 @@ export function DataTable<T extends object>({
         },
         initialState: {
             columnVisibility: initialHidden,
+            pagination: {
+                pageSize: defaultPageSize,
+            },
         },
         getCoreRowModel: getCoreRowModel(),
         getFilteredRowModel: getFilteredRowModel(),
@@ -161,50 +178,47 @@ export function DataTable<T extends object>({
     };
 
     return (
-        // Column that hugs its content: toolbar, the table container (which
-        // scrolls its own rows past the viewport cap), then the footer directly
-        // beneath it — no filler gap. The footer keeps `sticky bottom-0` so it
-        // stays pinned to the viewport while a long page scrolls.
-        <div className={cn('flex flex-col', className)}>
-            <div className="shrink-0">
-                <DataTableToolbar
-                    table={table}
-                    actions={actions}
-                    searchPlaceholder={searchPlaceholder}
-                    globalFilter={globalFilter}
-                    selectedCount={selectedRows.length}
-                    onGlobalFilterChange={setGlobalFilter}
-                    onDeleteSelected={onDeleteSelected ? handleDeleteSelected : undefined}
-                    onExport={exportColumns?.length ? handleExport : undefined}
-                    toolbarEnd={toolbarEnd}
-                    views={views}
-                    viewsKey={viewsKey}
-                    columnFilters={columnFilters}
-                    onApplyView={(v) => setColumnFilters(v ?? [])}
-                />
-            </div>
+        <div className={cn('flex flex-col gap-3', className)}>
+            <DataTableToolbar
+                table={table}
+                actions={actions}
+                searchPlaceholder={searchPlaceholder}
+                globalFilter={globalFilter}
+                selectedCount={selectedRows.length}
+                onGlobalFilterChange={setGlobalFilter}
+                onDeleteSelected={onDeleteSelected ? handleDeleteSelected : undefined}
+                onExport={exportColumns?.length ? handleExport : undefined}
+                toolbarEnd={toolbarEnd}
+                views={views}
+                viewsKey={viewsKey}
+                columnFilters={columnFilters}
+                onApplyView={(v) => setColumnFilters(v ?? [])}
+                density={density}
+                onDensityChange={handleDensityChange}
+                enableDensityToggle={enableDensityToggle}
+            />
 
-            <div className="mt-3 shrink-0 rounded-t-3xl rounded-b-2xl bg-[var(--surface-container)] p-1 shadow-[0_0px_22px_8px_rgba(16,24,40,0.22)]">
-                {/* The scrolling area hugs its rows (dynamic height) and only
-                    starts scrolling once it hits the viewport-relative cap, so
-                    a handful of rows no longer leaves dead space. */}
-                <div className="overflow-auto rounded-2xl bg-[var(--surface-container)] max-h-[70vh]">
+            {/* Unified modern table container with border, subtle shadow, sticky header, and integrated footer */}
+            <div className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xs">
+                <div className="overflow-auto max-h-[calc(100vh-300px)] min-h-[300px]">
                     <table
                         className="min-w-full table-fixed border-separate border-spacing-0"
                         style={{ width: table.getCenterTotalSize() }}
                     >
-                        <DataTableHeader table={table} />
+                        <DataTableHeader table={table} density={density} verticalLines={verticalLines} />
                         <DataTableBody
                             table={table}
                             loading={loading}
                             emptyMessage={emptyMessage}
                             columnCount={columns.length}
+                            density={density}
+                            striped={striped}
+                            selectionColor={selectionColor}
+                            verticalLines={verticalLines}
                         />
                     </table>
                 </div>
-            </div>
 
-            <div className="shrink-0">
                 <DataTableFooter
                     table={table}
                     recordLabel={recordLabel}
@@ -212,5 +226,5 @@ export function DataTable<T extends object>({
                 />
             </div>
         </div>
-    )
+    );
 }

@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 
 import { useThemeStore } from '@/store/theme-store';
 
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
+export function ThemeProvider({ children }: Readonly<{ children: React.ReactNode }>) {
     const theme = useThemeStore((state) => state.theme);
 
     useEffect(() => {

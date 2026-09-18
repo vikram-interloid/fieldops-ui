@@ -11,6 +11,7 @@ type SidebarItemsProps = Readonly<{
     href: string;
     icon: LucideIcon;
     collapsed?: boolean;
+    onClick?: () => void;
 }>;
 
 export function SidebarItems({
@@ -18,6 +19,7 @@ export function SidebarItems({
     href,
     icon: Icon,
     collapsed = false,
+    onClick,
 }: SidebarItemsProps) {
     const pathname = usePathname();
     const isActive = pathname === href || pathname.startsWith(`${href}/`);
@@ -25,6 +27,7 @@ export function SidebarItems({
     return (
         <Link
             href={href}
+            onClick={onClick}
             className={cn(
                 `
                 group relative flex items-center rounded-xl

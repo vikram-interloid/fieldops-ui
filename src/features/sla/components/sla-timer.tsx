@@ -45,27 +45,19 @@ export function SlaTimer({ workOrder }: { workOrder: WorkOrder }) {
             : formatDuration(remainingMs);
 
     return (
-        <div className="flex items-center gap-2">
+        <div className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium tabular-nums font-mono">
             <span
-                className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium"
-                style={{
-                    color: meta.color,
-                    backgroundColor: `color-mix(in srgb, ${meta.color} 12%, transparent)`,
-                }}
-            >
-                <span
-                    className="h-1.5 w-1.5 rounded-full"
-                    style={{ backgroundColor: meta.color }}
-                />
-                {meta.label}
-            </span>
+                className="h-1.5 w-1.5 shrink-0 rounded-full"
+                style={{ backgroundColor: meta.color }}
+            />
             <span
-                className="tabular-nums text-xs font-medium"
                 style={{
                     color:
                         state === 'breached'
                             ? 'var(--danger)'
-                            : 'var(--text-secondary)',
+                            : state === 'at_risk'
+                                ? 'var(--warning)'
+                                : 'var(--text-primary)',
                 }}
             >
                 {timeLabel}

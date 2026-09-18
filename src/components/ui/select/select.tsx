@@ -20,14 +20,15 @@ export function SelectTrigger({
             className={cn(
                 `
                 flex h-10 w-full items-center justify-between gap-2
-                rounded-[var(--radius-lg)] border border-[var(--field-border)]
-                bg-[var(--field)] px-3 py-2 text-sm text-[var(--text-primary)]
-                shadow-[0_1px_2px_rgba(16,24,40,0.06),0_4px_12px_-4px_rgba(16,24,40,0.12)]
+                rounded-[var(--radius-lg)] border border-transparent
+                bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]
+                shadow-[0_1px_2px_rgba(16,24,40,0.06),0_6px_16px_-6px_rgba(16,24,40,0.16)]
                 transition-all duration-200
                 data-[placeholder]:text-[var(--text-secondary)]
-                hover:shadow-[0_2px_4px_rgba(16,24,40,0.08),0_8px_18px_-6px_rgba(16,24,40,0.18)]
+                hover:shadow-[0_2px_4px_rgba(16,24,40,0.08),0_10px_24px_-6px_rgba(16,24,40,0.22)]
                 focus:outline-none focus:border-[var(--primary)]
                 focus:ring-2 focus:ring-[color-mix(in_srgb,var(--primary)_30%,transparent)]
+                focus:shadow-[0_2px_4px_rgba(16,24,40,0.08),0_12px_28px_-6px_rgba(16,24,40,0.24)]
                 disabled:cursor-not-allowed disabled:opacity-50
                 [&>span]:line-clamp-1
                 `,

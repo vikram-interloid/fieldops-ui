@@ -1,12 +1,18 @@
 'use client';
 
-import { Search, Download, Trash2, FilterX } from "lucide-react";
+import { Search, Download, Trash2, FilterX, X, Rows3, Check } from "lucide-react";
 import { Button } from "../../button";
 import { cn } from "@/lib/cn";
 
 import { ColumnVisibility } from "./column-visibility";
 import { FilterViews } from "./filter-views";
 import { DataTableToolbarProps } from "../types";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu/dropdown-menu';
 
 export function DataTableToolbar<T extends object>({
     table,
@@ -22,8 +28,10 @@ export function DataTableToolbar<T extends object>({
     viewsKey,
     columnFilters,
     onApplyView,
+    density = 'compact',
+    onDensityChange,
+    enableDensityToggle = true,
 }: Readonly<DataTableToolbarProps<T>>) {
-
     const hasActiveFilters =
         table.getState().columnFilters.length > 0 || Boolean(globalFilter);
 
@@ -33,9 +41,8 @@ export function DataTableToolbar<T extends object>({
     };
 
     return (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2">
-
-            {/* Left: primary action + saved views */}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 shadow-xs">
+            {/* Left: primary actions, delete selected, saved views, and clear filters */}
             <div className="flex flex-wrap items-center gap-2">
                 {actions}
 
@@ -44,8 +51,8 @@ export function DataTableToolbar<T extends object>({
                         variant="outline"
                         size="sm"
                         onClick={onDeleteSelected}
-                        leftIcon={<Trash2 size={15} />}
-                        className="text-[var(--danger)]"
+                        leftIcon={<Trash2 size={14} />}
+                        className="border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_8%,transparent)] text-[var(--danger)] hover:bg-[color-mix(in_srgb,var(--danger)_15%,transparent)] transition-colors"
                     >
                         Delete ({selectedCount})
                     </Button>
@@ -53,7 +60,7 @@ export function DataTableToolbar<T extends object>({
 
                 {views?.length && viewsKey && onApplyView && (
                     <>
-                        <span className="mx-1 hidden h-6 w-px bg-[var(--border)] sm:block" />
+                        <span className="mx-1 hidden h-5 w-px bg-[var(--border)] sm:block" />
                         <FilterViews
                             viewsKey={viewsKey}
                             defaults={views}
@@ -69,35 +76,43 @@ export function DataTableToolbar<T extends object>({
                         variant="ghost"
                         size="sm"
                         onClick={clearFilters}
-                        leftIcon={<FilterX size={15} />}
-                        className="text-[var(--text-secondary)]"
+                        leftIcon={<FilterX size={14} />}
+                        className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
                     >
                         Clear filters
                     </Button>
                 )}
             </div>
 
-            {/* Right: search + export + column picker + extras */}
+            {/* Right: search, export, density, column picker, and additional toolbar items */}
             <div className="flex flex-wrap items-center gap-2">
-                {/* Grey outer shell with a white search bar inside */}
                 <div
                     className={cn(
-                        'flex items-center rounded-xl bg-[var(--surface-secondary)] p-1',
-                        'transition-shadow focus-within:ring-2 focus-within:ring-[color-mix(in_srgb,var(--primary)_30%,transparent)]',
+                        'group relative flex h-8.5 w-full items-center rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 shadow-xs sm:w-64',
+                        'transition-all duration-150',
+                        'focus-within:border-[var(--primary)] focus-within:ring-2 focus-within:ring-[var(--primary-soft)]'
                     )}
                 >
-                    <div className="relative flex h-8 w-full items-center rounded-lg border border-[var(--field-border)] bg-[var(--surface)] px-2.5 shadow-sm sm:w-64">
-                        <Search
-                            size={15}
-                            className="shrink-0 text-[var(--text-secondary)]"
-                        />
-                        <input
-                            value={globalFilter ?? ''}
-                            onChange={(e) => onGlobalFilterChange?.(e.target.value)}
-                            placeholder={searchPlaceholder ?? 'Search...'}
-                            className="h-full w-full bg-transparent pl-2 text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-secondary)]"
-                        />
-                    </div>
+                    <Search
+                        size={14}
+                        className="shrink-0 text-[var(--text-muted)] transition-colors group-focus-within:text-[var(--primary)]"
+                    />
+                    <input
+                        value={globalFilter ?? ''}
+                        onChange={(e) => onGlobalFilterChange?.(e.target.value)}
+                        placeholder={searchPlaceholder ?? 'Search...'}
+                        className="h-full w-full bg-transparent pl-2 pr-1 text-xs sm:text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
+                    />
+                    {globalFilter && (
+                        <button
+                            type="button"
+                            aria-label="Clear search"
+                            onClick={() => onGlobalFilterChange?.('')}
+                            className="rounded p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+                        >
+                            <X size={13} />
+                        </button>
+                    )}
                 </div>
 
                 {onExport && (
@@ -105,10 +120,53 @@ export function DataTableToolbar<T extends object>({
                         variant="outline"
                         size="sm"
                         onClick={onExport}
-                        leftIcon={<Download size={15} />}
+                        leftIcon={<Download size={14} />}
                     >
                         Export
                     </Button>
+                )}
+
+                {enableDensityToggle && onDensityChange && (
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                leftIcon={<Rows3 size={14} />}
+                            >
+                                Density
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="min-w-32 p-1">
+                            <DropdownMenuItem
+                                onClick={() => onDensityChange('compact')}
+                                className="flex items-center justify-between text-xs py-1.5"
+                            >
+                                <span>Compact</span>
+                                {density === 'compact' && (
+                                    <Check size={13} className="text-[var(--primary)]" />
+                                )}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                                onClick={() => onDensityChange('normal')}
+                                className="flex items-center justify-between text-xs py-1.5"
+                            >
+                                <span>Normal</span>
+                                {density === 'normal' && (
+                                    <Check size={13} className="text-[var(--primary)]" />
+                                )}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                                onClick={() => onDensityChange('spacious')}
+                                className="flex items-center justify-between text-xs py-1.5"
+                            >
+                                <span>Spacious</span>
+                                {density === 'spacious' && (
+                                    <Check size={13} className="text-[var(--primary)]" />
+                                )}
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
                 )}
 
                 <ColumnVisibility table={table} />

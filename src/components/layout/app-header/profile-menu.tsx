@@ -26,7 +26,10 @@ export function ProfileMenu() {
 
     const name =
         mounted && user
-            ? `${user.firstName} ${user.lastName}`.trim()
+            ? `${user.firstName} ${user.lastName}`.trim() ||
+              user.customerName ||
+              user.organizationName ||
+              'Account'
             : 'Account';
     const email = mounted && user ? user.email : '';
     const avatarUrl = mounted ? user?.avatarUrl : undefined;

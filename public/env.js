@@ -17,6 +17,6 @@
 //   3. Set a billing budget alert — Maps bills per map load.
 // Leave it empty to disable maps; the UI degrades to an address list.
 window.__ENV__ = {
-  API_URL: 'https://api.fieldops.shop',
+  API_URL: 'http://localhost:3001',
   GOOGLE_MAPS_API_KEY: 'AIzaSyDodiWvGCUJwu6gEZIgbURgPt_hoqUIdVA',
 };

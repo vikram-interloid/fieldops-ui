@@ -15,7 +15,7 @@ import {
 import { useCustomersStore } from '@/store/customers-store';
 
 import type { Customer } from '../data/customers';
-import { CustomerFormDialog } from './customer-form-dialog';
+import { EditCustomerDrawer } from './edit-customer-drawer';
 
 export function CustomerRowActions({ customer }: { customer: Customer }) {
     const router = useRouter();
@@ -67,7 +67,7 @@ export function CustomerRowActions({ customer }: { customer: Customer }) {
                 </DropdownMenuContent>
             </DropdownMenu>
 
-            <CustomerFormDialog
+            <EditCustomerDrawer
                 customer={customer}
                 open={editOpen}
                 onOpenChange={setEditOpen}

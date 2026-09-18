@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import {
   Briefcase,
+  Building2,
   Camera,
   Lock,
   Mail,
@@ -29,6 +30,8 @@ import { useThemeStore } from '@/store/theme-store';
 
 import { useProfilePersona } from '../lib/use-profile-persona';
 import { ChangePhotoDialog } from './change-photo-dialog';
+import { EditOrganizationDrawer } from './edit-organization-drawer';
+import { EditProfileDrawer } from './edit-profile-drawer';
 import { ProfileAccessCard } from './profile-access-card';
 import { ProfileWorkCard } from './profile-work-card';
 
@@ -205,16 +208,41 @@ export function ProfileView() {
             </div>
           </div>
 
-          <ChangePhotoDialog fullName={fullName}>
-            <Button
-              variant="outline"
-              size="sm"
-              className="shrink-0 self-center sm:self-end"
-              leftIcon={<Camera size={15} />}
-            >
-              Change photo
-            </Button>
-          </ChangePhotoDialog>
+          <div className="flex flex-wrap items-center justify-center gap-2 shrink-0 self-center sm:self-end sm:justify-start">
+            <EditProfileDrawer
+              trigger={
+                <Button
+                  variant="outline"
+                  size="sm"
+                  leftIcon={<UserIcon size={15} />}
+                >
+                  Edit profile
+                </Button>
+              }
+            />
+            {persona.isOrgAdmin && orgType !== 'platform' && (
+              <EditOrganizationDrawer
+                trigger={
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    leftIcon={<Building2 size={15} />}
+                  >
+                    Edit organization
+                  </Button>
+                }
+              />
+            )}
+            <ChangePhotoDialog fullName={fullName}>
+              <Button
+                variant="outline"
+                size="sm"
+                leftIcon={<Camera size={15} />}
+              >
+                Change photo
+              </Button>
+            </ChangePhotoDialog>
+          </div>
         </div>
       </Card>
 

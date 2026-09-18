@@ -63,7 +63,7 @@ export function FilterViews({
     };
 
     return (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
             {views.map((view) => {
                 const active = eq(view.value, activeValue);
                 return (
@@ -72,15 +72,15 @@ export function FilterViews({
                             type="button"
                             onClick={() => onApply(view.value)}
                             className={cn(
-                                'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors',
+                                'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all duration-150',
                                 active
-                                    ? 'bg-[var(--primary)] text-white'
-                                    : 'border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                                    ? 'bg-[var(--primary)] text-white shadow-xs'
+                                    : 'bg-[var(--surface-muted)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]',
                                 view.custom && 'pr-6',
                             )}
                         >
-                            {active && <Check size={12} />}
-                            {view.label}
+                            {active && <Check size={12} strokeWidth={2.5} className="shrink-0" />}
+                            <span>{view.label}</span>
                         </button>
                         {view.custom && (
                             <button
@@ -88,10 +88,10 @@ export function FilterViews({
                                 aria-label={`Delete ${view.label} view`}
                                 onClick={() => removeView(viewsKey, view.id)}
                                 className={cn(
-                                    'absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-0.5',
+                                    'absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-0.5 transition-opacity',
                                     active
                                         ? 'text-white/80 hover:text-white'
-                                        : 'text-[var(--text-secondary)] opacity-0 transition-opacity group-hover/pill:opacity-100 hover:text-[var(--danger)]',
+                                        : 'text-[var(--text-secondary)] opacity-0 group-hover/pill:opacity-100 hover:text-[var(--danger)]',
                                 )}
                             >
                                 <X size={12} />
@@ -112,19 +112,19 @@ export function FilterViews({
                             if (e.key === 'Escape') setNaming(false);
                         }}
                         placeholder="View name"
-                        className="h-8 w-32 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--primary)]"
+                        className="h-7 w-28 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--primary)]"
                     />
                     <button
                         type="button"
                         onClick={saveCurrent}
-                        className="rounded-lg bg-[var(--primary)] px-2 py-1.5 text-xs font-medium text-white"
+                        className="h-7 rounded-lg bg-[var(--primary)] px-2 text-xs font-medium text-white shadow-xs"
                     >
                         Save
                     </button>
                     <button
                         type="button"
                         onClick={() => setNaming(false)}
-                        className="rounded-lg px-2 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                        className="h-7 rounded-lg px-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     >
                         Cancel
                     </button>
@@ -134,9 +134,9 @@ export function FilterViews({
                     <button
                         type="button"
                         onClick={() => setNaming(true)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-dashed border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                        className="inline-flex items-center gap-1 rounded-lg border border-dashed border-[var(--border)] bg-transparent px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] transition-all hover:border-[var(--primary)] hover:text-[var(--primary)] hover:bg-[var(--primary-soft)]"
                     >
-                        <Plus size={13} />
+                        <Plus size={12} />
                         Save view
                     </button>
                 )

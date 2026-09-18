@@ -16,6 +16,7 @@ type CasesState = {
     hydrated: boolean;
     fetch: () => Promise<void>;
     add: (customerName: string, input: CaseFormInput) => Promise<void>;
+    update: (id: string, input: Partial<CaseFormInput>) => Promise<ServiceCase>;
     setStatus: (id: string, status: CaseStatus) => Promise<void>;
     convert: (id: string) => Promise<ServiceCase>;
     remove: (id: string) => Promise<void>;
@@ -38,6 +39,13 @@ export const useCasesStore = create<CasesState>()((set) => ({
     add: async (customerName, input) => {
         const created = await casesService.create(customerName, input);
         set((state) => ({ items: [created, ...state.items] }));
+    },
+    update: async (id, input) => {
+        const updated = await casesService.update(id, input);
+        set((state) => ({
+            items: state.items.map((c) => (c.id === id ? updated : c)),
+        }));
+        return updated;
     },
     setStatus: async (id, status) => {
         const updated = await casesService.setStatus(id, status);

@@ -7,12 +7,15 @@ import {
     CalendarClock,
     Gauge,
     MapPin,
+    ShieldAlert,
     ShieldCheck,
     TrendingUp,
     User,
     UserCog,
     Warehouse,
 } from 'lucide-react';
+import { EditOrganizationDrawer } from '@/features/profile/components/edit-organization-drawer';
+import { orgVerificationService } from '@/services/org-verification.service';
 
 import {
     locationsService,
@@ -110,12 +113,39 @@ function ProfileTab() {
 }
 
 function OrganizationTab() {
+    const user = useAuthStore((s) => s.user);
+    const isOrgAdmin = user?.isOrgAdmin ?? false;
     const organization = useSettingsStore((s) => s.organization);
     const updateOrganization = useSettingsStore((s) => s.updateOrganization);
     const [form, setForm] = useState(organization);
     const [saved, setSaved] = useState(false);
 
-    const save = () => {
+    useEffect(() => {
+        orgVerificationService
+            .getCurrentOrg()
+            .then((org) => {
+                setForm((prev) => ({
+                    ...prev,
+                    name: org.name || prev.name,
+                    industry: org.industry || prev.industry,
+                }));
+            })
+            .catch(() => {});
+    }, []);
+
+    const save = async () => {
+        if (!isOrgAdmin) return;
+        try {
+            await orgVerificationService.updateCurrentOrg({
+                name: form.name,
+                industry: form.industry,
+            });
+            useAuthStore.getState().updateUser({
+                organizationName: form.name,
+            });
+        } catch {
+            // Keep local update
+        }
         updateOrganization(form);
         setSaved(true);
         setTimeout(() => setSaved(false), 2000);
@@ -126,11 +156,43 @@ function OrganizationTab() {
         <SectionShell
             title="Organization"
             description="Manage your organization details."
+            actions={
+                isOrgAdmin ? (
+                    <EditOrganizationDrawer
+                        trigger={
+                            <Button variant="outline" size="sm" leftIcon={<Building2 size={14} />}>
+                                Edit in Drawer
+                            </Button>
+                        }
+                        onSuccess={(updated) => {
+                            setForm((prev) => ({
+                                ...prev,
+                                name: updated.name || prev.name,
+                                industry: updated.industry || prev.industry,
+                            }));
+                        }}
+                    />
+                ) : undefined
+            }
         >
+            {!isOrgAdmin && (
+                <div className="flex items-start gap-3 rounded-xl border border-[color-mix(in_srgb,var(--warning)_40%,transparent)] bg-[color-mix(in_srgb,var(--warning)_10%,transparent)] p-3.5 text-xs text-[var(--text-secondary)] mb-4">
+                    <ShieldAlert size={16} className="mt-0.5 shrink-0 text-[var(--warning)]" />
+                    <div>
+                        <p className="font-semibold text-[var(--text-primary)]">
+                            View-only member access
+                        </p>
+                        <p className="mt-0.5">
+                            You are registered as a member in this organization. You can create and track service requests, but only organization administrators can edit company settings.
+                        </p>
+                    </div>
+                </div>
+            )}
             <div className="grid gap-4 sm:grid-cols-2">
                 <FormField label="Organization Name" required className="sm:col-span-2">
                     <Input
                         value={form.name}
+                        disabled={!isOrgAdmin}
                         onChange={(e) =>
                             setForm({ ...form, name: e.target.value })
                         }
@@ -139,6 +201,7 @@ function OrganizationTab() {
                 <FormField label="Industry">
                     <Input
                         value={form.industry}
+                        disabled={!isOrgAdmin}
                         onChange={(e) =>
                             setForm({ ...form, industry: e.target.value })
                         }
@@ -147,6 +210,7 @@ function OrganizationTab() {
                 <FormField label="Timezone">
                     <Input
                         value={form.timezone}
+                        disabled={!isOrgAdmin}
                         onChange={(e) =>
                             setForm({ ...form, timezone: e.target.value })
                         }
@@ -156,20 +220,23 @@ function OrganizationTab() {
                     <Input
                         type="email"
                         value={form.supportEmail}
+                        disabled={!isOrgAdmin}
                         onChange={(e) =>
                             setForm({ ...form, supportEmail: e.target.value })
                         }
                     />
                 </FormField>
             </div>
-            <div className="flex items-center gap-3">
-                <Button onClick={save}>Save Changes</Button>
-                {saved && (
-                    <span className="text-sm text-[var(--success)]">
-                        Saved!
-                    </span>
-                )}
-            </div>
+            {isOrgAdmin && (
+                <div className="flex items-center gap-3">
+                    <Button onClick={save}>Save Changes</Button>
+                    {saved && (
+                        <span className="text-sm text-[var(--success)]">
+                            Saved!
+                        </span>
+                    )}
+                </div>
+            )}
         </SectionShell>
 
         <OrganizationLocations />

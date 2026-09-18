@@ -12,21 +12,9 @@ import { useCasesStore } from '@/store/cases-store';
 import { useNotificationsStore } from '@/store/notifications-store';
 import { useSlaStore } from '@/store/sla-store';
 import { useOperatorsStore } from '@/store/operators-store';
+import { orgVerificationService } from '@/services/org-verification.service';
 
-/**
- * Hydrates every feature store from the API once the user is authenticated.
- * Reference data (customers, technicians, assets) is loaded first so that the
- * relational stores (work orders, cases) can resolve names -> ids on writes.
- *
- * Returns `booting` — true from the moment a token appears until the reference
- * fetches settle. This is the app's real startup latency (roughly ten API
- * calls), so it's what a full-page loader should wait on.
- */
 export function useBootstrapData(): { booting: boolean } {
-    // Key off the access token, not just `isAuthenticated`: the token is what
-    // authorizes the API calls, and this guarantees we (re)load once per token
-    // — including the fresh token minted at login — rather than a one-shot ref
-    // that can fire before the token is usable.
     const token = useAuthStore((s) => s.accessToken);
     const loadedFor = useRef<string | null>(null);
     const [booting, setBooting] = useState(false);
@@ -36,15 +24,25 @@ export function useBootstrapData(): { booting: boolean } {
         loadedFor.current = token;
         setBooting(true);
 
+        const syncCurrentOrg = async () => {
+            try {
+                const org = await orgVerificationService.getCurrentOrg();
+                if (org.verificationStatus) {
+                    useAuthStore.getState().updateUser({
+                        verificationStatus: org.verificationStatus,
+                        organizationName: org.name || undefined,
+                    })
+                }
+            } catch {
+            }
+        }
         const refData = [
             useCustomersStore.getState().fetch(),
             useTechniciansStore.getState().fetch(),
             useAssetsStore.getState().fetch(),
+            syncCurrentOrg(),
         ];
 
-        // Release the loader once reference data is in — the remaining fetches
-        // fill in behind per-widget skeletons rather than holding the app back.
-        // `allSettled` means a failing endpoint can't strand us on the loader.
         void Promise.allSettled(refData).then(() => {
             setBooting(false);
             void useWorkOrdersStore.getState().fetch();
