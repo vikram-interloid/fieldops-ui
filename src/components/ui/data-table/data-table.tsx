@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
     getCoreRowModel,
     getFilteredRowModel,
@@ -9,6 +9,7 @@ import {
     useReactTable,
     type ColumnDef,
     type ColumnFiltersState,
+    type VisibilityState,
 } from "@tanstack/react-table";
 import { DataTableProps, type TableDensity } from "./types";
 import { DataTableToolbar } from "./components/data-table-toolbar";
@@ -16,6 +17,7 @@ import { DataTableHeader } from "./components/data-table-header";
 import { DataTableBody } from "./components/data-table-body";
 import { DataTableFooter } from "./components/data-table-footer";
 import { filterFnForVariant } from "./components/column-filter";
+import { extractVisibleIncludes } from "./utils/include-utils";
 import { Checkbox } from "../checkbox/checkbox";
 import { cn } from "@/lib/cn";
 
@@ -44,6 +46,9 @@ export function DataTable<T extends object>({
     striped = true,
     selectionColor = 'primary',
     verticalLines = true,
+    onIncludesChange,
+    columnVisibility: propColumnVisibility,
+    onColumnVisibilityChange: propOnColumnVisibilityChange,
 }: Readonly<DataTableProps<T>>) {
 
     const [internalDensity, setInternalDensity] = useState<TableDensity>(propDensity ?? 'compact');
@@ -111,6 +116,28 @@ export function DataTable<T extends object>({
         [userColumns],
     );
 
+    const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(
+        propColumnVisibility ?? initialHidden,
+    );
+
+    useEffect(() => {
+        if (propColumnVisibility) {
+            setColumnVisibility(propColumnVisibility);
+        }
+    }, [propColumnVisibility]);
+
+    const lastIncludesRef = useRef<string | null>(null);
+
+    useEffect(() => {
+        if (!onIncludesChange) return;
+        const visibleIncludes = extractVisibleIncludes(userColumns, columnVisibility);
+        const key = [...visibleIncludes].sort().join(',');
+        if (lastIncludesRef.current !== key) {
+            lastIncludesRef.current = key;
+            onIncludesChange(visibleIncludes);
+        }
+    }, [columnVisibility, userColumns, onIncludesChange]);
+
     const table = useReactTable<T>({
         data,
         columns,
@@ -126,13 +153,21 @@ export function DataTable<T extends object>({
         onRowSelectionChange: setRowSelection,
         onGlobalFilterChange: setGlobalFilter,
         onColumnFiltersChange: setColumnFilters,
+        onColumnVisibilityChange: (updaterOrValue) => {
+            const next =
+                typeof updaterOrValue === 'function'
+                    ? updaterOrValue(columnVisibility)
+                    : updaterOrValue;
+            setColumnVisibility(next);
+            propOnColumnVisibilityChange?.(next);
+        },
         state: {
             globalFilter,
             rowSelection,
             columnFilters,
+            columnVisibility,
         },
         initialState: {
-            columnVisibility: initialHidden,
             pagination: {
                 pageSize: defaultPageSize,
             },
@@ -196,21 +231,37 @@ export function DataTable<T extends object>({
                 density={density}
                 onDensityChange={handleDensityChange}
                 enableDensityToggle={enableDensityToggle}
+                recordLabel={recordLabel}
             />
 
             {/* Unified modern table container with border, subtle shadow, sticky header, and integrated footer */}
             <div className="flex flex-col overflow-hidden rounded-2xl border border-(--border) bg-surface shadow-xs">
-                <div className="overflow-auto max-h-[calc(100vh-300px)] min-h-75">
+                <div className="overflow-auto max-h-[calc(100vh-300px)] min-h-[400px]">
                     <table
                         className="min-w-full table-fixed border-separate border-spacing-0"
                         style={{ width: table.getCenterTotalSize() }}
                     >
+                        <colgroup>
+                            {table.getVisibleLeafColumns().map((col) => {
+                                const meta = col.columnDef.meta;
+                                return (
+                                    <col
+                                        key={col.id}
+                                        style={{
+                                            width: col.getSize(),
+                                            minWidth: meta?.minWidth,
+                                            maxWidth: meta?.maxWidth,
+                                        }}
+                                    />
+                                );
+                            })}
+                        </colgroup>
                         <DataTableHeader table={table} density={density} verticalLines={verticalLines} />
                         <DataTableBody
                             table={table}
                             loading={loading}
                             emptyMessage={emptyMessage}
-                            columnCount={columns.length}
+                            columnCount={table.getVisibleLeafColumns().length}
                             density={density}
                             striped={striped}
                             selectionColor={selectionColor}

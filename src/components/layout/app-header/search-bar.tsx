@@ -336,7 +336,7 @@ export function SearchBar() {
                 {/* Grey outer shell with a white search bar inside */}
                 <div
                     className={cn(
-                        'flex items-center rounded-xl bg-(--surface-secondary) p-1',
+                        'flex items-center rounded-xl bg-(--surface-secondary) p-1.5',
                         'transition-shadow duration-200',
                         'focus-within:ring-2 focus-within:ring-[color-mix(in_srgb,var(--primary)_30%,transparent)]',
                     )}

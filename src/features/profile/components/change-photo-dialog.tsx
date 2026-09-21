@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/dialog';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import { profileService } from '@/services/profile.service';
+import { uploadsService } from '@/services/uploads.service';
 import { useAuthStore } from '@/store/auth-store';
 
 /** On-screen crop viewport size (px) and exported image resolution. */
@@ -133,14 +134,19 @@ export function ChangePhotoDialog({ fullName, children }: ChangePhotoDialogProps
 
         ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(imgRef.current, dx, dy, outW, outH);
-        const avatarUrl = canvas.toDataURL('image/jpeg', 0.9);
+        const base64Data = canvas.toDataURL('image/jpeg', 0.9);
 
         setSaving(true);
         setError(null);
         try {
-            // Persist to the backend first, then mirror the saved value into
-            // the local session so the UI updates only after it's stored.
-            const saved = await profileService.update({ avatarUrl });
+            // Upload to S3/CloudFront storage first
+            const uploaded = await uploadsService.uploadImage(base64Data, 'avatars');
+
+            // Persist the CloudFront URL and S3 key to the user profile
+            const saved = await profileService.update({
+                avatarUrl: uploaded.url,
+                avatarKey: uploaded.key,
+            });
             updateUser(saved);
             setOpen(false);
         } catch (err) {
@@ -158,7 +164,7 @@ export function ChangePhotoDialog({ fullName, children }: ChangePhotoDialogProps
         setSaving(true);
         setError(null);
         try {
-            const saved = await profileService.update({ avatarUrl: null });
+            const saved = await profileService.update({ avatarUrl: null, avatarKey: null });
             updateUser({ ...saved, avatarUrl: undefined });
             setOpen(false);
         } catch (err) {

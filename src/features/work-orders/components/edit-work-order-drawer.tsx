@@ -33,6 +33,7 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { priorityVariant, statusVariant } from '../lib/badges';
 import { useWorkOrdersStore } from '@/store/work-orders-store';
+import { AttachmentsManager } from '@/features/shared/attachments';
 
 import {
     SERVICE_TYPES,
@@ -423,6 +424,15 @@ export function EditWorkOrderDrawer({
                                     placeholder="Work instructions, symptoms, or special access info..."
                                 />
                             </FormField>
+                        </div>
+
+                        {/* Attachments */}
+                        <div className="rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-4">
+                            <AttachmentsManager
+                                entityType="work_order"
+                                entityId={workOrder.id}
+                                title="Attachments & Documents"
+                            />
                         </div>
                     </DrawerBody>
 

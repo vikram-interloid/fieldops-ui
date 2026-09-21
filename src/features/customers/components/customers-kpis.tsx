@@ -20,10 +20,10 @@ export function CustomersKpis() {
     const v = (value: string) => (mounted ? value : '—');
 
     const kpis = [
-        { title: 'Total Customers', value: v(String(items.length)), icon: Building2 },
-        { title: 'Active', value: v(String(active)), icon: CircleCheck },
-        { title: 'Enterprise', value: v(String(enterprise)), icon: Crown },
-        { title: 'Prospects', value: v(String(prospects)), icon: UserPlus },
+        { title: 'Total Customers', value: v(String(items.length)), icon: Building2, tone: 'primary' as const },
+        { title: 'Active', value: v(String(active)), icon: CircleCheck, tone: 'success' as const },
+        { title: 'Enterprise', value: v(String(enterprise)), icon: Crown, tone: 'info' as const },
+        { title: 'Prospects', value: v(String(prospects)), icon: UserPlus, tone: 'warning' as const },
     ];
 
     return (

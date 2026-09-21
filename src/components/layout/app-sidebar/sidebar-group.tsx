@@ -35,7 +35,7 @@ export function SidebarGroup({
             <div className="flex flex-col gap-1">
                 {items.map((item) => (
                     <SidebarItem
-                        key={item.href}
+                        key={`${group.id}-${item.href}`}
                         item={item}
                         collapsed={collapsed}
                         onItemClick={onItemClick}

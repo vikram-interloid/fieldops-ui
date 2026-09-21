@@ -29,6 +29,7 @@ import {
     EventTimeline,
     type EventMeta,
 } from '@/features/shared/history/event-timeline';
+import { AttachmentsManager } from '@/features/shared/attachments';
 import { priorityVariant } from '@/features/work-orders/lib/badges';
 import { caseStatusVariant } from '../lib/badges';
 import type { WorkOrderPriority } from '@/features/work-orders/data/work-orders';
@@ -287,7 +288,15 @@ export function CaseDetailDialog({
                             </div>
                         </div>
 
-                        <div>
+                        <div className="border-t border-(--border-subtle) pt-4">
+                            <AttachmentsManager
+                                entityType="case"
+                                entityId={detail.id}
+                                title="Case Attachments"
+                            />
+                        </div>
+
+                        <div className="border-t border-(--border-subtle) pt-4">
                             <h3 className="mb-3 text-sm font-semibold text-(--text-primary)">
                                 History
                             </h3>

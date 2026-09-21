@@ -9,6 +9,9 @@ import type {
     WorkOrderDetail,
     WorkOrderEvent,
 } from '@/features/work-orders/data/work-order-detail';
+import type { Customer } from '@/features/customers/data/customers';
+import type { Technician } from '@/features/technicians/data/technicians';
+import type { Asset } from '@/features/assets/data/assets';
 import { useCustomersStore } from '@/store/customers-store';
 import { useTechniciansStore } from '@/store/technicians-store';
 
@@ -40,9 +43,38 @@ type WorkOrderApi = {
     customerId?: string | null;
     technicianId?: string | null;
     assetId?: string | null;
-    customer?: { name: string } | null;
-    technician?: { name: string } | null;
-    asset?: { name: string } | null;
+    customer?: {
+        id?: string;
+        name: string;
+        city?: string | null;
+        address?: string | null;
+        contactName?: string | null;
+        email?: string | null;
+        phone?: string | null;
+        industry?: string | null;
+        status?: string | null;
+    } | null;
+    technician?: {
+        id?: string;
+        name: string;
+        role?: string | null;
+        status?: string | null;
+        rating?: number | null;
+        skills?: string[] | null;
+        phone?: string | null;
+        email?: string | null;
+        region?: string | null;
+    } | null;
+    asset?: {
+        id?: string;
+        name: string;
+        serial?: string | null;
+        category?: string | null;
+        manufacturer?: string | null;
+        model?: string | null;
+        photoUrl?: string | null;
+    } | null;
+    attachments?: any[];
     locationId?: string | null;
     site?: {
         id: string;
@@ -81,6 +113,54 @@ function fromApi(w: WorkOrderApi): WorkOrder {
         accepted: w.accepted,
         lat: w.lat ?? undefined,
         lng: w.lng ?? undefined,
+        customerDetails: w.customer
+            ? {
+                  id: w.customer.id,
+                  name: w.customer.name,
+                  city: w.customer.city ?? undefined,
+                  address: w.customer.address ?? undefined,
+                  contactName: w.customer.contactName ?? undefined,
+                  email: w.customer.email ?? undefined,
+                  phone: w.customer.phone ?? undefined,
+                  industry: (w.customer.industry ?? undefined) as
+                      | Customer['industry']
+                      | undefined,
+                  status: (w.customer.status ?? undefined) as
+                      | Customer['status']
+                      | undefined,
+              }
+            : undefined,
+        technicianDetails: w.technician
+            ? {
+                  id: w.technician.id,
+                  name: w.technician.name,
+                  role: w.technician.role ?? undefined,
+                  status: (w.technician.status ?? undefined) as
+                      | Technician['status']
+                      | undefined,
+                  rating: w.technician.rating ?? undefined,
+                  skills: w.technician.skills ?? undefined,
+                  phone: w.technician.phone ?? undefined,
+                  email: w.technician.email ?? undefined,
+                  region: (w.technician.region ?? undefined) as
+                      | Technician['region']
+                      | undefined,
+              }
+            : undefined,
+        assetDetails: w.asset
+            ? {
+                  id: w.asset.id,
+                  name: w.asset.name,
+                  serial: w.asset.serial ?? undefined,
+                  category: (w.asset.category ?? undefined) as
+                      | Asset['category']
+                      | undefined,
+                  manufacturer: w.asset.manufacturer ?? undefined,
+                  model: w.asset.model ?? undefined,
+                  photoUrl: w.asset.photoUrl ?? undefined,
+              }
+            : undefined,
+        attachments: w.attachments,
         site: w.site
             ? {
                   id: w.site.id,
@@ -138,8 +218,13 @@ function toApi(input: WorkOrderInput) {
 }
 
 export const workOrdersService = {
-    async list(): Promise<WorkOrder[]> {
-        const data = await apiClient.get<WorkOrderApi[]>('/work-orders');
+    async list(params?: { include?: string }): Promise<WorkOrder[]> {
+        const query = new URLSearchParams();
+        if (params?.include) query.set('include', params.include);
+        const qs = query.toString();
+        const data = await apiClient.get<WorkOrderApi[]>(
+            `/work-orders${qs ? `?${qs}` : ''}`,
+        );
         return data.map(fromApi);
     },
     async create(input: WorkOrderInput): Promise<WorkOrder> {

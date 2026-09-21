@@ -19,12 +19,17 @@ export function CustomerLink({ name }: { name?: string | null }) {
         return <span className="text-(--text-secondary)">—</span>;
     }
     if (!customer) {
-        return <span className="text-(--text-primary)">{name}</span>;
+        return (
+            <span className="truncate block text-(--text-primary)" title={name}>
+                {name}
+            </span>
+        );
     }
     return (
         <Link
             href={`/customers/detail?id=${customer.id}`}
-            className="font-medium text-primary transition-colors hover:underline"
+            title={name}
+            className="truncate block font-medium text-primary transition-colors hover:underline"
         >
             {name}
         </Link>

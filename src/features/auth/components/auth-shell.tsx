@@ -15,7 +15,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
             <AuthBackdrop />
 
             <div className="relative z-10 w-full max-w-5xl">
-                <div className="grid min-h-[696px] overflow-hidden rounded-2xl bg-surface shadow-[0_1px_2px_rgba(15,23,42,0.05),0_24px_48px_-16px_rgba(15,23,42,0.25)] md:grid-cols-2">
+                <div className="grid min-h-[696px] overflow-hidden rounded-2xl border border-white/25 dark:border-white/10 bg-surface/95 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.08),0_24px_64px_-16px_rgba(15,23,42,0.25)] md:grid-cols-2">
                     {/* Brand panel (left) */}
                     <div className="relative hidden flex-col justify-between gap-10 overflow-hidden bg-[var(--sidebar-dark)] p-12 text-white md:flex">
                         <div className="relative flex items-center gap-3">

@@ -4,6 +4,7 @@ import type {
     AssetWarranty,
     AssetCategory,
 } from '@/features/assets/data/assets';
+import type { Customer } from '@/features/customers/data/customers';
 import { useCustomersStore } from '@/store/customers-store';
 
 import { apiClient } from './api-client';
@@ -28,7 +29,7 @@ type AssetApi = {
     photoUrl?: string | null;
     locationId?: string | null;
     deliveryPointId?: string | null;
-    customer?: { name: string } | null;
+    customer?: ({ name: string } & Partial<Customer>) | null;
     site?: { name: string } | null;
     deliveryPoint?: { name: string } | null;
 };
@@ -57,6 +58,7 @@ function fromApi(a: AssetApi): Asset {
         locationId: a.locationId != null ? String(a.locationId) : undefined,
         deliveryPointId:
             a.deliveryPointId != null ? String(a.deliveryPointId) : undefined,
+        customerDetails: a.customer ? { ...a.customer } : undefined,
     };
 }
 
@@ -90,8 +92,11 @@ function toApi(input: AssetInput) {
 }
 
 export const assetsService = {
-    async list(): Promise<Asset[]> {
-        const data = await apiClient.get<AssetApi[]>('/assets');
+    async list(params?: { include?: string }): Promise<Asset[]> {
+        const query = params?.include
+            ? `?include=${encodeURIComponent(params.include)}`
+            : '';
+        const data = await apiClient.get<AssetApi[]>(`/assets${query}`);
         return data.map(fromApi);
     },
     async create(input: AssetInput): Promise<Asset> {

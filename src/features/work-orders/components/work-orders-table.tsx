@@ -58,6 +58,7 @@ export function WorkOrdersTable({
     const items = useWorkOrdersStore((s) => s.items);
     const loading = useWorkOrdersStore((s) => s.loading);
     const remove = useWorkOrdersStore((s) => s.remove);
+    const fetchWorkOrders = useWorkOrdersStore((s) => s.fetch);
     const customers = useCustomersStore((s) => s.items);
     const technicians = useTechniciansStore((s) => s.items);
 
@@ -80,11 +81,14 @@ export function WorkOrdersTable({
                 accessorKey: 'workOrderNo',
                 header: 'work_order_no',
                 meta: { filterVariant: 'text', filterLabel: 'Work Order No.' },
-                cell: ({ getValue }) => (
-                    <span className="font-medium text-(--text-primary)">
-                        {getValue<string>()}
-                    </span>
-                ),
+                cell: ({ getValue }) => {
+                    const val = getValue<string>();
+                    return (
+                        <span className="font-medium text-(--text-primary) truncate block" title={val}>
+                            {val}
+                        </span>
+                    );
+                },
             },
             {
                 accessorKey: 'customer',
@@ -102,11 +106,14 @@ export function WorkOrdersTable({
                     filterLabel: 'Service Type',
                     filterOptions: SERVICE_TYPES,
                 },
-                cell: ({ getValue }) => (
-                    <span className="text-(--text-secondary)">
-                        {getValue<string>() ?? '—'}
-                    </span>
-                ),
+                cell: ({ getValue }) => {
+                    const val = getValue<string>() ?? '—';
+                    return (
+                        <span className="text-(--text-secondary) truncate block" title={val !== '—' ? val : undefined}>
+                            {val}
+                        </span>
+                    );
+                },
             },
             {
                 accessorKey: 'priority',
@@ -126,11 +133,14 @@ export function WorkOrdersTable({
                 accessorKey: 'technician',
                 header: 'technician',
                 meta: { filterVariant: 'text', filterLabel: 'Technician' },
-                cell: ({ getValue }) => (
-                    <span className="text-(--text-secondary)">
-                        {getValue<string>()}
-                    </span>
-                ),
+                cell: ({ getValue }) => {
+                    const val = getValue<string>();
+                    return (
+                        <span className="text-(--text-secondary) truncate block" title={val}>
+                            {val}
+                        </span>
+                    );
+                },
             },
             {
                 accessorKey: 'status',
@@ -150,11 +160,14 @@ export function WorkOrdersTable({
                 accessorKey: 'due',
                 header: 'due_date',
                 meta: { filterVariant: 'date', filterLabel: 'Due Date' },
-                cell: ({ getValue }) => (
-                    <span className="text-(--text-secondary)">
-                        {getValue<string>()}
-                    </span>
-                ),
+                cell: ({ getValue }) => {
+                    const val = getValue<string>();
+                    return (
+                        <span className="text-(--text-secondary) truncate block" title={val}>
+                            {val}
+                        </span>
+                    );
+                },
             },
             {
                 id: 'slaRisk',
@@ -190,48 +203,88 @@ export function WorkOrdersTable({
             /* --- Relation columns (hidden until enabled via picker) --- */
             {
                 id: 'customerCity',
-                accessorFn: (wo) => customerByName(wo.customer)?.city ?? '',
+                accessorFn: (wo) =>
+                    wo.customerDetails?.city ??
+                    customerByName(wo.customer)?.city ??
+                    '',
                 header: 'Customer City',
                 meta: {
                     filterVariant: 'text',
                     filterLabel: 'Customer City',
                     relation: true,
+                    include: 'customer',
                     defaultHidden: true,
                     columnLabel: 'Customer City',
                 },
-                cell: ({ getValue }) => (
-                    <span className="text-(--text-secondary)">
-                        {getValue<string>() || '—'}
-                    </span>
-                ),
+                cell: ({ getValue }) => {
+                    const val = getValue<string>();
+                    return (
+                        <span className="text-(--text-secondary) truncate block" title={val || undefined}>
+                            {val || '—'}
+                        </span>
+                    );
+                },
             },
             {
                 id: 'customerContact',
                 accessorFn: (wo) =>
-                    customerByName(wo.customer)?.contactName ?? '',
+                    wo.customerDetails?.contactName ??
+                    customerByName(wo.customer)?.contactName ??
+                    '',
                 header: 'Customer Contact',
                 meta: {
                     filterVariant: 'text',
                     filterLabel: 'Customer Contact',
                     relation: true,
+                    include: 'customer',
                     defaultHidden: true,
                     columnLabel: 'Customer Contact',
                 },
-                cell: ({ getValue }) => (
-                    <span className="text-(--text-secondary)">
-                        {getValue<string>() || '—'}
-                    </span>
-                ),
+                cell: ({ getValue }) => {
+                    const val = getValue<string>();
+                    return (
+                        <span className="text-(--text-secondary) truncate block" title={val || undefined}>
+                            {val || '—'}
+                        </span>
+                    );
+                },
+            },
+            {
+                id: 'customerPhone',
+                accessorFn: (wo) =>
+                    wo.customerDetails?.phone ??
+                    customerByName(wo.customer)?.phone ??
+                    '',
+                header: 'Customer Phone',
+                meta: {
+                    filterVariant: 'text',
+                    filterLabel: 'Customer Phone',
+                    relation: true,
+                    include: 'customer',
+                    defaultHidden: true,
+                    columnLabel: 'Customer Phone',
+                },
+                cell: ({ getValue }) => {
+                    const val = getValue<string>();
+                    return (
+                        <span className="text-(--text-secondary) truncate block" title={val || undefined}>
+                            {val || '—'}
+                        </span>
+                    );
+                },
             },
             {
                 id: 'technicianStatus',
                 accessorFn: (wo) =>
-                    technicianByName(wo.technician)?.status ?? '',
+                    wo.technicianDetails?.status ??
+                    technicianByName(wo.technician)?.status ??
+                    '',
                 header: 'Technician Status',
                 meta: {
                     filterVariant: 'text',
                     filterLabel: 'Technician Status',
                     relation: true,
+                    include: 'technician',
                     defaultHidden: true,
                     columnLabel: 'Technician Status',
                 },
@@ -245,14 +298,41 @@ export function WorkOrdersTable({
                 },
             },
             {
+                id: 'technicianPhone',
+                accessorFn: (wo) =>
+                    wo.technicianDetails?.phone ??
+                    technicianByName(wo.technician)?.phone ??
+                    '',
+                header: 'Technician Phone',
+                meta: {
+                    filterVariant: 'text',
+                    filterLabel: 'Technician Phone',
+                    relation: true,
+                    include: 'technician',
+                    defaultHidden: true,
+                    columnLabel: 'Technician Phone',
+                },
+                cell: ({ getValue }) => {
+                    const val = getValue<string>();
+                    return (
+                        <span className="text-(--text-secondary) truncate block" title={val || undefined}>
+                            {val || '—'}
+                        </span>
+                    );
+                },
+            },
+            {
                 id: 'technicianRating',
                 accessorFn: (wo) =>
-                    technicianByName(wo.technician)?.rating ?? '',
+                    wo.technicianDetails?.rating ??
+                    technicianByName(wo.technician)?.rating ??
+                    '',
                 header: 'Technician Rating',
                 meta: {
                     filterVariant: 'number',
                     filterLabel: 'Technician Rating',
                     relation: true,
+                    include: 'technician',
                     defaultHidden: true,
                     columnLabel: 'Technician Rating',
                 },
@@ -261,6 +341,48 @@ export function WorkOrdersTable({
                     return (
                         <span className="text-(--text-secondary)">
                             {value === '' ? '—' : value}
+                        </span>
+                    );
+                },
+            },
+            {
+                id: 'assetName',
+                accessorFn: (wo) => wo.assetDetails?.name ?? '',
+                header: 'Asset Name',
+                meta: {
+                    filterVariant: 'text',
+                    filterLabel: 'Asset Name',
+                    relation: true,
+                    include: 'asset',
+                    defaultHidden: true,
+                    columnLabel: 'Asset Name',
+                },
+                cell: ({ getValue }) => {
+                    const val = getValue<string>();
+                    return (
+                        <span className="text-(--text-secondary) truncate block" title={val || undefined}>
+                            {val || '—'}
+                        </span>
+                    );
+                },
+            },
+            {
+                id: 'assetSerial',
+                accessorFn: (wo) => wo.assetDetails?.serial ?? '',
+                header: 'Asset Serial',
+                meta: {
+                    filterVariant: 'text',
+                    filterLabel: 'Asset Serial',
+                    relation: true,
+                    include: 'asset',
+                    defaultHidden: true,
+                    columnLabel: 'Asset Serial',
+                },
+                cell: ({ getValue }) => {
+                    const val = getValue<string>();
+                    return (
+                        <span className="text-(--text-secondary) truncate block" title={val || undefined}>
+                            {val || '—'}
                         </span>
                     );
                 },
@@ -313,6 +435,11 @@ export function WorkOrdersTable({
             }
             emptyMessage="No work orders match your filters."
             toolbarEnd={toolbarEnd}
+            onIncludesChange={(includes) => {
+                fetchWorkOrders({
+                    include: includes.length ? includes.join(',') : undefined,
+                });
+            }}
         />
     );
 }

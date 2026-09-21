@@ -21,6 +21,7 @@ import { useWorkOrdersStore } from '@/store/work-orders-store';
 
 import { type Asset, type AssetStatus } from '../data/assets';
 import { AssetImage } from './asset-image';
+import { AttachmentsManager } from '@/features/shared/attachments';
 
 const statusVariant: Record<AssetStatus, BadgeVariant> = {
     Operational: 'success',
@@ -250,6 +251,16 @@ export function AssetDetailDialog({
                                 ))}
                             </div>
                         )}
+                    </div>
+
+                    {/* Equipment Documents & Manuals */}
+                    <div className="border-t border-(--border) pt-4">
+                        <AttachmentsManager
+                            entityType="asset"
+                            entityId={asset.id}
+                            title="Manuals & Documents"
+                            defaultType="manual"
+                        />
                     </div>
                 </div>
             </DialogContent>

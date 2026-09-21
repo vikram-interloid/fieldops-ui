@@ -17,10 +17,13 @@ type DataTableHeaderProps<T extends object> = Readonly<{
 }>;
 
 const DENSITY_HEADER_CELL: Record<TableDensity, string> = {
-    compact: 'px-3.5 py-3 text-[11px] h-10',
-    normal: 'px-4 py-3.5 text-xs h-11.5',
-    spacious: 'px-5 py-4 text-xs h-13',
+    compact: 'px-3.5 py-2.5 text-xs sm:text-[13px] h-11',
+    normal: 'px-4 py-3 text-[13px] sm:text-sm h-12.5',
+    spacious: 'px-5 py-3.5 text-sm sm:text-[15px] h-14',
 };
+
+const HEADER_BG =
+    'bg-[color-mix(in_srgb,var(--surface-container)_55%,var(--surface-muted))] dark:bg-[color-mix(in_srgb,var(--surface-container)_80%,#151718)]';
 
 export function DataTableHeader<T extends object>({
     table,
@@ -28,7 +31,7 @@ export function DataTableHeader<T extends object>({
     verticalLines = true,
 }: DataTableHeaderProps<T>) {
     return (
-        <thead className="sticky top-0 z-10 bg-(--surface-muted)">
+        <thead className={cn('sticky top-0 z-20 shadow-[0_2px_4px_rgba(0,0,0,0.03)] dark:shadow-[0_2px_6px_rgba(0,0,0,0.25)]', HEADER_BG)}>
             {table.getHeaderGroups().map((headerGroup) => (
                 <tr key={headerGroup.id}>
                     {headerGroup.headers.map((header) => {
@@ -46,10 +49,15 @@ export function DataTableHeader<T extends object>({
                             (!meta?.align || meta.align === 'left') && 'justify-start',
                         );
 
-                        const label = flexRender(
+                        const rawLabel = flexRender(
                             header.column.columnDef.header,
                             header.getContext(),
                         );
+
+                        const label =
+                            typeof rawLabel === 'string'
+                                ? rawLabel.replace(/_/g, ' ')
+                                : rawLabel;
 
                         let content: React.ReactNode = null;
                         if (!header.isPlaceholder) {
@@ -62,7 +70,7 @@ export function DataTableHeader<T extends object>({
                                             'group/btn flex min-w-0 items-center gap-1.5 cursor-pointer select-none transition-colors duration-150',
                                             sorted
                                                 ? 'text-primary font-bold'
-                                                : 'text-(--text-secondary) hover:text-(--text-primary)'
+                                                : 'text-(--text-primary) hover:text-primary font-bold'
                                         )}
                                     >
                                         <span className="truncate">{label}</span>
@@ -73,7 +81,7 @@ export function DataTableHeader<T extends object>({
                                             <ArrowDown className="h-3.5 w-3.5 shrink-0 text-primary animate-in fade-in zoom-in-75 duration-150" />
                                         )}
                                         {!sorted && (
-                                            <ArrowUpDown className="h-3.5 w-3.5 shrink-0 text-(--text-muted) opacity-0 group-hover/btn:opacity-70 transition-opacity duration-150" />
+                                            <ArrowUpDown className="h-3.5 w-3.5 shrink-0 text-(--text-muted) opacity-0 group-hover/btn:opacity-80 transition-opacity duration-150" />
                                         )}
                                     </button>
                                     {filterable && (
@@ -82,7 +90,9 @@ export function DataTableHeader<T extends object>({
                                 </div>
                             ) : (
                                 <div className={justify}>
-                                    {label}
+                                    <span className="font-bold text-(--text-primary) truncate">
+                                        {label}
+                                    </span>
                                     {filterable && (
                                         <ColumnFilter column={header.column} />
                                     )}
@@ -100,23 +110,23 @@ export function DataTableHeader<T extends object>({
                                     maxWidth: meta?.maxWidth,
                                 }}
                                 className={cn(
-                                    'group/th relative',
-                                    'bg-(--surface-muted)',
+                                    'group/th relative overflow-hidden max-w-0',
+                                    HEADER_BG,
                                     DENSITY_HEADER_CELL[density] ?? DENSITY_HEADER_CELL.compact,
-                                    'font-semibold uppercase tracking-wider',
-                                    'text-(--text-secondary)',
-                                    'whitespace-nowrap',
-                                    'border-b border-(--border)',
-                                    verticalLines && 'border-r border-(--border-subtle) dark:border-white/5 last:border-r-0',
+                                    'font-bold uppercase tracking-wider',
+                                    'text-(--text-primary)',
+                                    'whitespace-nowrap select-none',
+                                    'border-b-2 border-(--border) dark:border-white/12',
+                                    verticalLines && 'border-r border-(--border)/60 dark:border-white/8 last:border-r-0',
                                     meta?.align === 'center' && 'text-center',
                                     meta?.align === 'right' && 'text-right',
                                     (!meta?.align || meta.align === 'left') && 'text-left',
 
                                     meta?.sticky === 'left' &&
-                                        'sticky left-0 z-20 bg-(--surface-muted) shadow-[1px_0_0_0_var(--border)]',
+                                        cn('sticky left-0 z-30 shadow-[2px_0_0_0_var(--border)]', HEADER_BG),
 
                                     meta?.sticky === 'right' &&
-                                        'sticky right-0 z-20 bg-(--surface-muted) shadow-[-1px_0_0_0_var(--border)]'
+                                        cn('sticky right-0 z-30 shadow-[-2px_0_0_0_var(--border)]', HEADER_BG)
                                 )}
                             >
                                 {content}

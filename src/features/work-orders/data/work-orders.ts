@@ -1,4 +1,7 @@
 import { z } from 'zod';
+import type { Customer } from '@/features/customers/data/customers';
+import type { Technician } from '@/features/technicians/data/technicians';
+import type { Asset } from '@/features/assets/data/assets';
 
 export const WORK_ORDER_STATUSES = [
     'Open',
@@ -64,6 +67,11 @@ export type WorkOrder = {
     lng?: number;
     /** Service site: the address and geocoded position to plot. */
     site?: WorkOrderSite;
+    /** Expanded relation details (populated via dynamic ?include query) */
+    customerDetails?: Partial<Customer>;
+    technicianDetails?: Partial<Technician>;
+    assetDetails?: Partial<Asset>;
+    attachments?: any[];
     createdAt: string;
     respondedAt?: string;
     resolvedAt?: string;

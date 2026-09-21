@@ -139,7 +139,7 @@ export function AppSidebar() {
             <aside
                 aria-label="Mobile Navigation"
                 className={cn(
-                    'fixed inset-y-0 left-0 z-50 flex w-76 max-w-[85vw] flex-col',
+                    'fixed inset-y-0 z-50 flex w-76 max-w-[85vw] flex-col',
                     'bg-[linear-gradient(160deg,var(--sidebar)_0%,var(--sidebar-dark)_100%)] text-white shadow-2xl',
                     'transition-transform duration-300 ease-out lg:hidden',
                     mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full',

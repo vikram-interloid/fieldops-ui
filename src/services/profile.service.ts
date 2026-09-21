@@ -9,6 +9,7 @@ export type ProfileUpdate = {
     phone?: string;
     /** Data URL or remote image URL. `null` clears the stored photo. */
     avatarUrl?: string | null;
+    avatarKey?: string | null;
 };
 
 type ProfileApi = {

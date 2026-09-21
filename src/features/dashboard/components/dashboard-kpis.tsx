@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo } from 'react';
 import {
     ClipboardList,
     Timer,
@@ -9,6 +10,7 @@ import {
 
 import { FadeItem } from '@/components/ui/motion';
 import { useWorkOrdersStore } from '@/store/work-orders-store';
+import { compute7DayTrend } from '@/components/ui/sparkline';
 
 import { DashboardKpiCard } from '../../../components/ui/metric-card/dashboard-kpi-card';
 import { DashboardKpiGrid } from './dashboard-kpi-grid/dashboard-kpi-grid';
@@ -40,6 +42,17 @@ export function DashboardKpis({ filters }: Props) {
     const completionRate = metrics.total > 0 ? Math.round((metrics.completed / metrics.total) * 100) : 0;
     const allCompletionRate = allMetrics.total > 0 ? Math.round((allMetrics.completed / allMetrics.total) * 100) : 0;
 
+    // 7-day trend series computed directly from filtered work order items
+    const totalTrend = useMemo(
+        () => compute7DayTrend(filtered, (wo) => wo.createdAt, { cumulative: true }),
+        [filtered],
+    );
+
+    const overdueTrend = useMemo(
+        () => compute7DayTrend(filtered, (wo) => wo.createdAt, { filterFn: (wo) => wo.status === 'Overdue' }),
+        [filtered],
+    );
+
     const kpis = [
         {
             title: 'Total Work Orders',
@@ -48,6 +61,7 @@ export function DashboardKpis({ filters }: Props) {
             variant: 'default' as const,
             subtitle: `${metrics.active} active`,
             trend: filters ? `${metrics.total} / ${allMetrics.total} total` : undefined,
+            chartData: totalTrend,
         },
         {
             title: 'Overdue Jobs',
@@ -57,6 +71,7 @@ export function DashboardKpis({ filters }: Props) {
             subtitle: 'Require action',
             trend: metrics.overdue > 0 ? `${metrics.overdue} overdue` : 'All on track',
             trendDirection: metrics.overdue > 0 ? ('down' as const) : ('up' as const),
+            chartData: overdueTrend,
         },
         {
             title: 'Active Technicians',
@@ -64,6 +79,8 @@ export function DashboardKpis({ filters }: Props) {
             icon: Users,
             variant: 'default' as const,
             subtitle: `of ${allTechnicianCount} total`,
+            chartType: 'bar' as const,
+            chartLabel: 'Activity',
         },
         {
             title: 'Completion Rate',
@@ -72,6 +89,9 @@ export function DashboardKpis({ filters }: Props) {
             variant: completionRate >= 80 ? ('success' as const) : completionRate >= 60 ? ('warning' as const) : ('danger' as const),
             subtitle: `${metrics.completed} completed`,
             trend: allCompletionRate !== completionRate ? `All: ${allCompletionRate}%` : undefined,
+            trendDirection: completionRate >= 60 ? ('up' as const) : ('down' as const),
+            chartType: 'pie' as const,
+            chartLabel: 'Completion',
         },
     ];
 

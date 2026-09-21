@@ -16,7 +16,7 @@ type WorkOrdersState = {
     loading: boolean;
     error?: string;
     hydrated: boolean;
-    fetch: () => Promise<void>;
+    fetch: (params?: { include?: string }) => Promise<void>;
     add: (input: WorkOrderInput) => Promise<void>;
     update: (id: string, input: WorkOrderInput) => Promise<void>;
     remove: (id: string) => Promise<void>;
@@ -29,10 +29,12 @@ export const useWorkOrdersStore = create<WorkOrdersState>()((set) => ({
     items: [],
     loading: false,
     hydrated: false,
-    fetch: async () => {
+    fetch: async (params?: { include?: string }) => {
         set({ loading: true, error: undefined });
         try {
-            const items = await workOrdersService.list();
+            const items = await workOrdersService.list(
+                params ?? { include: 'customer,technician,asset' },
+            );
             set({ items, loading: false, hydrated: true });
         } catch (e) {
             set({ loading: false, error: (e as Error).message });

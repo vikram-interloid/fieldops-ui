@@ -168,7 +168,7 @@ export function SidebarItem({
                 <div
                     className={cn(
                         // Positioning
-                        'absolute left-full top-0 z-50 ml-2.5 min-w-[210px] w-max max-w-xs',
+                        'absolute left-[46px] top-0 z-50 ml-2.5 min-w-[210px] w-max max-w-xs',
                         // Left-to-right movement animation
                         'transition-all duration-200 ease-out',
                         '-translate-x-3.5 opacity-0 pointer-events-none',

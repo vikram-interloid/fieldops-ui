@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { Customer } from '@/features/customers/data/customers';
 
 export const ASSET_STATUSES = [
     'Operational',
@@ -48,6 +49,7 @@ export type Asset = {
     // Place hierarchy — links to a customer location & delivery point
     locationId?: string;
     deliveryPointId?: string;
+    customerDetails?: Partial<Customer>;
 };
 
 export const assetFormSchema = z.object({

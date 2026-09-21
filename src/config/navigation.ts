@@ -546,22 +546,29 @@ export function navGroupsForRole(role: Role, orgType?: string): NavGroup[] {
     return PLATFORM_STAFF_GROUPS;
 }
 
-/** Flatten groups into flat NavItem list with guaranteed href for backwards compatibility */
+/** Flatten groups into flat NavItem list with guaranteed unique href for backwards compatibility and access lists */
 export function navItemsForRole(role: Role, orgType?: string): NavItem[] {
     const groups = navGroupsForRole(role, orgType);
     const items: NavItem[] = [];
+    const seen = new Set<string>();
+
     for (const group of groups) {
         for (const item of group.items) {
-            items.push(item);
-            if (item.children) {
+            if (item.children && item.children.length > 0) {
                 for (const sub of item.children) {
-                    items.push({
-                        label: sub.label,
-                        href: sub.href,
-                        icon: sub.icon ?? item.icon,
-                        badge: sub.badge,
-                    });
+                    if (sub.href && !seen.has(sub.href)) {
+                        seen.add(sub.href);
+                        items.push({
+                            label: sub.label,
+                            href: sub.href,
+                            icon: sub.icon ?? item.icon,
+                            badge: sub.badge,
+                        });
+                    }
                 }
+            } else if (item.href && !seen.has(item.href)) {
+                seen.add(item.href);
+                items.push(item);
             }
         }
     }

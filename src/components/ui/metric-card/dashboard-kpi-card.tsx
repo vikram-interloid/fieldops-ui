@@ -5,6 +5,7 @@ import { TrendingDown, TrendingUp, Minus } from 'lucide-react';
 
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/cn';
+import { Sparkline, type SparklineType } from '@/components/ui/sparkline';
 
 export type DashboardKpiCardProps = Readonly<{
     title: string;
@@ -21,6 +22,13 @@ export type DashboardKpiCardProps = Readonly<{
     loading?: boolean;
 
     onClick?: () => void;
+
+    chartData?: number[];
+    chartType?: SparklineType;
+    showChart?: boolean;
+    chartLabel?: string;
+    /** Optional custom ECharts configuration to fully customize the mini chart */
+    echartsOption?: import('echarts-for-react').EChartsOption;
 }>;
 
 const variantStyles = {
@@ -28,21 +36,25 @@ const variantStyles = {
         accent: 'from-[var(--primary)] to-cyan-400',
         iconBg: 'bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary ring-1 ring-[color-mix(in_srgb,var(--primary)_25%,transparent)]',
         glow: 'group-hover:shadow-[0_8px_20px_-6px_rgba(0,151,151,0.25)]',
+        chartColor: 'var(--primary)',
     },
     success: {
         accent: 'from-emerald-500 to-teal-400',
         iconBg: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/25',
         glow: 'group-hover:shadow-[0_8px_20px_-6px_rgba(16,185,129,0.25)]',
+        chartColor: '#10b981',
     },
     warning: {
         accent: 'from-amber-500 to-orange-400',
         iconBg: 'bg-amber-500/12 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/25',
         glow: 'group-hover:shadow-[0_8px_20px_-6px_rgba(245,158,11,0.25)]',
+        chartColor: '#f59e0b',
     },
     danger: {
         accent: 'from-rose-500 to-red-500',
         iconBg: 'bg-rose-500/12 text-rose-600 dark:text-rose-400 ring-1 ring-rose-500/25',
         glow: 'group-hover:shadow-[0_8px_20px_-6px_rgba(244,63,94,0.25)]',
+        chartColor: '#f43f5e',
     },
 } as const;
 
@@ -56,6 +68,11 @@ export function DashboardKpiCard({
     variant = 'default',
     loading = false,
     onClick,
+    chartData,
+    chartType = 'area',
+    showChart = true,
+    chartLabel = 'Recent Activity',
+    echartsOption,
 }: DashboardKpiCardProps) {
     const styles = variantStyles[variant];
 
@@ -78,7 +95,7 @@ export function DashboardKpiCard({
             hover
             onClick={onClick}
             className={cn(
-                'group relative overflow-hidden p-5 transition-all duration-300',
+                'group relative overflow-hidden p-5 transition-all duration-300 flex flex-col justify-between',
                 'hover:-translate-y-1 hover:border-[var(--border-primary)]',
                 styles.glow,
                 onClick && 'cursor-pointer',
@@ -92,9 +109,10 @@ export function DashboardKpiCard({
                 )}
             />
 
-            <div className="flex items-start justify-between gap-4 pl-1">
-                <div className="min-w-0 flex-1 space-y-2.5">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-(--text-secondary)">
+            {/* Top row: Title, Value & Icon */}
+            <div className="flex items-start justify-between gap-3 pl-1">
+                <div className="min-w-0 flex-1 space-y-1.5">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-(--text-secondary) truncate">
                         {title}
                     </p>
 
@@ -131,13 +149,39 @@ export function DashboardKpiCard({
 
                 <div
                     className={cn(
-                        'flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl transition-all duration-300 group-hover:scale-110 group-hover:rotate-3',
+                        'flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition-all duration-300 group-hover:scale-110 group-hover:rotate-3',
                         styles.iconBg,
                     )}
                 >
-                    <Icon size={22} />
+                    <Icon size={20} />
                 </div>
             </div>
+
+            {/* Mini Sparkline Chart filling empty card space */}
+            {showChart && !loading && (
+                <div className="mt-3.5 pt-2.5 border-t border-(--border-subtle)/50 pl-1">
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <span className="text-[10px] font-medium uppercase tracking-wider text-(--text-muted)">
+                            {chartLabel}
+                        </span>
+                        <span className="text-[10px] font-semibold text-(--text-secondary)">
+                            7d
+                        </span>
+                    </div>
+                    <div className="h-9 w-full">
+                        <Sparkline
+                            data={chartData}
+                            currentValue={value}
+                            type={chartType}
+                            color={styles.chartColor}
+                            trend={trendDirection}
+                            label={title}
+                            height={36}
+                            echartsOption={echartsOption}
+                        />
+                    </div>
+                </div>
+            )}
         </Card>
     );
 }

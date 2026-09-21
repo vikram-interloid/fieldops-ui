@@ -24,10 +24,10 @@ export function TechnicianKpis() {
     const v = (value: string) => (mounted ? value : '—');
 
     const kpis = [
-        { title: 'Total Technicians', value: v(String(items.length)), icon: Users },
-        { title: 'Available Now', value: v(String(available)), icon: UserCheck },
-        { title: 'On Job', value: v(String(onJob)), icon: CircleCheck },
-        { title: 'Avg Rating', value: v(avg), icon: Star },
+        { title: 'Total Technicians', value: v(String(items.length)), icon: Users, tone: 'primary' as const },
+        { title: 'Available Now', value: v(String(available)), icon: UserCheck, tone: 'success' as const },
+        { title: 'On Job', value: v(String(onJob)), icon: CircleCheck, tone: 'info' as const },
+        { title: 'Avg Rating', value: v(avg), icon: Star, tone: 'warning' as const },
     ];
 
     return (

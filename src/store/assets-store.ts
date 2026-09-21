@@ -10,7 +10,7 @@ type AssetsState = {
     loading: boolean;
     error?: string;
     hydrated: boolean;
-    fetch: () => Promise<void>;
+    fetch: (params?: { include?: string }) => Promise<void>;
     add: (input: AssetInput) => Promise<void>;
     update: (id: string, input: AssetInput) => Promise<void>;
     remove: (id: string) => Promise<void>;
@@ -20,10 +20,10 @@ export const useAssetsStore = create<AssetsState>()((set) => ({
     items: [],
     loading: false,
     hydrated: false,
-    fetch: async () => {
+    fetch: async (params?: { include?: string }) => {
         set({ loading: true, error: undefined });
         try {
-            const items = await assetsService.list();
+            const items = await assetsService.list(params);
             set({ items, loading: false, hydrated: true });
         } catch (e) {
             set({ loading: false, error: (e as Error).message });

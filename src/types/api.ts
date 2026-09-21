@@ -3,6 +3,8 @@ export interface RequestOptions {
     token?: string;
     signal?: AbortSignal;
     auth?: boolean;
+    skipSessionExpired?: boolean;
+    headers?: Record<string, string>;
     _retried?: boolean;
 }
 

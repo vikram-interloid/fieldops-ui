@@ -37,7 +37,7 @@ export function AuthSlider({ initialMode = 'login' }: { readonly initialMode?: M
             <AuthBackdrop />
 
             <div className="relative z-10 w-full max-w-5xl">
-                <div className="relative grid min-h-174 overflow-hidden rounded-2xl border border-(--border-subtle) bg-surface shadow-[0_1px_2px_rgba(15,23,42,0.05),0_24px_48px_-16px_rgba(15,23,42,0.25)] md:grid-cols-2">
+                <div className="relative grid min-h-174 overflow-hidden rounded-2xl border border-white/25 dark:border-white/10 bg-surface/95 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.08),0_24px_64px_-16px_rgba(15,23,42,0.25)] md:grid-cols-2">
                     {/* Register form — left column */}
                     <div
                         className={cn(

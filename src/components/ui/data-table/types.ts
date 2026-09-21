@@ -65,6 +65,11 @@ export interface DataTableProps<T extends object> {
     selectionColor?: TableSelectionColor;
     /** Whether to render lighter vertical column separator lines for column visibility. Defaults to true. */
     verticalLines?: boolean;
+    /** Notified when visible relation inclusion requirements change (for dynamic ?include= queries) */
+    onIncludesChange?: (includes: string[]) => void;
+    /** Controlled column visibility if provided */
+    columnVisibility?: Record<string, boolean>;
+    onColumnVisibilityChange?: (visibility: Record<string, boolean>) => void;
 }
 
 interface DataTableSelectionProps<T extends object> {
@@ -104,6 +109,7 @@ export interface DataTableToolbarProps<T extends object> {
     density?: TableDensity;
     onDensityChange?: (density: TableDensity) => void;
     enableDensityToggle?: boolean;
+    recordLabel?: string;
 }
 
 export interface DataTableToolbarOptions {

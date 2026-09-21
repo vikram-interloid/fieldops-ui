@@ -97,13 +97,23 @@ async function request<T>(
         options.token ??
         (options.auth === false ? undefined : getStoredToken());
 
+    const isFormData =
+        typeof FormData !== 'undefined' && options.body instanceof FormData;
+
+    const headers: Record<string, string> = {
+        ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...options.headers,
+    };
+
+    const body = options.body
+        ? (isFormData ? (options.body as BodyInit) : JSON.stringify(options.body))
+        : undefined;
+
     const res = await fetch(`${BASE_URL}${path}`, {
         method,
-        headers: {
-            'Content-Type': 'application/json',
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: options.body ? JSON.stringify(options.body) : undefined,
+        headers,
+        body,
         signal: options.signal,
     });
 
@@ -119,7 +129,9 @@ async function request<T>(
                 _retried: true,
             });
         }
-        handleSessionExpired();
+        if (!options.skipSessionExpired) {
+            handleSessionExpired();
+        }
         throw new Error('Your session has expired. Please sign in again.');
     }
 
@@ -139,8 +151,8 @@ async function request<T>(
 
     // Some successful endpoints (such as OTP send/verify) return 201 with an
     // empty body. Parsing it as JSON would throw despite the successful status.
-    const body = await res.text();
-    return body.trim() ? (JSON.parse(body) as T) : (undefined as T);
+    const responseText = await res.text();
+    return responseText.trim() ? (JSON.parse(responseText) as T) : (undefined as T);
 }
 
 export const apiClient = {

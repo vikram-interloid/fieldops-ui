@@ -39,6 +39,7 @@ export function AssetsTable() {
     const mounted = useMounted();
     const assets = useAssetsStore((s) => s.items);
     const remove = useAssetsStore((s) => s.remove);
+    const fetchAssets = useAssetsStore((s) => s.fetch);
     const customers = useCustomersStore((s) => s.items);
     const role = useAuthStore((s) => s.role);
     // Technicians get a read-only view — assets are managed by the office.
@@ -147,18 +148,21 @@ export function AssetsTable() {
             {
                 id: 'customerCity',
                 accessorFn: (a) =>
+                    a.customerDetails?.city ??
                     customers.find((c) => c.name === a.customer)?.city ?? '',
                 meta: {
                     filterVariant: 'text',
                     filterLabel: 'Customer City',
                     columnLabel: 'Customer City',
                     relation: true,
+                    include: 'customer',
                     defaultHidden: true,
                 },
             },
             {
                 id: 'customerContract',
                 accessorFn: (a) =>
+                    a.customerDetails?.contractType ??
                     customers.find((c) => c.name === a.customer)
                         ?.contractType ?? '',
                 meta: {
@@ -166,6 +170,7 @@ export function AssetsTable() {
                     filterLabel: 'Customer Contract',
                     columnLabel: 'Customer Contract',
                     relation: true,
+                    include: 'customer',
                     defaultHidden: true,
                 },
             },
@@ -186,6 +191,7 @@ export function AssetsTable() {
                     filterLabel: 'Location',
                     columnLabel: 'Location',
                     relation: true,
+                    include: 'customer',
                     defaultHidden: true,
                 },
             },
@@ -208,6 +214,7 @@ export function AssetsTable() {
                     filterLabel: 'Delivery Point',
                     columnLabel: 'Delivery Point',
                     relation: true,
+                    include: 'customer',
                     defaultHidden: true,
                 },
             },
@@ -265,6 +272,11 @@ export function AssetsTable() {
                 ) : undefined
             }
             emptyMessage="No assets registered yet."
+            onIncludesChange={(includes) => {
+                fetchAssets({
+                    include: includes.length ? includes.join(',') : undefined,
+                });
+            }}
         />
     );
 }

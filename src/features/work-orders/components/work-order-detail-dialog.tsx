@@ -28,6 +28,7 @@ import {
 } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/cn';
+import { AttachmentsManager } from '@/features/shared/attachments';
 import { workOrdersService } from '@/services/work-orders.service';
 import { priorityVariant, statusVariant } from '@/features/work-orders/lib/badges';
 import type { WorkOrderPriority } from '@/features/work-orders/data/work-orders';
@@ -386,6 +387,15 @@ export function WorkOrderDetailDialog({
                                     />
                                 </div>
                             )}
+                        </div>
+
+                        {/* Attachments */}
+                        <div className="rounded-xl border border-(--border-subtle) p-4">
+                            <AttachmentsManager
+                                entityType="work_order"
+                                entityId={detail.id}
+                                title="Work Order Attachments"
+                            />
                         </div>
 
                         {/* History */}

@@ -19,13 +19,35 @@ export function InventoryKpis() {
     const v = (val: string) => (mounted ? val : '—');
 
     const kpis = [
-        { title: 'Total SKUs', value: v(String(items.length)), icon: Package },
-        { title: 'Low Stock', value: v(String(low)), icon: AlertTriangle },
-        { title: 'Out of Stock', value: v(String(out)), icon: PackageX },
+        {
+            title: 'Total SKUs',
+            value: v(String(items.length)),
+            icon: Package,
+            chartType: 'bar' as const,
+            tone: 'primary' as const,
+        },
+        {
+            title: 'Low Stock',
+            value: v(String(low)),
+            icon: AlertTriangle,
+            tone: 'warning' as const,
+            chartType: 'bar' as const,
+            change: low > 0 ? `${low} items` : undefined,
+        },
+        {
+            title: 'Out of Stock',
+            value: v(String(out)),
+            icon: PackageX,
+            tone: 'danger' as const,
+            chartType: 'bar' as const,
+            change: out > 0 ? `-${out} critical` : 'All stocked',
+        },
         {
             title: 'Inventory Value',
             value: v(`$${Math.round(value).toLocaleString()}`),
             icon: DollarSign,
+            tone: 'success' as const,
+            chartType: 'area' as const,
         },
     ];
 

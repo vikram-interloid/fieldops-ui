@@ -31,6 +31,7 @@ export function DataTableToolbar<T extends object>({
     density = 'compact',
     onDensityChange,
     enableDensityToggle = true,
+    recordLabel,
 }: Readonly<DataTableToolbarProps<T>>) {
     const hasActiveFilters =
         table.getState().columnFilters.length > 0 || Boolean(globalFilter);
@@ -169,7 +170,7 @@ export function DataTableToolbar<T extends object>({
                     </DropdownMenu>
                 )}
 
-                <ColumnVisibility table={table} />
+                <ColumnVisibility table={table} recordLabel={recordLabel} />
 
                 {toolbarEnd}
             </div>

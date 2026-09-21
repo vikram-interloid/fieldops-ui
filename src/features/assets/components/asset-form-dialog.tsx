@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CalendarClock, MapPin, Package, Wrench } from 'lucide-react';
+import { CalendarClock, Loader2, MapPin, Package, Upload, Wrench } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { ChangesReview } from '@/components/ui/changes-review';
+import { uploadsService } from '@/services/uploads.service';
 import {
     Dialog,
     DialogClose,
@@ -95,6 +96,25 @@ export function AssetFormDialog({
     const isEdit = Boolean(asset);
     const [reviewing, setReviewing] = useState(false);
     const [pending, setPending] = useState<AssetFormInput | null>(null);
+    const [uploadingImage, setUploadingImage] = useState(false);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+            setUploadingImage(true);
+            const result = await uploadsService.uploadFile(file, 'assets');
+            setValue('photoUrl', result.url, { shouldDirty: true, shouldValidate: true });
+        } catch (err) {
+            console.error('Failed to upload asset image:', err);
+        } finally {
+            setUploadingImage(false);
+            if (fileInputRef.current) {
+                fileInputRef.current.value = '';
+            }
+        }
+    };
 
     const defaults: AssetFormInput = asset
         ? { ...emptyDefaults, ...asset }
@@ -258,10 +278,10 @@ export function AssetFormDialog({
                             </FormField>
 
                             <FormField
-                                label="Photo URL"
+                                label="Photo"
                                 htmlFor="photoUrl"
                                 className="sm:col-span-2"
-                                hint="Optional — paste an image link. Without one, a category illustration is used."
+                                hint="Upload an asset image or paste an image URL. Without one, a category illustration is used."
                             >
                                 <div className="flex items-center gap-3">
                                     <Input
@@ -269,6 +289,28 @@ export function AssetFormDialog({
                                         placeholder="https://…/equipment.jpg"
                                         {...register('photoUrl')}
                                     />
+                                    <input
+                                        ref={fileInputRef}
+                                        type="file"
+                                        accept="image/*"
+                                        className="hidden"
+                                        onChange={handleFileUpload}
+                                    />
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        disabled={uploadingImage}
+                                        onClick={() => fileInputRef.current?.click()}
+                                        className="gap-1.5 shrink-0"
+                                        leftIcon={uploadingImage ? (
+                                            <Loader2 className="h-4 w-4 animate-spin" />
+                                        ) : (
+                                            <Upload className="h-4 w-4" />
+                                        )}
+                                    >
+                                        Upload
+                                    </Button>
                                     <AssetImage
                                         key={watch('photoUrl') || 'fallback'}
                                         asset={{
@@ -437,9 +479,9 @@ export function AssetFormDialog({
                                 >
                                     Back
                                 </Button>
-                                <Button 
-                                type="button"
-                                onClick={confirmUpdate}
+                                <Button
+                                    type="button"
+                                    onClick={confirmUpdate}
                                 >
                                     Confirm Update
                                 </Button>

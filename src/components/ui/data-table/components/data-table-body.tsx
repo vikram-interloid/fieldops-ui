@@ -117,6 +117,7 @@ export function DataTableBody<T extends object>({
                                         densityCell,
                                         'align-middle text-(--text-primary) leading-tight',
                                         'border-b border-(--border-subtle)',
+                                        'overflow-hidden max-w-0',
                                         verticalLines && 'border-r border-(--border-subtle) dark:border-white/5 last:border-r-0',
                                         'transition-colors duration-150',
                                         isSelected && isFirstCell && selectionStyle.firstCell,
@@ -131,26 +132,24 @@ export function DataTableBody<T extends object>({
                                             'sticky right-0 z-10 bg-inherit shadow-[-1px_0_0_0_var(--border-subtle)]'
                                     )}
                                 >
-                                    {meta?.align === 'center' || meta?.align === 'right' ? (
-                                        <div
-                                            className={cn(
-                                                'flex w-full items-center',
-                                                meta.align === 'center'
-                                                    ? 'justify-center'
-                                                    : 'justify-end',
-                                            )}
-                                        >
-                                            {flexRender(
-                                                cell.column.columnDef.cell,
-                                                cell.getContext(),
-                                            )}
-                                        </div>
-                                    ) : (
-                                        flexRender(
+                                    <div
+                                        className={cn(
+                                            'w-full min-w-0 overflow-hidden',
+                                            meta?.truncate !== false &&
+                                                cell.column.id !== 'select' &&
+                                                cell.column.id !== 'actions' &&
+                                                'truncate',
+                                            meta?.align === 'center' &&
+                                                'flex items-center justify-center',
+                                            meta?.align === 'right' &&
+                                                'flex items-center justify-end',
+                                        )}
+                                    >
+                                        {flexRender(
                                             cell.column.columnDef.cell,
                                             cell.getContext(),
-                                        )
-                                    )}
+                                        )}
+                                    </div>
                                 </td>
                             );
                         })}

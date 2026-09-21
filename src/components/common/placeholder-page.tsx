@@ -33,8 +33,7 @@ export function PlaceholderPage({
                     description={description}
                     action={
                         <Link href="/dashboard">
-                            <Button variant="outline" size="sm" className="gap-2">
-                                <ArrowLeft size={15} />
+                            <Button variant="outline" size="sm" className="gap-2" leftIcon={<ArrowLeft size={15} />}>
                                 Back to Dashboard
                             </Button>
                         </Link>

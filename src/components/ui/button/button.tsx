@@ -55,7 +55,7 @@ export function Button({
             leftIcon
           )}
 
-          <span>{children}</span>
+          <span className="truncate min-w-0">{children}</span>
 
           {!loading && rightIcon}
         </>
