@@ -6,4 +6,5 @@ export type DashboardSectionProps = Readonly<{
     actions?: ReactNode;
     children: ReactNode;
     className?: string;
+    hover?: boolean;
 }>;

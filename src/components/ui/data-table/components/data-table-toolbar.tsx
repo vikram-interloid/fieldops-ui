@@ -7,6 +7,8 @@ import { cn } from "@/lib/cn";
 import { ColumnVisibility } from "./column-visibility";
 import { FilterViews } from "./filter-views";
 import { DataTableToolbarProps } from "../types";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { toast } from "@/components/ui/toast";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -48,15 +50,26 @@ export function DataTableToolbar<T extends object>({
                 {actions}
 
                 {selectedCount > 0 && onDeleteSelected && (
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={onDeleteSelected}
-                        leftIcon={<Trash2 size={14} />}
-                        className="border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_8%,transparent)] text-danger hover:bg-[color-mix(in_srgb,var(--danger)_15%,transparent)] transition-colors"
-                    >
-                        Delete ({selectedCount})
-                    </Button>
+                    <ConfirmDialog
+                        title={`Delete ${selectedCount} selected ${recordLabel ? (selectedCount === 1 ? recordLabel : `${recordLabel}s`) : 'record(s)'}?`}
+                        description="This action cannot be undone. Are you sure you want to permanently delete these items?"
+                        confirmLabel={`Delete (${selectedCount})`}
+                        confirmVariant="danger"
+                        onConfirm={() => {
+                            onDeleteSelected();
+                            toast.success(`Deleted ${selectedCount} ${recordLabel ? (selectedCount === 1 ? recordLabel : `${recordLabel}s`) : 'record(s)'}`);
+                        }}
+                        trigger={
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                leftIcon={<Trash2 size={14} />}
+                                className="border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_8%,transparent)] text-danger hover:bg-[color-mix(in_srgb,var(--danger)_15%,transparent)] transition-colors"
+                            >
+                                Delete ({selectedCount})
+                            </Button>
+                        }
+                    />
                 )}
 
                 {views?.length && viewsKey && onApplyView && (
@@ -117,14 +130,25 @@ export function DataTableToolbar<T extends object>({
                 </div>
 
                 {onExport && (
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={onExport}
-                        leftIcon={<Download size={14} />}
-                    >
-                        Export
-                    </Button>
+                    <ConfirmDialog
+                        title="Export records to CSV?"
+                        description="Are you sure you want to export records matching the current view to a CSV file?"
+                        confirmLabel="Export CSV"
+                        confirmVariant="primary"
+                        onConfirm={() => {
+                            onExport();
+                            toast.success('Export started', { description: 'Your file download has begun.' });
+                        }}
+                        trigger={
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                leftIcon={<Download size={14} />}
+                            >
+                                Export
+                            </Button>
+                        }
+                    />
                 )}
 
                 {enableDensityToggle && onDensityChange && (

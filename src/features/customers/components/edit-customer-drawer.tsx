@@ -30,6 +30,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { toast } from '@/components/ui/toast';
 import { useCustomersStore } from '@/store/customers-store';
 
 import {
@@ -133,11 +134,13 @@ export function EditCustomerDrawer({
             });
 
             onSuccess?.();
+            toast.success(`Customer "${customer.name}" updated`);
             setOpen(false);
         } catch (err) {
-            setError(
-                err instanceof Error ? err.message : 'Failed to update customer',
-            );
+            const message =
+                err instanceof Error ? err.message : 'Failed to update customer';
+            setError(message);
+            toast.error(message);
         } finally {
             setSaving(false);
         }

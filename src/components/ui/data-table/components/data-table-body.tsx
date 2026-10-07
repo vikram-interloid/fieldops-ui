@@ -103,27 +103,29 @@ export function DataTableBody<T extends object>({
                     >
                         {row.getVisibleCells().map((cell, cellIndex) => {
                             const isFirstCell = cellIndex === 0;
+                            const isSelect = cell.column.id === 'select';
                             const meta = cell.column.columnDef.meta;
 
                             return (
                                 <td
                                     key={cell.id}
                                     style={{
-                                        width: cell.column.getSize(),
-                                        minWidth: meta?.minWidth,
-                                        maxWidth: meta?.maxWidth,
+                                        width: isSelect ? 44 : cell.column.getSize(),
+                                        minWidth: isSelect ? 44 : meta?.minWidth,
+                                        maxWidth: isSelect ? 44 : meta?.maxWidth,
                                     }}
                                     className={cn(
-                                        densityCell,
+                                        isSelect
+                                            ? 'w-11 min-w-11 max-w-11 px-0 text-center'
+                                            : cn('overflow-hidden max-w-0', densityCell),
                                         'align-middle text-(--text-primary) leading-tight',
                                         'border-b border-(--border-subtle)',
-                                        'overflow-hidden max-w-0',
                                         verticalLines && 'border-r border-(--border-subtle) dark:border-white/5 last:border-r-0',
                                         'transition-colors duration-150',
                                         isSelected && isFirstCell && selectionStyle.firstCell,
-                                        meta?.align === 'center' && 'text-center',
-                                        meta?.align === 'right' && 'text-right',
-                                        (!meta?.align || meta.align === 'left') && 'text-left',
+                                        !isSelect && meta?.align === 'center' && 'text-center',
+                                        !isSelect && meta?.align === 'right' && 'text-right',
+                                        !isSelect && (!meta?.align || meta.align === 'left') && 'text-left',
 
                                         meta?.sticky === 'left' &&
                                             'sticky left-0 z-10 bg-inherit shadow-[1px_0_0_0_var(--border-subtle)]',
@@ -135,13 +137,14 @@ export function DataTableBody<T extends object>({
                                     <div
                                         className={cn(
                                             'w-full min-w-0 overflow-hidden',
+                                            isSelect && 'flex items-center justify-center',
                                             meta?.truncate !== false &&
-                                                cell.column.id !== 'select' &&
+                                                !isSelect &&
                                                 cell.column.id !== 'actions' &&
                                                 'truncate',
-                                            meta?.align === 'center' &&
+                                            !isSelect && meta?.align === 'center' &&
                                                 'flex items-center justify-center',
-                                            meta?.align === 'right' &&
+                                            !isSelect && meta?.align === 'right' &&
                                                 'flex items-center justify-end',
                                         )}
                                     >

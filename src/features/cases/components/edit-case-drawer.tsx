@@ -25,6 +25,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
+import { toast } from '@/components/ui/toast';
 import { useCasesStore } from '@/store/cases-store';
 import {
     SERVICE_TYPES,
@@ -98,9 +99,12 @@ export function EditCaseDrawer({
             });
 
             onSuccess?.(updated);
+            toast.success(`Case #${caseItem.caseNo} updated`);
             setOpen(false);
         } catch (err) {
-            setError((err as Error).message || 'Failed to update case.');
+            const msg = (err as Error).message || 'Failed to update case.';
+            setError(msg);
+            toast.error(msg);
         } finally {
             setSaving(false);
         }

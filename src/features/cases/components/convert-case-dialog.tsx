@@ -13,6 +13,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import { toast } from '@/components/ui/toast';
 import { useCasesStore } from '@/store/cases-store';
 import { useWorkOrdersStore } from '@/store/work-orders-store';
 
@@ -44,13 +45,16 @@ export function ConvertCaseDialog({
         setError(undefined);
         try {
             await convert(serviceCase.id);
+            toast.success(`Case #${serviceCase.caseNo} converted to Work Order`);
             const refreshWorkOrders = useWorkOrdersStore.getState().fetch;
             if (typeof refreshWorkOrders === 'function') {
                 await refreshWorkOrders();
             }
             setOpen(false);
         } catch (e) {
-            setError((e as Error).message);
+            const msg = (e as Error).message || 'Failed to convert case';
+            setError(msg);
+            toast.error(msg);
         } finally {
             setSubmitting(false);
         }

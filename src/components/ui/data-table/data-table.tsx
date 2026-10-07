@@ -68,30 +68,36 @@ export function DataTable<T extends object>({
         const selectColumn: ColumnDef<T> = {
             id: 'select',
             header: ({ table }) => (
-                <Checkbox
-                    checked={table.getIsAllPageRowsSelected()}
-                    indeterminate={table.getIsSomePageRowsSelected()}
-                    onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-                    ariaLabel="Select all"
-                    variant="header"
-                />
+                <div className="flex items-center justify-center w-full">
+                    <Checkbox
+                        checked={table.getIsAllPageRowsSelected()}
+                        indeterminate={table.getIsSomePageRowsSelected()}
+                        onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+                        ariaLabel="Select all"
+                        variant="header"
+                    />
+                </div>
             ),
             cell: ({ row }) => (
-                <Checkbox
-                    checked={row.getIsSelected()}
-                    indeterminate={row.getIsSomeSelected()}
-                    onCheckedChange={(value) => row.toggleSelected(!!value)}
-                    ariaLabel="Select row"
-                    variant="row"
-                />
+                <div className="flex items-center justify-center w-full">
+                    <Checkbox
+                        checked={row.getIsSelected()}
+                        indeterminate={row.getIsSomeSelected()}
+                        onCheckedChange={(value) => row.toggleSelected(!!value)}
+                        ariaLabel="Select row"
+                        variant="row"
+                    />
+                </div>
             ),
             enableSorting: false,
             enableHiding: false,
             enableResizing: false,
-            size: 48,
+            size: 44,
+            minSize: 44,
+            maxSize: 44,
             meta: {
-                minWidth: 48,
-                maxWidth: 48,
+                minWidth: 44,
+                maxWidth: 44,
                 align: 'center',
             },
         };
@@ -158,6 +164,16 @@ export function DataTable<T extends object>({
                 typeof updaterOrValue === 'function'
                     ? updaterOrValue(columnVisibility)
                     : updaterOrValue;
+
+            // Ensure every table always has at least one content column visible
+            const hideableCols = table
+                .getAllLeafColumns()
+                .filter((c) => c.getCanHide() && c.id !== '__select' && c.id !== 'select');
+            const hasRemaining = hideableCols.some((col) => next[col.id] !== false);
+            if (!hasRemaining && hideableCols.length > 0) {
+                return;
+            }
+
             setColumnVisibility(next);
             propOnColumnVisibilityChange?.(next);
         },
@@ -234,8 +250,8 @@ export function DataTable<T extends object>({
                 recordLabel={recordLabel}
             />
 
-            {/* Unified modern table container with border, subtle shadow, sticky header, and integrated footer */}
-            <div className="flex flex-col overflow-hidden rounded-2xl border border-(--border) bg-surface shadow-xs">
+            {/* Unified modern table container with border, drop shadow, sticky header, and integrated footer */}
+            <div className="flex flex-col overflow-hidden rounded-2xl border border-(--border) bg-surface shadow-[var(--shadow-md)] hover:shadow-[var(--shadow-hover)] hover:border-[var(--border-primary)] transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]">
                 <div className="overflow-auto max-h-[calc(100vh-300px)] min-h-[400px]">
                     <table
                         className="min-w-full table-fixed border-separate border-spacing-0"
@@ -244,13 +260,15 @@ export function DataTable<T extends object>({
                         <colgroup>
                             {table.getVisibleLeafColumns().map((col) => {
                                 const meta = col.columnDef.meta;
+                                const isSelect = col.id === 'select';
                                 return (
                                     <col
                                         key={col.id}
+                                        className={isSelect ? 'w-11 min-w-11 max-w-11' : undefined}
                                         style={{
-                                            width: col.getSize(),
-                                            minWidth: meta?.minWidth,
-                                            maxWidth: meta?.maxWidth,
+                                            width: isSelect ? 44 : (col.getIsResizing() || col.columnDef.size !== undefined ? col.getSize() : undefined),
+                                            minWidth: isSelect ? 44 : meta?.minWidth,
+                                            maxWidth: isSelect ? 44 : meta?.maxWidth,
                                         }}
                                     />
                                 );

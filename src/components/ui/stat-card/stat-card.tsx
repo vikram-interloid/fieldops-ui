@@ -74,10 +74,10 @@ export function StatCard({
         <Card
             hover
             style={{ ['--tone' as string]: TONE_COLOR[tone] }}
-            className="group relative overflow-hidden p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--border-primary)] hover:shadow-[0_8px_20px_-6px_color-mix(in_srgb,var(--tone)_35%,transparent)] flex flex-col justify-between"
+            className="group relative overflow-hidden p-5 transition-shadow duration-200 hover:border-(--border-primary) hover:shadow-[0_8px_16px_-4px_color-mix(in_srgb,var(--tone)_20%,transparent),0_24px_48px_-8px_color-mix(in_srgb,var(--tone)_38%,transparent)] flex flex-col justify-between"
         >
             {/* Left side accent gradient bar */}
-            <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-[var(--tone)] to-[color-mix(in_srgb,var(--tone)_45%,transparent)] opacity-70 transition-opacity duration-300 group-hover:opacity-100" />
+            <div className="absolute left-0 top-0 bottom-0 w-1 bg-linear-to-b from-(--tone) to-[color-mix(in_srgb,var(--tone)_45%,transparent)] opacity-70 transition-opacity duration-300 group-hover:opacity-100" />
 
             {/* Top row: Title, Value, Change pill & Icon */}
             <div className="flex items-start justify-between gap-3 pl-1">
@@ -111,10 +111,9 @@ export function StatCard({
                             flex h-11 w-11 shrink-0 items-center justify-center
                             rounded-2xl
                             bg-[color-mix(in_srgb,var(--tone)_12%,transparent)]
-                            text-[var(--tone)]
+                            text-(--tone)
                             ring-1 ring-[color-mix(in_srgb,var(--tone)_25%,transparent)]
-                            transition-all duration-300
-                            group-hover:scale-110 group-hover:rotate-3
+                            transition-colors duration-200
                         "
                     >
                         <Icon size={20} />

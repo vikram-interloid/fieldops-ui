@@ -13,6 +13,7 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
+import { toast } from '@/components/ui/toast';
 import { casesService } from '@/services/cases.service';
 import { useCasesStore } from '@/store/cases-store';
 
@@ -54,9 +55,12 @@ export function AssignOperatorDialog({
         setError(null);
         try {
             await assignOperator(serviceCase.id, orgId);
+            toast.success('Operator assigned successfully');
             setOpen(false);
         } catch (e) {
-            setError(e instanceof Error ? e.message : 'Could not assign.');
+            const msg = e instanceof Error ? e.message : 'Could not assign.';
+            setError(msg);
+            toast.error(msg);
         } finally {
             setBusy(null);
         }

@@ -20,6 +20,7 @@ import { ChangesReview } from '@/components/ui/changes-review';
 import { FormField, FormSection, FormSelect } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { toast } from '@/components/ui/toast';
 import { cn } from '@/lib/cn';
 import { computeChanges } from '@/lib/diff';
 import { useWorkOrdersStore } from '@/store/work-orders-store';
@@ -144,6 +145,7 @@ export function WorkOrderFormDialog({
     const onSubmit = (values: WorkOrderFormInput) => {
         if (!isEdit) {
             add(values);
+            toast.success('Work order created successfully');
             setOpen(false);
             return;
         }
@@ -157,7 +159,10 @@ export function WorkOrderFormDialog({
     };
 
     const confirmUpdate = () => {
-        if (workOrder && pending) update(workOrder.id, pending);
+        if (workOrder && pending) {
+            update(workOrder.id, pending);
+            toast.success(`Work order ${workOrder.workOrderNo || workOrder.id} updated successfully`);
+        }
         setOpen(false);
     };
 

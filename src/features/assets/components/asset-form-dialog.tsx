@@ -21,6 +21,7 @@ import {
 import { FormField, FormSection, FormSelect } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { toast } from '@/components/ui/toast';
 import { computeChanges } from '@/lib/diff';
 import { findCustomerByName } from '@/features/customers/data/customers';
 import { useAssetsStore } from '@/store/assets-store';
@@ -177,6 +178,7 @@ export function AssetFormDialog({
     const onSubmit = (values: AssetFormInput) => {
         if (!isEdit) {
             add(values);
+            toast.success(`Asset "${values.name}" added successfully`);
             setOpen(false);
             return;
         }
@@ -194,7 +196,10 @@ export function AssetFormDialog({
     };
 
     const confirmUpdate = () => {
-        if (asset && pending) update(asset.id, pending);
+        if (asset && pending) {
+            update(asset.id, pending);
+            toast.success(`Asset "${asset.name}" updated successfully`);
+        }
         setOpen(false);
     };
 

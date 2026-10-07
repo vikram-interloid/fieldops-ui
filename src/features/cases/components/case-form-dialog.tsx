@@ -18,6 +18,7 @@ import {
 import { FormField, FormSelect } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { toast } from '@/components/ui/toast';
 import { useCasesStore } from '@/store/cases-store';
 import { useOperatorsStore } from '@/store/operators-store';
 import {
@@ -81,11 +82,13 @@ export function CaseFormDialog({
         setSubmitError(null);
         try {
             await add(customerName, values);
+            toast.success('Case submitted successfully');
             setOpen(false);
         } catch (e) {
-            setSubmitError(
-                e instanceof Error ? e.message : 'Could not create the case.',
-            );
+            const msg =
+                e instanceof Error ? e.message : 'Could not create the case.';
+            setSubmitError(msg);
+            toast.error(msg);
         } finally {
             setSubmitting(false);
         }

@@ -17,6 +17,7 @@ import {
 
 import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { UserAvatar } from '@/components/ui/user-avatar';
 import {
     Drawer,
     DrawerBody,
@@ -37,6 +38,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { toast } from '@/components/ui/toast';
 import { useTechniciansStore } from '@/store/technicians-store';
 
 import {
@@ -147,11 +149,13 @@ export function EditTechnicianDrawer({
             });
 
             onSuccess?.();
+            toast.success(`Technician "${technician.name}" updated`);
             setOpen(false);
         } catch (err) {
-            setError(
-                err instanceof Error ? err.message : 'Failed to update technician',
-            );
+            const message =
+                err instanceof Error ? err.message : 'Failed to update technician';
+            setError(message);
+            toast.error(message);
         } finally {
             setSaving(false);
         }
@@ -163,9 +167,12 @@ export function EditTechnicianDrawer({
             <DrawerContent>
                 <DrawerHeader>
                     <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-primary">
-                            <Wrench size={20} />
-                        </div>
+                        <UserAvatar
+                            name={technician.name}
+                            src={technician.avatarUrl}
+                            size={42}
+                            className="rounded-full shadow-xs ring-2 ring-(--border-subtle) shrink-0"
+                        />
                         <div className="min-w-0 flex-1">
                             <DrawerTitle className="truncate">
                                 Edit Technician

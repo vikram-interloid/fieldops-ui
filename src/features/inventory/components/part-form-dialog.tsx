@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/dialog';
 import { FormField, FormSection, FormSelect } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { toast } from '@/components/ui/toast';
 import { computeChanges } from '@/lib/diff';
 import { useInventoryStore } from '@/store/inventory-store';
 
@@ -107,6 +108,7 @@ export function PartFormDialog({
     const onSubmit = (values: PartFormInput) => {
         if (!isEdit) {
             add(values);
+            toast.success(`Part "${values.name}" added successfully`);
             setOpen(false);
             return;
         }
@@ -120,7 +122,10 @@ export function PartFormDialog({
     };
 
     const confirmUpdate = () => {
-        if (part && pending) update(part.id, pending);
+        if (part && pending) {
+            update(part.id, pending);
+            toast.success(`Part "${part.name}" updated successfully`);
+        }
         setOpen(false);
     };
 

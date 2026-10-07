@@ -67,7 +67,7 @@ export function ReportHistoryPanel({ history, onClear }: Props) {
                 </Button>
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-(--border)">
+            <div className="overflow-x-auto rounded-xl border border-(--border) bg-surface shadow-[var(--shadow-md)] hover:shadow-[var(--shadow-hover)] hover:border-[var(--border-primary)] transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]">
                 <table className="w-full min-w-max text-sm">
                     <thead>
                         <tr className="border-b border-(--border) bg-[color-mix(in_srgb,var(--text-secondary)_6%,transparent)]">

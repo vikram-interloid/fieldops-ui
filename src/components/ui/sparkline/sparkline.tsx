@@ -25,29 +25,85 @@ export type SparklineProps = Readonly<{
 }>;
 
 const COLOR_FALLBACKS: Record<string, string> = {
-    '--primary': '#0097a7',
-    '--chart-open': '#0284c7',
+    '--primary': '#009797',
+    '--chart-open': '#3b82f6',
+    '--chart-progress': '#f59e0b',
+    '--chart-completed': '#22c55e',
+    '--chart-overdue': '#ef4444',
+    '--chart-critical': '#a855f7',
     '--warning': '#f59e0b',
-    '--danger': '#f43f5e',
-    '--success': '#10b981',
-    '--info': '#0ea5e9',
+    '--danger': '#ef4444',
+    '--success': '#22c55e',
+    '--info': '#3b82f6',
 };
 
 /**
  * Resolves CSS variables (e.g. 'var(--primary)') to computed hex/rgb colors.
  */
-function resolveCssColor(color?: string): string {
-    if (!color) return '#0097a7';
-    if (typeof window === 'undefined') return color;
-    if (color.startsWith('var(')) {
-        const varName = color.replace(/^var\(\s*|[\s\)]+$/g, '');
-        const val = getComputedStyle(document.documentElement)
-            .getPropertyValue(varName)
-            .trim();
-        if (val) return val;
+export function resolveCssColor(color?: string): string {
+    if (!color) return '#009797';
+    const trimmed = color.trim();
+    if (trimmed.startsWith('var(')) {
+        const inner = trimmed.slice(4, -1).trim();
+        const parts = inner.split(',').map((p) => p.trim());
+        const varName = parts[0];
+        const inlineFallback = parts[1];
+
+        if (typeof window !== 'undefined') {
+            const val = getComputedStyle(document.documentElement)
+                .getPropertyValue(varName)
+                .trim();
+            if (val) return val;
+        }
         if (COLOR_FALLBACKS[varName]) return COLOR_FALLBACKS[varName];
+        if (inlineFallback) return inlineFallback;
+        return '#009797';
     }
-    return color;
+    return trimmed;
+}
+
+/**
+ * Converts a hex, rgb, or hsl color to an rgba string with custom alpha.
+ */
+export function colorToRgba(color: string, alpha = 1): string {
+    if (!color) return `rgba(0, 151, 151, ${alpha})`;
+    const resolved = resolveCssColor(color);
+    const trimmed = resolved.trim();
+
+    // Hex formats (#rgb, #rgba, #rrggbb, #rrggbbaa)
+    if (trimmed.startsWith('#')) {
+        let hex = trimmed.slice(1);
+        if (hex.length === 3 || hex.length === 4) {
+            hex = hex.split('').map((c) => c + c).join('');
+        }
+        const r = parseInt(hex.substring(0, 2), 16) || 0;
+        const g = parseInt(hex.substring(2, 4), 16) || 0;
+        const b = parseInt(hex.substring(4, 6), 16) || 0;
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    // rgb or rgba formats
+    const rgbMatch = trimmed.match(/^rgba?\s*\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/i);
+    if (rgbMatch) {
+        return `rgba(${rgbMatch[1]}, ${rgbMatch[2]}, ${rgbMatch[3]}, ${alpha})`;
+    }
+
+    // hsl or hsla formats
+    const hslMatch = trimmed.match(/^hsla?\s*\(\s*(\d+)[,\s]+([\d.]+)%?[,\s]+([\d.]+)%?/i);
+    if (hslMatch) {
+        const h = parseInt(hslMatch[1], 10);
+        const s = parseFloat(hslMatch[2]) / 100;
+        const l = parseFloat(hslMatch[3]) / 100;
+        const k = (n: number) => (n + h / 30) % 12;
+        const a = s * Math.min(l, 1 - l);
+        const f = (n: number) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+        const r = Math.round(255 * f(0));
+        const g = Math.round(255 * f(8));
+        const b = Math.round(255 * f(4));
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    return trimmed;
 }
 
 /**
@@ -295,7 +351,7 @@ export function Sparkline({
                             {
                                 value: remaining,
                                 itemStyle: {
-                                    color: 'rgba(148, 163, 184, 0.15)',
+                                    color: colorToRgba(resolvedColor, 0.12),
                                 },
                             },
                         ],
@@ -458,7 +514,7 @@ export function Sparkline({
                         opacity: isAllZero ? 0.35 : 1,
                     },
                     areaStyle:
-                        type === 'area' && !isAllZero
+                        type === 'area'
                             ? {
                                   color: {
                                       type: 'linear',
@@ -467,11 +523,16 @@ export function Sparkline({
                                       x2: 0,
                                       y2: 1,
                                       colorStops: [
-                                          { offset: 0, color: resolvedColor },
-                                          { offset: 1, color: 'transparent' },
+                                          {
+                                              offset: 0,
+                                              color: colorToRgba(resolvedColor, isAllZero ? 0.08 : 0.28),
+                                          },
+                                          {
+                                              offset: 1,
+                                              color: colorToRgba(resolvedColor, 0),
+                                          },
                                       ],
                                   },
-                                  opacity: 0.32,
                               }
                             : undefined,
                 },

@@ -13,9 +13,12 @@ import { useAssetsStore } from '@/store/assets-store';
 import { useCustomersStore } from '@/store/customers-store';
 import { useWorkOrdersStore } from '@/store/work-orders-store';
 
+import { OrgAvatar } from '@/components/ui/org-avatar';
+
 import {
     CONTRACT_TYPES,
     CUSTOMER_STATUSES,
+    getCustomerLogo,
     type ContractType,
     type Customer,
     type CustomerStatus,
@@ -44,6 +47,26 @@ export function CustomersTable() {
 
     const columns = useMemo<ColumnDef<Customer>[]>(
         () => [
+            {
+                id: 'logo',
+                header: 'logo',
+                size: 56,
+                enableSorting: false,
+                cell: ({ row }) => (
+                    <Link
+                        href={`/customers/detail?id=${row.original.id}`}
+                        className="group flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-(--border-subtle) bg-surface shadow-2xs transition-transform hover:scale-105"
+                        title={row.original.name}
+                    >
+                        <OrgAvatar
+                            name={row.original.name}
+                            logoUrl={row.original.logoUrl ?? getCustomerLogo(row.original.name)}
+                            size={32}
+                            className="rounded-lg"
+                        />
+                    </Link>
+                ),
+            },
             {
                 accessorKey: 'name',
                 header: 'name',

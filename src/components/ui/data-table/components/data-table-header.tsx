@@ -31,7 +31,7 @@ export function DataTableHeader<T extends object>({
     verticalLines = true,
 }: DataTableHeaderProps<T>) {
     return (
-        <thead className={cn('sticky top-0 z-20 shadow-[0_2px_4px_rgba(0,0,0,0.03)] dark:shadow-[0_2px_6px_rgba(0,0,0,0.25)]', HEADER_BG)}>
+        <thead className={cn('sticky top-0 z-20', HEADER_BG)}>
             {table.getHeaderGroups().map((headerGroup) => (
                 <tr key={headerGroup.id}>
                     {headerGroup.headers.map((header) => {
@@ -56,7 +56,10 @@ export function DataTableHeader<T extends object>({
 
                         const label =
                             typeof rawLabel === 'string'
-                                ? rawLabel.replace(/_/g, ' ')
+                                ? rawLabel
+                                      .replace(/_/g, ' ')
+                                      .replace(/([a-z])([A-Z])/g, '$1 $2')
+                                      .replace(/\b([a-z])/g, (char) => char.toUpperCase())
                                 : rawLabel;
 
                         let content: React.ReactNode = null;
@@ -101,26 +104,29 @@ export function DataTableHeader<T extends object>({
                         }
 
                         const canResize = header.column.getCanResize();
+                        const isSelect = header.column.id === 'select';
                         return (
                             <th
                                 key={header.id}
                                 style={{
-                                    width: header.getSize(),
-                                    minWidth: meta?.minWidth,
-                                    maxWidth: meta?.maxWidth,
+                                    width: isSelect ? 44 : header.getSize(),
+                                    minWidth: isSelect ? 44 : meta?.minWidth,
+                                    maxWidth: isSelect ? 44 : meta?.maxWidth,
                                 }}
                                 className={cn(
-                                    'group/th relative overflow-hidden max-w-0',
+                                    'group/th relative overflow-hidden',
+                                    isSelect
+                                        ? 'w-11 min-w-11 max-w-11 px-0 text-center'
+                                        : cn('max-w-0', DENSITY_HEADER_CELL[density] ?? DENSITY_HEADER_CELL.compact),
                                     HEADER_BG,
-                                    DENSITY_HEADER_CELL[density] ?? DENSITY_HEADER_CELL.compact,
-                                    'font-bold uppercase tracking-wider',
+                                    'font-bold capitalize tracking-normal',
                                     'text-(--text-primary)',
                                     'whitespace-nowrap select-none',
-                                    'border-b-2 border-(--border) dark:border-white/12',
+                                    'border-b border-(--border)',
                                     verticalLines && 'border-r border-(--border)/60 dark:border-white/8 last:border-r-0',
-                                    meta?.align === 'center' && 'text-center',
-                                    meta?.align === 'right' && 'text-right',
-                                    (!meta?.align || meta.align === 'left') && 'text-left',
+                                    !isSelect && meta?.align === 'center' && 'text-center',
+                                    !isSelect && meta?.align === 'right' && 'text-right',
+                                    !isSelect && (!meta?.align || meta.align === 'left') && 'text-left',
 
                                     meta?.sticky === 'left' &&
                                         cn('sticky left-0 z-30 shadow-[2px_0_0_0_var(--border)]', HEADER_BG),

@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
+import { toast } from '@/components/ui/toast';
 import { useMounted } from '@/hooks/use-mounted';
 import { useAuthStore } from '@/store/auth-store';
 import { useOrgUsersStore } from '@/store/org-users-store';
@@ -115,9 +116,10 @@ export function OrgUsersView() {
                                                         title="Remove user?"
                                                         description={`${u.firstName} ${u.lastName} will lose access to this organization.`}
                                                         confirmLabel="Remove"
-                                                        onConfirm={() =>
-                                                            void remove(u.id)
-                                                        }
+                                                        onConfirm={() => {
+                                                            void remove(u.id);
+                                                            toast.success(`User ${u.firstName} ${u.lastName} removed`);
+                                                        }}
                                                         trigger={
                                                             <button
                                                                 aria-label="Remove user"

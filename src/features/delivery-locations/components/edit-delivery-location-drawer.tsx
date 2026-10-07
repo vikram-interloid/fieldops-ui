@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/drawer';
 import { FormField } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { toast } from '@/components/ui/toast';
 import { useCustomersStore } from '@/store/customers-store';
 
 export type EditableDeliveryPoint = {
@@ -145,9 +146,12 @@ export function EditDeliveryLocationDrawer({
             }
 
             onSuccess?.();
+            toast.success(isEditing ? `Delivery point "${form.name.trim()}" updated` : `Delivery point "${form.name.trim()}" added`);
             setOpen(false);
         } catch (err) {
-            setError((err as Error).message || 'Failed to save delivery point.');
+            const msg = (err as Error).message || 'Failed to save delivery point.';
+            setError(msg);
+            toast.error(msg);
         } finally {
             setSaving(false);
         }

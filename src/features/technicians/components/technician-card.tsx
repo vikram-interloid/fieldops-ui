@@ -11,6 +11,7 @@ import {
 
 import { Card } from '@/components/ui/card';
 import { Badge, type BadgeVariant } from '@/components/ui/badge';
+import { UserAvatar } from '@/components/ui/user-avatar';
 
 import type { Technician, TechnicianStatus } from '../data/technicians';
 import { TechnicianRowActions } from './technician-row-actions';
@@ -27,25 +28,20 @@ const statusDot: Record<TechnicianStatus, string> = {
     'Off Duty': 'var(--text-secondary)',
 };
 
-function initials(name: string) {
-    return name
-        .split(' ')
-        .map((part) => part[0])
-        .slice(0, 2)
-        .join('');
-}
-
 export function TechnicianCard({ technician }: { technician: Technician }) {
     return (
         <Card hover className="flex h-full flex-col overflow-hidden p-0">
             {/* Header band */}
             <div className="flex items-start gap-3 border-b border-(--border-subtle) bg-[color-mix(in_srgb,var(--primary)_5%,var(--surface))] p-5">
                 <div className="relative shrink-0">
-                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-base font-semibold text-white">
-                        {initials(technician.name)}
-                    </div>
+                    <UserAvatar
+                        name={technician.name}
+                        src={technician.avatarUrl}
+                        size={56}
+                        className="rounded-full shadow-xs ring-2 ring-surface"
+                    />
                     <span
-                        className="absolute -bottom-1 -right-1 h-4 w-4 rounded-full ring-2 ring-surface"
+                        className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full ring-2 ring-surface"
                         style={{ backgroundColor: statusDot[technician.status] }}
                     />
                 </div>

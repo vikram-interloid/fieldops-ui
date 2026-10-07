@@ -31,6 +31,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { toast } from '@/components/ui/toast';
 import { priorityVariant, statusVariant } from '../lib/badges';
 import { useWorkOrdersStore } from '@/store/work-orders-store';
 import { AttachmentsManager } from '@/features/shared/attachments';
@@ -145,11 +146,13 @@ export function EditWorkOrderDrawer({
             });
 
             onSuccess?.();
+            toast.success(`Work order ${workOrder.workOrderNo || workOrder.id} updated`);
             setOpen(false);
         } catch (err) {
-            setError(
-                err instanceof Error ? err.message : 'Failed to update work order',
-            );
+            const message =
+                err instanceof Error ? err.message : 'Failed to update work order';
+            setError(message);
+            toast.error(message);
         } finally {
             setSaving(false);
         }

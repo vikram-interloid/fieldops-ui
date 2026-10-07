@@ -18,10 +18,12 @@ import { autoGridStyle } from '@/components/ui/auto-grid';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { DataTable } from '@/components/ui/data-table';
 import { GoogleMap, type MapMarker } from '@/components/ui/google-map';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StatCard } from '@/components/ui/stat-card';
+import { toast } from '@/components/ui/toast';
 import { ViewToggle } from '@/components/ui/view-toggle';
 import { CustomerLink } from '@/features/customers/components/customer-link';
 import { findCustomerByName } from '@/features/customers/data/customers';
@@ -332,13 +334,12 @@ export function LocationsView() {
                                 </Button>
                             }
                         />
-                        <Button
-                            size="sm"
-                            variant="ghost"
-                            aria-label={`Delete ${row.original.name}`}
-                            onClick={async (e) => {
-                                e.stopPropagation();
-                                if (window.confirm(`Delete "${row.original.name}"?`)) {
+                        <ConfirmDialog
+                            title={`Delete "${row.original.name}"?`}
+                            description="This location and its delivery points will be permanently removed."
+                            confirmLabel="Delete"
+                            onConfirm={async () => {
+                                try {
                                     if (row.original.customerId) {
                                         await removeCustomerLocation(
                                             row.original.customerId,
@@ -348,12 +349,22 @@ export function LocationsView() {
                                         await locationsService.delete(row.original.id);
                                         refreshFacilities();
                                     }
+                                    toast.success(`Location "${row.original.name}" deleted`);
+                                } catch {
+                                    toast.error('Failed to delete location');
                                 }
                             }}
-                            className="text-(--text-secondary) hover:text-danger"
-                        >
-                            <Trash2 size={13} />
-                        </Button>
+                            trigger={
+                                <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    aria-label={`Delete ${row.original.name}`}
+                                    className="text-(--text-secondary) hover:text-danger"
+                                >
+                                    <Trash2 size={13} />
+                                </Button>
+                            }
+                        />
                     </div>
                 ),
             },
@@ -626,23 +637,33 @@ export function LocationsView() {
                                                     </Button>
                                                 }
                                             />
-                                            <Button
-                                                size="sm"
-                                                variant="ghost"
-                                                onClick={async () => {
-                                                    if (window.confirm(`Delete location "${item.name}"?`)) {
+                                            <ConfirmDialog
+                                                title={`Delete location "${item.name}"?`}
+                                                description="This location and its delivery points will be permanently removed."
+                                                confirmLabel="Delete"
+                                                onConfirm={async () => {
+                                                    try {
                                                         if (item.customerId) {
                                                             await removeCustomerLocation(item.customerId, item.id);
                                                         } else {
                                                             await locationsService.delete(item.id);
                                                             refreshFacilities();
                                                         }
+                                                        toast.success(`Location "${item.name}" deleted`);
+                                                    } catch {
+                                                        toast.error('Failed to delete location');
                                                     }
                                                 }}
-                                                className="text-(--text-secondary) hover:text-danger"
-                                            >
-                                                <Trash2 size={12} />
-                                            </Button>
+                                                trigger={
+                                                    <Button
+                                                        size="sm"
+                                                        variant="ghost"
+                                                        className="text-(--text-secondary) hover:text-danger"
+                                                    >
+                                                        <Trash2 size={12} />
+                                                    </Button>
+                                                }
+                                            />
                                         </div>
                                     </Card>
                                 );

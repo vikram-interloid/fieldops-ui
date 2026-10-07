@@ -17,6 +17,7 @@ import {
 import { FormField } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { toast } from '@/components/ui/toast';
 import { useCustomersStore } from '@/store/customers-store';
 import { locationsService } from '@/services/locations.service';
 
@@ -130,9 +131,12 @@ export function EditLocationDrawer({
             }
 
             onSuccess?.();
+            toast.success(isEditing ? `Location "${form.name.trim()}" updated` : `Location "${form.name.trim()}" created`);
             setOpen(false);
         } catch (err) {
-            setError((err as Error).message || 'Failed to save location details.');
+            const msg = (err as Error).message || 'Failed to save location details.';
+            setError(msg);
+            toast.error(msg);
         } finally {
             setSaving(false);
         }

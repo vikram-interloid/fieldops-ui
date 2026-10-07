@@ -29,6 +29,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { toast } from '@/components/ui/toast';
 import { useAssetsStore } from '@/store/assets-store';
 
 import {
@@ -134,11 +135,13 @@ export function EditAssetDrawer({
             });
 
             onSuccess?.();
+            toast.success(`Asset "${asset.name}" updated`);
             setOpen(false);
         } catch (err) {
-            setError(
-                err instanceof Error ? err.message : 'Failed to update asset',
-            );
+            const message =
+                err instanceof Error ? err.message : 'Failed to update asset';
+            setError(message);
+            toast.error(message);
         } finally {
             setSaving(false);
         }

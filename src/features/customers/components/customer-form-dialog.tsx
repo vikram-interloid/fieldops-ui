@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/dialog';
 import { FormField, FormSection, FormSelect } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { toast } from '@/components/ui/toast';
 import { computeChanges } from '@/lib/diff';
 import { useCustomersStore } from '@/store/customers-store';
 
@@ -110,6 +111,7 @@ export function CustomerFormDialog({
     const onSubmit = (values: CustomerFormInput) => {
         if (!isEdit) {
             add(values);
+            toast.success(`Customer "${values.name}" added successfully`);
             setOpen(false);
             return;
         }
@@ -123,7 +125,10 @@ export function CustomerFormDialog({
     };
 
     const confirmUpdate = () => {
-        if (customer && pending) update(customer.id, pending);
+        if (customer && pending) {
+            update(customer.id, pending);
+            toast.success(`Customer "${customer.name}" updated successfully`);
+        }
         setOpen(false);
     };
 

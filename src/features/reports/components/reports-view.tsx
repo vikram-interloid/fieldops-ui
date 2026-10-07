@@ -5,6 +5,7 @@ import { Bookmark, FileStack, History } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { toast } from '@/components/ui/toast';
 import { useReportsStore } from '@/store/reports-store';
 
 import {
@@ -65,6 +66,7 @@ export function ReportsView() {
         (id: string) => {
             removeReport(id);
             if (editingId === id) stopEditing();
+            toast.success('Report removed from saved reports');
         },
         [editingId, removeReport, stopEditing],
     );
@@ -85,13 +87,15 @@ export function ReportsView() {
             );
 
             if (!result.ok) {
+                const warnMsg =
+                    result.reason === 'empty'
+                        ? 'Nothing to export — no rows match the current filters.'
+                        : 'Your browser blocked the print window. Allow pop-ups for this site and try again.';
                 flash({
                     kind: 'warn',
-                    text:
-                        result.reason === 'empty'
-                            ? 'Nothing to export — no rows match the current filters.'
-                            : 'Your browser blocked the print window. Allow pop-ups for this site and try again.',
+                    text: warnMsg,
                 });
+                toast.warning(warnMsg);
                 return;
             }
 
@@ -104,10 +108,12 @@ export function ReportsView() {
                 runAt: new Date().toISOString(),
             });
 
+            const successMsg = `${config.name} exported — ${rows.length} row${rows.length === 1 ? '' : 's'}.`;
             flash({
                 kind: 'ok',
-                text: `${config.name} exported — ${rows.length} row${rows.length === 1 ? '' : 's'}.`,
+                text: successMsg,
             });
+            toast.success(successMsg);
         },
         [flash, recordRun],
     );
@@ -116,12 +122,14 @@ export function ReportsView() {
         (next: ReportConfig) => {
             const isUpdate = saved.some((r) => r.id === next.id);
             saveReport(next);
+            const msg = isUpdate
+                ? `Updated "${next.name}" in saved reports.`
+                : `Saved "${next.name}" to your reports.`;
             flash({
                 kind: 'ok',
-                text: isUpdate
-                    ? `Updated “${next.name}”.`
-                    : `Saved “${next.name}”.`,
+                text: msg,
             });
+            toast.success(msg);
         },
         [flash, saveReport, saved],
     );

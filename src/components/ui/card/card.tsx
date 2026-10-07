@@ -37,7 +37,7 @@ rounded-lg
 border
 border-(--border)
 p-[var(--surface-padding)]
-transition-[background-color,border-color,box-shadow,transform]
+transition-[background-color,border-color,box-shadow]
 duration-200
 ease-[cubic-bezier(0.22,1,0.36,1)]
 `;
@@ -56,19 +56,19 @@ shadow-none
 `;
 
 const floatingHoverStyles = `
-hover:-translate-y-[2px]
 hover:shadow-[var(--shadow-hover)]
-hover:bg-[color-mix(in_srgb,var(--surface)_97%,transparent)]
+hover:border-[var(--border-primary)]
 `;
 
 const borderedHoverStyles = `
-hover:border-[color-mix(in_srgb,var(--primary)_30%,var(--border))]
+hover:shadow-[var(--shadow-hover)]
+hover:border-[var(--border-primary)]
 `;
 
 export function Card({
     children,
     className,
-    hover = false,
+    hover = true,
     variant,
     ...props
 }: CardProps) {

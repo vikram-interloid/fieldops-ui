@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useInventoryStore } from '@/store/inventory-store';
 
+import { toast } from '@/components/ui/toast';
 import type { Part } from '../data/inventory';
 import { EditPartDrawer } from './edit-part-drawer';
 
@@ -43,13 +44,19 @@ export function PartRowActions({ part }: { part: Part }) {
                         Edit
                     </DropdownMenuItem>
                     <DropdownMenuItem
-                        onSelect={() => adjustQuantity(part.id, 1)}
+                        onSelect={() => {
+                            adjustQuantity(part.id, 1);
+                            toast.success(`Stocked in 1 unit of ${part.name}`);
+                        }}
                     >
                         <Plus size={16} />
                         Stock In (+1)
                     </DropdownMenuItem>
                     <DropdownMenuItem
-                        onSelect={() => adjustQuantity(part.id, -1)}
+                        onSelect={() => {
+                            adjustQuantity(part.id, -1);
+                            toast.success(`Stocked out 1 unit of ${part.name}`);
+                        }}
                     >
                         <Minus size={16} />
                         Stock Out (−1)
@@ -58,7 +65,10 @@ export function PartRowActions({ part }: { part: Part }) {
                     <ConfirmDialog
                         title={`Delete ${part.name}?`}
                         description="This part will be permanently removed from inventory."
-                        onConfirm={() => remove(part.id)}
+                        onConfirm={() => {
+                            remove(part.id);
+                            toast.success(`Part "${part.name}" removed from inventory`);
+                        }}
                         trigger={
                             <DropdownMenuItem
                                 onSelect={(e) => e.preventDefault()}

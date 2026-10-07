@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/dialog';
 import { FormField, FormSelect } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { toast } from '@/components/ui/toast';
 import { useOrgUsersStore } from '@/store/org-users-store';
 
 const schema = z.object({
@@ -94,11 +95,13 @@ export function AddUserDialog({ trigger }: { trigger: ReactNode }) {
                 role: values.role || undefined,
                 isOrgAdmin: values.isOrgAdmin === 'yes',
             });
+            toast.success(`User ${values.firstName} ${values.lastName} added successfully`);
             setOpen(false);
         } catch (e) {
-            setSubmitError(
-                e instanceof Error ? e.message : 'Could not add the user.',
-            );
+            const msg =
+                e instanceof Error ? e.message : 'Could not add the user.';
+            setSubmitError(msg);
+            toast.error(msg);
         } finally {
             setSubmitting(false);
         }

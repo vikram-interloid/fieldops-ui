@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useAssetsStore } from '@/store/assets-store';
 
+import { toast } from '@/components/ui/toast';
 import type { Asset } from '../data/assets';
 import { AssetDetailDialog } from './asset-detail-dialog';
 import { EditAssetDrawer } from './edit-asset-drawer';
@@ -51,7 +52,10 @@ export function AssetRowActions({ asset }: { asset: Asset }) {
                     <ConfirmDialog
                         title={`Delete ${asset.name}?`}
                         description="This asset will be permanently removed."
-                        onConfirm={() => remove(asset.id)}
+                        onConfirm={() => {
+                            remove(asset.id);
+                            toast.success(`Asset "${asset.name}" deleted`);
+                        }}
                         trigger={
                             <DropdownMenuItem
                                 onSelect={(e) => e.preventDefault()}

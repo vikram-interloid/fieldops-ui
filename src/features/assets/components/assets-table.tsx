@@ -21,6 +21,7 @@ import {
 } from '../data/assets';
 import { AssetDetailDialog } from './asset-detail-dialog';
 import { AssetFormDialog } from './asset-form-dialog';
+import { AssetImage } from './asset-image';
 import { AssetRowActions } from './asset-row-actions';
 
 const statusVariant: Record<AssetStatus, BadgeVariant> = {
@@ -47,6 +48,32 @@ export function AssetsTable() {
 
     const columns = useMemo<ColumnDef<Asset>[]>(
         () => [
+            {
+                id: 'image',
+                header: 'image',
+                enableSorting: false,
+                size: 56,
+                meta: {
+                    columnLabel: 'Image',
+                },
+                cell: ({ row }) => (
+                    <AssetDetailDialog
+                        asset={row.original}
+                        trigger={
+                            <button
+                                type="button"
+                                className="group relative flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-(--border-subtle) bg-(--surface-muted) shadow-2xs transition-transform hover:scale-105"
+                                title={`View ${row.original.name}`}
+                            >
+                                <AssetImage
+                                    asset={row.original}
+                                    className="h-full w-full object-cover"
+                                />
+                            </button>
+                        }
+                    />
+                ),
+            },
             {
                 accessorKey: 'name',
                 header: 'name',

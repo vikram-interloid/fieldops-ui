@@ -51,7 +51,14 @@ const TABLE_VIEWS: SavedView[] = GRID_VIEWS.map((v) =>
           },
 );
 
+import { UserAvatar } from '@/components/ui/user-avatar';
 import { ViewToggle } from '@/components/ui/view-toggle';
+
+const statusDot: Record<TechnicianStatus, string> = {
+    Available: 'var(--success)',
+    'On Job': 'var(--warning)',
+    'Off Duty': 'var(--text-secondary)',
+};
 
 export function TechniciansView() {
     const mounted = useMounted();
@@ -81,6 +88,30 @@ export function TechniciansView() {
 
     const columns = useMemo<ColumnDef<Technician>[]>(
         () => [
+            {
+                id: 'profile',
+                header: 'profile',
+                size: 56,
+                enableSorting: false,
+                cell: ({ row }) => (
+                    <div className="relative inline-flex shrink-0">
+                        <UserAvatar
+                            name={row.original.name}
+                            src={row.original.avatarUrl}
+                            size={34}
+                            className="rounded-full shadow-2xs ring-1 ring-(--border-subtle)"
+                        />
+                        <span
+                            className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-1.5 ring-surface"
+                            style={{
+                                backgroundColor:
+                                    statusDot[row.original.status] ??
+                                    'var(--text-secondary)',
+                            }}
+                        />
+                    </div>
+                ),
+            },
             {
                 accessorKey: 'name',
                 header: 'name',

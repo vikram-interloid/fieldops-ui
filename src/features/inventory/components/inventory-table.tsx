@@ -171,8 +171,10 @@ export function InventoryTable() {
                 canManage ? (
                     <PartFormDialog
                         trigger={
-                            <Button size="sm">
-                                <Plus size={15} />
+                            <Button 
+                            size="sm"
+                            leftIcon={<Plus size={15} />}
+                            >
                                 New Part
                             </Button>
                         }

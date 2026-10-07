@@ -63,7 +63,7 @@ export function LoginForm({ onSwitch }: { readonly onSwitch?: () => void }) {
                 </p>
             </div>
 
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
                 {loginMutation.error && (
                     <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_40%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-4 py-3 text-sm text-danger">
                         {loginMutation.error?.message}

@@ -19,6 +19,7 @@ import {
 import { ChangesReview } from '@/components/ui/changes-review';
 import { FormField, FormSection, FormSelect } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { toast } from '@/components/ui/toast';
 import { computeChanges } from '@/lib/diff';
 import { useTechniciansStore } from '@/store/technicians-store';
 
@@ -124,6 +125,7 @@ export function TechnicianFormDialog({
     const onSubmit = (values: TechnicianFormInput) => {
         if (!isEdit) {
             add(toPayload(values));
+            toast.success(`Technician "${values.name}" added successfully`);
             setOpen(false);
             return;
         }
@@ -137,7 +139,10 @@ export function TechnicianFormDialog({
     };
 
     const confirmUpdate = () => {
-        if (technician && pending) update(technician.id, toPayload(pending));
+        if (technician && pending) {
+            update(technician.id, toPayload(pending));
+            toast.success(`Technician "${technician.name}" updated successfully`);
+        }
         setOpen(false);
     };
 

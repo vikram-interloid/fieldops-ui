@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useCustomersStore } from '@/store/customers-store';
 
+import { toast } from '@/components/ui/toast';
 import type { Customer } from '../data/customers';
 import { EditCustomerDrawer } from './edit-customer-drawer';
 
@@ -53,7 +54,10 @@ export function CustomerRowActions({ customer }: { customer: Customer }) {
                     <ConfirmDialog
                         title={`Delete ${customer.name}?`}
                         description="This customer account will be permanently removed."
-                        onConfirm={() => remove(customer.id)}
+                        onConfirm={() => {
+                            remove(customer.id);
+                            toast.success(`Customer "${customer.name}" deleted`);
+                        }}
                         trigger={
                             <DropdownMenuItem
                                 onSelect={(e) => e.preventDefault()}

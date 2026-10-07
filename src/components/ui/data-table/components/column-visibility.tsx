@@ -28,8 +28,11 @@ function columnLabel(column: {
     const meta = column.columnDef.meta?.columnLabel;
     if (meta) return meta;
     const header = column.columnDef.header;
-    if (typeof header === 'string' && header.trim()) return header;
-    return column.id;
+    const raw = typeof header === 'string' && header.trim() ? header : column.id;
+    return raw
+        .replace(/_/g, ' ')
+        .replace(/([a-z])([A-Z])/g, '$1 $2')
+        .replace(/\b([a-z])/g, (char) => char.toUpperCase());
 }
 
 /** Strips redundant table prefix (e.g. "Customer City" -> "City") when shown under table group */
@@ -46,16 +49,36 @@ function cleanFieldLabel<T>(column: Column<T, unknown>, tableLabel: string): str
 function ColumnToggle<T>({
     column,
     label,
+    disableHide = false,
 }: {
     column: Column<T, unknown>;
     label?: string;
+    disableHide?: boolean;
 }) {
     const visible = column.getIsVisible();
+    const isDisabled = visible && disableHide;
+
     return (
         <button
             type="button"
-            onClick={() => column.toggleVisibility(!visible)}
-            className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-xs font-medium text-(--text-primary) transition-colors hover:bg-(--surface-hover)"
+            disabled={isDisabled}
+            onClick={() => {
+                if (isDisabled) return;
+                column.toggleVisibility(!visible);
+            }}
+            title={
+                isDisabled
+                    ? 'At least one column must remain visible'
+                    : visible
+                      ? `Hide ${label ?? columnLabel(column)}`
+                      : `Show ${label ?? columnLabel(column)}`
+            }
+            className={cn(
+                'flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-xs font-medium transition-colors',
+                isDisabled
+                    ? 'cursor-not-allowed opacity-60 text-(--text-muted)'
+                    : 'text-(--text-primary) hover:bg-(--surface-hover)',
+            )}
         >
             <span
                 className={cn(
@@ -68,6 +91,11 @@ function ColumnToggle<T>({
                 {visible && <Check size={11} strokeWidth={2.5} />}
             </span>
             <span className="truncate">{label ?? columnLabel(column)}</span>
+            {isDisabled && (
+                <span className="ml-auto text-[10px] font-normal text-(--text-muted)">
+                    Required
+                </span>
+            )}
         </button>
     );
 }
@@ -82,12 +110,14 @@ function TableAccordion<T>({
     icon: Icon = TableProperties,
     defaultOpen,
     isRelation = false,
+    isHideDisabled,
 }: {
     tableName: string;
     columns: Column<T, unknown>[];
     icon?: LucideIcon;
     defaultOpen?: boolean;
     isRelation?: boolean;
+    isHideDisabled?: (col: Column<T, unknown>) => boolean;
 }) {
     const hasActiveField = columns.some((col) => col.getIsVisible());
     const [isOpen, setIsOpen] = useState(defaultOpen ?? hasActiveField);
@@ -164,6 +194,7 @@ function TableAccordion<T>({
                             <ColumnToggle
                                 key={column.id}
                                 column={column}
+                                disableHide={isHideDisabled?.(column)}
                                 label={
                                     isRelation
                                         ? cleanFieldLabel(column, tableName)
@@ -196,6 +227,18 @@ export function ColumnVisibility<T>({
 
     const base = hideable.filter((c) => !c.columnDef.meta?.relation);
     const relations = hideable.filter((c) => c.columnDef.meta?.relation);
+
+    const totalVisibleCount = hideable.filter((c) => c.getIsVisible()).length;
+    const baseVisibleCount = base.filter((c) => c.getIsVisible()).length;
+
+    // A visible column cannot be deselected if it's the last visible column in the table,
+    // or if it's the last visible base column in the main table.
+    const isHideDisabled = (col: Column<T, unknown>) => {
+        if (!col.getIsVisible()) return false;
+        if (totalVisibleCount <= 1) return true;
+        if (!col.columnDef.meta?.relation && baseVisibleCount <= 1) return true;
+        return false;
+    };
 
     const baseTableName = recordLabel
         ? recordLabel
@@ -244,6 +287,7 @@ export function ColumnVisibility<T>({
                             defaultOpen={true}
                             icon={Columns3}
                             isRelation={false}
+                            isHideDisabled={isHideDisabled}
                         />
                     )}
 
@@ -260,6 +304,7 @@ export function ColumnVisibility<T>({
                                     columns={groupColumns}
                                     icon={TableProperties}
                                     isRelation={true}
+                                    isHideDisabled={isHideDisabled}
                                 />
                             ))}
                         </>

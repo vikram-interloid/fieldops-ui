@@ -12,6 +12,7 @@ import { VerificationBanner } from '@/features/verification/components/verificat
 import { AppHeader } from '../app-header/app-header';
 import { AppSidebar } from '../app-sidebar';
 import { PageTransition } from './page-transition';
+import { Toaster } from '@/components/ui/toast';
 
 type AppLayoutProps = Readonly<{
     children: ReactNode;
@@ -52,6 +53,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                     </main>
                 </div>
             </div>
+            <Toaster />
         </div>
     );
 }

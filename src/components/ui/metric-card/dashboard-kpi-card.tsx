@@ -35,25 +35,25 @@ const variantStyles = {
     default: {
         accent: 'from-[var(--primary)] to-cyan-400',
         iconBg: 'bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary ring-1 ring-[color-mix(in_srgb,var(--primary)_25%,transparent)]',
-        glow: 'group-hover:shadow-[0_8px_20px_-6px_rgba(0,151,151,0.25)]',
+        glow: 'hover:shadow-[0_8px_16px_-4px_rgba(0,151,151,0.2),0_24px_48px_-8px_rgba(0,151,151,0.38)]',
         chartColor: 'var(--primary)',
     },
     success: {
         accent: 'from-emerald-500 to-teal-400',
         iconBg: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/25',
-        glow: 'group-hover:shadow-[0_8px_20px_-6px_rgba(16,185,129,0.25)]',
+        glow: 'hover:shadow-[0_8px_16px_-4px_rgba(16,185,129,0.2),0_24px_48px_-8px_rgba(16,185,129,0.38)]',
         chartColor: '#10b981',
     },
     warning: {
         accent: 'from-amber-500 to-orange-400',
         iconBg: 'bg-amber-500/12 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/25',
-        glow: 'group-hover:shadow-[0_8px_20px_-6px_rgba(245,158,11,0.25)]',
+        glow: 'hover:shadow-[0_8px_16px_-4px_rgba(245,158,11,0.2),0_24px_48px_-8px_rgba(245,158,11,0.38)]',
         chartColor: '#f59e0b',
     },
     danger: {
         accent: 'from-rose-500 to-red-500',
         iconBg: 'bg-rose-500/12 text-rose-600 dark:text-rose-400 ring-1 ring-rose-500/25',
-        glow: 'group-hover:shadow-[0_8px_20px_-6px_rgba(244,63,94,0.25)]',
+        glow: 'hover:shadow-[0_8px_16px_-4px_rgba(244,63,94,0.2),0_24px_48px_-8px_rgba(244,63,94,0.38)]',
         chartColor: '#f43f5e',
     },
 } as const;
@@ -95,8 +95,8 @@ export function DashboardKpiCard({
             hover
             onClick={onClick}
             className={cn(
-                'group relative overflow-hidden p-5 transition-all duration-300 flex flex-col justify-between',
-                'hover:-translate-y-1 hover:border-[var(--border-primary)]',
+                'group relative overflow-hidden p-5 transition-shadow duration-200 flex flex-col justify-between',
+                'hover:border-[var(--border-primary)]',
                 styles.glow,
                 onClick && 'cursor-pointer',
             )}
@@ -149,7 +149,7 @@ export function DashboardKpiCard({
 
                 <div
                     className={cn(
-                        'flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition-all duration-300 group-hover:scale-110 group-hover:rotate-3',
+                        'flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition-colors duration-200',
                         styles.iconBg,
                     )}
                 >

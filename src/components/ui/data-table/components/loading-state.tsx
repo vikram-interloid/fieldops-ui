@@ -30,13 +30,15 @@ export function DataTableLoadingState({
                         return (
                             <td
                                 key={colIndex}
+                                style={{ width: isFirst ? 44 : undefined }}
                                 className={cn(
-                                    'px-4 py-3.5 align-middle',
+                                    isFirst ? 'w-11 min-w-11 max-w-11 px-0 text-center' : 'px-4 py-3.5',
+                                    'align-middle',
                                     verticalLines && 'border-r border-(--border-subtle) dark:border-white/5 last:border-r-0'
                                 )}
                             >
                                 {isFirst ? (
-                                    <Skeleton className="h-5 w-5 rounded-md" />
+                                    <Skeleton className="h-5 w-5 rounded-md mx-auto" />
                                 ) : (
                                     <Skeleton className={cn('h-4 rounded-md', widthClass)} />
                                 )}

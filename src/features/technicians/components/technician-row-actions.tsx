@@ -14,6 +14,7 @@ import {
 import { cn } from '@/lib/cn';
 import { useTechniciansStore } from '@/store/technicians-store';
 
+import { toast } from '@/components/ui/toast';
 import type { Technician } from '../data/technicians';
 import { EditTechnicianDrawer } from './edit-technician-drawer';
 import { TechnicianHistoryDialog } from './technician-history-dialog';
@@ -58,7 +59,10 @@ export function TechnicianRowActions({
                         title={`Remove ${technician.name}?`}
                         description="This technician will be removed from the workforce."
                         confirmLabel="Remove"
-                        onConfirm={() => remove(technician.id)}
+                        onConfirm={() => {
+                            remove(technician.id);
+                            toast.success(`Technician "${technician.name}" removed`);
+                        }}
                         trigger={
                             <DropdownMenuItem
                                 onSelect={(e) => e.preventDefault()}

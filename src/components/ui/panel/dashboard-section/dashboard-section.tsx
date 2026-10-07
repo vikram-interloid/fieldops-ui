@@ -11,9 +11,10 @@ export function DashboardSection({
     actions,
     children,
     className,
+    hover = true,
 }: DashboardSectionProps) {
     return (
-        <Card className={cn('flex h-full flex-col', className)}>
+        <Card hover={hover} className={cn('flex h-full flex-col', className)}>
             <header className="mb-5 flex items-start justify-between gap-4">
                 <div>
                     <h2 className="text-lg font-semibold text-[var(--foreground)]">
