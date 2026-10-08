@@ -7,6 +7,7 @@ type SlaState = {
     policies: SlaPolicy[];
     summary: SlaSummary | null;
     loading: boolean;
+    error?: string;
     fetchPolicies: () => Promise<void>;
     fetchSummary: () => Promise<void>;
     savePolicies: (policies: SlaPolicy[]) => Promise<void>;
@@ -23,15 +24,21 @@ export const useSlaStore = create<SlaState>()((set, get) => ({
     loading: false,
 
     fetchPolicies: async () => {
-        const policies = await slaService.getPolicies();
-        set({ policies });
+        try {
+            const policies = await slaService.getPolicies();
+            set({ policies, error: undefined });
+        } catch (e) {
+            set({ error: (e as Error).message });
+        }
     },
 
     fetchSummary: async () => {
-        set({ loading: true });
+        set({ loading: true, error: undefined });
         try {
             const summary = await slaService.getSummary();
             set({ summary });
+        } catch (e) {
+            set({ error: (e as Error).message });
         } finally {
             set({ loading: false });
         }

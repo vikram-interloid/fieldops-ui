@@ -15,7 +15,6 @@ import { useWorkOrdersStore } from '@/store/work-orders-store';
 import type { WorkOrder } from '@/features/work-orders/data/work-orders';
 
 import { JobCard } from './job-card';
-import { JobsMap } from './jobs-map';
 
 const TABS = ['All', 'Pending', 'In Progress', 'Completed'] as const;
 type Tab = (typeof TABS)[number];
@@ -115,28 +114,19 @@ export function MyJobsView() {
                 })}
             </div>
 
-            <div
-                className="grid gap-6"
-                style={{ gridTemplateColumns: 'minmax(0, 1fr)' }}
-            >
-                <div className="grid gap-6 xl:grid-cols-2">
-                    <div className="space-y-4">
-                        {visible.length === 0 ? (
-                            <Card>
-                                <p className="py-10 text-center text-sm text-(--text-secondary)">
-                                    No jobs in this view.
-                                </p>
-                            </Card>
-                        ) : (
-                            visible.map((job) => (
-                                <JobCard key={job.id} job={job} />
-                            ))
-                        )}
-                    </div>
-
-                    <div className="xl:sticky xl:top-6 xl:self-start">
-                        <JobsMap jobs={myJobs} />
-                    </div>
+            <div>
+                <div className="space-y-4">
+                    {visible.length === 0 ? (
+                        <Card>
+                            <p className="py-10 text-center text-sm text-(--text-secondary)">
+                                No jobs in this view.
+                            </p>
+                        </Card>
+                    ) : (
+                        visible.map((job) => (
+                            <JobCard key={job.id} job={job} />
+                        ))
+                    )}
                 </div>
             </div>
         </div>

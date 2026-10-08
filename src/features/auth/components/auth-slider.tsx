@@ -33,15 +33,15 @@ export function AuthSlider({ initialMode = 'login' }: { readonly initialMode?: M
     };
 
     return (
-        <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-background p-6">
+        <div className="dark relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-[#151718] p-6 text-(--text-primary)">
             <AuthBackdrop />
 
             <div className="relative z-10 w-full max-w-5xl">
-                <div className="relative grid min-h-174 overflow-hidden rounded-2xl border border-white/25 dark:border-white/10 bg-surface/95 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.08),0_24px_64px_-16px_rgba(15,23,42,0.25)] md:grid-cols-2">
+                <div className="relative grid min-h-174 overflow-hidden rounded-2xl bg-[#181a1b]/95 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.36),0_24px_64px_-16px_rgba(0,0,0,0.6)] md:grid-cols-2">
                     {/* Register form — left column */}
                     <div
                         className={cn(
-                            'auth-fields flex flex-col justify-center bg-[color-mix(in_srgb,var(--text-secondary)_5%,var(--surface))] p-8 transition-all duration-500 ease-in-out sm:p-12 md:col-start-1 md:row-start-1',
+                            'auth-fields flex flex-col justify-center bg-[#181a1b] p-8 transition-all duration-500 ease-in-out sm:p-12 md:col-start-1 md:row-start-1',
                             isLogin
                                 ? 'hidden md:flex md:translate-x-4 md:opacity-0 md:delay-0'
                                 : 'md:translate-x-0 md:opacity-100 md:delay-200',
@@ -53,7 +53,7 @@ export function AuthSlider({ initialMode = 'login' }: { readonly initialMode?: M
                     {/* Login form — right column */}
                     <div
                         className={cn(
-                            'auth-fields flex flex-col justify-center bg-[color-mix(in_srgb,var(--text-secondary)_5%,var(--surface))] p-8 transition-all duration-500 ease-in-out sm:p-12 md:col-start-2 md:row-start-1',
+                            'auth-fields flex flex-col justify-center bg-[#181a1b] p-8 transition-all duration-500 ease-in-out sm:p-12 md:col-start-2 md:row-start-1',
                             !isLogin
                                 ? 'hidden md:flex md:-translate-x-4 md:opacity-0 md:delay-0'
                                 : 'md:translate-x-0 md:opacity-100 md:delay-200',
@@ -72,7 +72,7 @@ export function AuthSlider({ initialMode = 'login' }: { readonly initialMode?: M
                         <div className="relative flex items-center gap-2">
                             <div>
                                 <img
-                                    src="/Fieldops_logo.png"
+                                    src="/Fieldops_logo_sm.webp"
                                     alt="FieldOps"
                                     className="h-10 w-10 shrink-0 rounded-4xl bg-white/15 object-contain p-1 ring-1 ring-white/20"
                                 />

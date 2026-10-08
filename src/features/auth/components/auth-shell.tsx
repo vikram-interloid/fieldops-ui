@@ -11,17 +11,17 @@ const highlights = [
 
 export function AuthShell({ children }: { children: ReactNode }) {
     return (
-        <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-background p-6">
+        <div className="dark relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-[#151718] p-6 text-(--text-primary)">
             <AuthBackdrop />
 
             <div className="relative z-10 w-full max-w-5xl">
-                <div className="grid min-h-[696px] overflow-hidden rounded-2xl border border-white/25 dark:border-white/10 bg-surface/95 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.08),0_24px_64px_-16px_rgba(15,23,42,0.25)] md:grid-cols-2">
+                <div className="grid min-h-[696px] overflow-hidden rounded-2xl bg-[#181a1b]/95 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.36),0_24px_64px_-16px_rgba(0,0,0,0.6)] md:grid-cols-2">
                     {/* Brand panel (left) */}
                     <div className="relative hidden flex-col justify-between gap-10 overflow-hidden bg-[var(--sidebar-dark)] p-12 text-white md:flex">
                         <div className="relative flex items-center gap-3">
                             <div>
                                 <img
-                                    src="/Fieldops_logo.png"
+                                    src="/Fieldops_logo_sm.webp"
                                     alt="FieldOps"
                                     className="h-10 w-10 shrink-0 rounded-4xl bg-white/15 object-contain p-1 ring-1 ring-white/20"
                                 />
@@ -53,12 +53,12 @@ export function AuthShell({ children }: { children: ReactNode }) {
                     </div>
 
                     {/* Form panel (right) */}
-                    <div className="auth-fields flex flex-col justify-center bg-[color-mix(in_srgb,var(--text-secondary)_5%,var(--surface))] p-8 sm:p-12">
+                    <div className="auth-fields flex flex-col justify-center bg-[#181a1b] p-8 sm:p-12">
                         {/* compact brand for mobile (left panel is hidden) */}
                         <div className="mb-6 flex items-center gap-2.5 md:hidden">
                             <div className="flex h-9 w-9 items-center justify-center rounded-4xl bg-primary text-white">
                                 <img
-                                    src="/Fieldops_logo.png"
+                                    src="/Fieldops_logo_sm.webp"
                                     alt="FieldOps"
                                     className="h-8 w-8 shrink-0 rounded-4xl bg-white/15 object-contain p-0.5 ring-1 ring-white/20"
                                 />

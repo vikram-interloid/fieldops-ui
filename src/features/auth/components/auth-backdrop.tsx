@@ -266,7 +266,7 @@ export function AuthBackdrop() {
             `}</style>
 
             {/* Ambient radial base tint tracking the primary brand color */}
-            <div className="absolute inset-0 bg-radial-[at_50%_0%] from-[color-mix(in_srgb,var(--primary)_18%,transparent)] via-background to-background" />
+            <div className="absolute inset-0 bg-radial-[at_50%_0%] from-[color-mix(in_srgb,var(--primary)_18%,transparent)] via-[#151718] to-[#151718]" />
 
             {/* =========================================================================
                 IMPROPER FLUID SHAPES (Theme Color with Dark Mix & Gooey Viscosity)
@@ -448,16 +448,7 @@ export function AuthBackdrop() {
                 FROSTED BLUR GLASS LAYER (Transparent)
                 Softens the theme-dark fluid rivers into glowing ambient liquid currents
                ========================================================================= */}
-            <div className="absolute inset-0 backdrop-blur-[76px] bg-background/4 dark:bg-background/35 transition-colors duration-500" />
-
-            {/* Subtle decorative dot grid pattern across the page */}
-            <div
-                className="absolute inset-0 opacity-[0.04] dark:opacity-[0.06]"
-                style={{
-                    backgroundImage: 'radial-gradient(var(--text-primary) 1px, transparent 1px)',
-                    backgroundSize: '32px 32px',
-                }}
-            />
+            <div className="absolute inset-0 backdrop-blur-[76px] bg-[#151718]/35 transition-colors duration-500" />
 
             {/* =========================================================================
                 ILLUSTRATION LAYER (Sharp foreground line drawings on top of blur)

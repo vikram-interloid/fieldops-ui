@@ -45,14 +45,14 @@ export function useBootstrapData(): { booting: boolean } {
 
         void Promise.allSettled(refData).then(() => {
             setBooting(false);
-            void useWorkOrdersStore.getState().fetch();
-            void useCasesStore.getState().fetch();
+            void useWorkOrdersStore.getState().fetch().catch(() => {});
+            void useCasesStore.getState().fetch().catch(() => {});
         });
 
-        void useInventoryStore.getState().fetch();
-        void useNotificationsStore.getState().fetch();
-        void useSlaStore.getState().fetchPolicies();
-        void useOperatorsStore.getState().fetch();
+        void useInventoryStore.getState().fetch().catch(() => {});
+        void useNotificationsStore.getState().fetch().catch(() => {});
+        void useSlaStore.getState().fetchPolicies().catch(() => {});
+        void useOperatorsStore.getState().fetch().catch(() => {});
     }, [token]);
 
     return { booting };

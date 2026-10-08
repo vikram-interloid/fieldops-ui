@@ -44,6 +44,8 @@ export type ProfilePersona = {
   kind: ProfileKind;
   /** Human summary of the account, e.g. "Technician · Operator". */
   accountLabel: string;
+  /** Contextual role title across platform, operator, and customer personas */
+  displayRole: string;
   isOrgAdmin: boolean;
   verificationStatus: 'pending' | 'verified' | 'rejected' | null;
   organizationName?: string;
@@ -61,6 +63,35 @@ const personaLabels: Record<Persona, string> = {
   customer: 'Customer',
   operator: 'Operator',
 };
+
+export function getDetailedRoleTitle(
+  persona: Persona,
+  role: Role,
+  isOrgAdmin: boolean,
+): string {
+  if (persona === 'platform') {
+    if (role === 'admin') return 'Platform Administrator';
+    if (role === 'manager') return 'Platform Manager';
+    return 'Platform Staff';
+  }
+  if (persona === 'operator') {
+    if (isOrgAdmin || role === 'admin') return 'Operator Administrator';
+    if (role === 'dispatcher') return 'Dispatcher';
+    if (role === 'technician') return 'Field Technician';
+    if (role === 'manager') return 'Operations Manager';
+    return 'Operator Staff';
+  }
+  if (persona === 'customer') {
+    if (isOrgAdmin || role === 'admin') return 'Customer Administrator';
+    return 'Service Requester';
+  }
+  if (role === 'dispatcher') return 'Dispatcher';
+  if (role === 'technician') return 'Field Technician';
+  if (role === 'admin') return 'Administrator';
+  if (role === 'manager') return 'Manager';
+  if (role === 'customer') return 'Customer User';
+  return 'User';
+}
 
 function resolveKind(
   persona: Persona,
@@ -87,6 +118,7 @@ export function useProfilePersona(): ProfilePersona {
     const persona = resolvePersona(user?.orgType);
     const isOrgAdmin = Boolean(user?.isOrgAdmin);
     const kind = resolveKind(persona, role, isOrgAdmin);
+    const displayRole = getDetailedRoleTitle(persona, role, isOrgAdmin);
 
     const technician = user?.technicianName
       ? technicians.find((t) => t.name === user.technicianName)
@@ -106,6 +138,7 @@ export function useProfilePersona(): ProfilePersona {
       personaLabel: personaLabels[persona],
       kind,
       accountLabel: parts.join(' · '),
+      displayRole,
       isOrgAdmin,
       verificationStatus: user?.verificationStatus ?? null,
       organizationName: user?.organizationName,

@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { Eye, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -16,11 +15,12 @@ import { useCustomersStore } from '@/store/customers-store';
 
 import { toast } from '@/components/ui/toast';
 import type { Customer } from '../data/customers';
+import { CustomerDetailDialog } from './customer-detail-dialog';
 import { EditCustomerDrawer } from './edit-customer-drawer';
 
 export function CustomerRowActions({ customer }: { customer: Customer }) {
-    const router = useRouter();
     const [editOpen, setEditOpen] = useState(false);
+    const [viewOpen, setViewOpen] = useState(false);
     const remove = useCustomersStore((s) => s.remove);
 
     return (
@@ -40,9 +40,7 @@ export function CustomerRowActions({ customer }: { customer: Customer }) {
                     </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
-                    <DropdownMenuItem
-                        onSelect={() => router.push(`/customers/${customer.id}`)}
-                    >
+                    <DropdownMenuItem onSelect={() => setViewOpen(true)}>
                         <Eye size={16} />
                         View details
                     </DropdownMenuItem>
@@ -75,6 +73,12 @@ export function CustomerRowActions({ customer }: { customer: Customer }) {
                 customer={customer}
                 open={editOpen}
                 onOpenChange={setEditOpen}
+            />
+
+            <CustomerDetailDialog
+                customer={customer}
+                open={viewOpen}
+                onOpenChange={setViewOpen}
             />
         </>
     );

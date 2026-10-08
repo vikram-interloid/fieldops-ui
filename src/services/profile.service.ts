@@ -20,6 +20,8 @@ type ProfileApi = {
     phone?: string | null;
     avatarUrl?: string | null;
     isActive: boolean;
+    isOrgAdmin?: boolean;
+    role?: string | null;
 };
 
 /** Map the API profile row onto the partial the auth store understands. */
@@ -30,10 +32,17 @@ function toAuthUser(p: ProfileApi): Partial<AuthUser> {
         email: p.email,
         phone: p.phone ?? undefined,
         avatarUrl: p.avatarUrl ?? undefined,
+        isOrgAdmin: p.isOrgAdmin,
     };
 }
 
 export const profileService = {
+    /** Fetch latest profile row for the signed-in user from the server. */
+    async get(): Promise<Partial<AuthUser>> {
+        const data = await apiClient.get<ProfileApi>('/users/profile');
+        return toAuthUser(data);
+    },
+
     /** Persist profile changes for the signed-in user and return the fresh row. */
     async update(input: ProfileUpdate): Promise<Partial<AuthUser>> {
         const data = await apiClient.patch<ProfileApi>(

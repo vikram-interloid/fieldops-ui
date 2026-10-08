@@ -4,29 +4,22 @@ import { useState } from 'react';
 import {
     CalendarRange,
     LayoutGrid,
-    MapPin,
     PanelLeft,
     PanelRight,
-    Wand2,
 } from 'lucide-react';
 
 import { PageContainer } from '@/components/layout/page-container';
 import { PageHeader } from '@/components/layout/page-header';
 import { ViewToggle } from '@/components/ui/view-toggle';
 import { DispatchBoard } from '@/features/dispatch/components/dispatch-board';
-import { AutoScheduleView } from '@/features/dispatch/components/auto-schedule-view';
 import { TimelineBoard } from '@/features/dispatch/components/timeline-board';
 import { TechnicianAvailability } from '@/features/dispatch/components/technician-availability';
-import { WorkOrdersMap } from '@/features/work-orders/components/work-orders-map';
-import { useWorkOrdersStore } from '@/store/work-orders-store';
 import { cn } from '@/lib/cn';
 
 export default function DispatchPage() {
     const [availabilityOpen, setAvailabilityOpen] = useState(true);
     const [sidebarSide, setSidebarSide] = useState<'left' | 'right'>('left');
-    const [view, setView] = useState<'board' | 'timeline' | 'map' | 'auto'>('board');
-
-    const items = useWorkOrdersStore((s) => s.items);
+    const [view, setView] = useState<'board' | 'timeline'>('board');
 
     return (
         <PageContainer>
@@ -41,8 +34,6 @@ export default function DispatchPage() {
                             options={[
                                 { value: 'board', label: 'Board', icon: LayoutGrid },
                                 { value: 'timeline', label: 'Timeline', icon: CalendarRange },
-                                { value: 'auto', label: 'Auto-schedule', icon: Wand2 },
-                                { value: 'map', label: 'Map', icon: MapPin },
                             ]}
                         />
                     }
@@ -92,13 +83,6 @@ export default function DispatchPage() {
                     <div className="min-w-0 flex-1">
                         {view === 'board' && <DispatchBoard />}
                         {view === 'timeline' && <TimelineBoard />}
-                        {view === 'auto' && <AutoScheduleView />}
-                        {view === 'map' && (
-                            <WorkOrdersMap
-                                workOrders={items}
-                                className="h-[calc(100vh-10.5rem)] min-h-115"
-                            />
-                        )}
                     </div>
                 </div>
             </div>

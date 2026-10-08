@@ -103,7 +103,7 @@ function ProfileTab() {
             <div className="flex items-center gap-3">
                 <Button onClick={save}>Save Changes</Button>
                 {saved && (
-                    <span className="text-sm text-success">
+                    <span className="text-sm text-primary">
                         Saved!
                     </span>
                 )}
@@ -231,7 +231,7 @@ function OrganizationTab() {
                 <div className="flex items-center gap-3">
                     <Button onClick={save}>Save Changes</Button>
                     {saved && (
-                        <span className="text-sm text-success">
+                        <span className="text-sm text-primary">
                             Saved!
                         </span>
                     )}

@@ -1,6 +1,6 @@
 'use client';
-
-import { useState } from 'react';
+ 
+import { useEffect, useState } from 'react';
 import {
   Briefcase,
   Building2,
@@ -27,6 +27,7 @@ import { cn } from '@/lib/cn';
 import { useMounted } from '@/hooks/use-mounted';
 import { useAuthStore } from '@/store/auth-store';
 import { useThemeStore } from '@/store/theme-store';
+import { profileService } from '@/services/profile.service';
 
 import { useProfilePersona } from '../lib/use-profile-persona';
 import { ChangePhotoDialog } from './change-photo-dialog';
@@ -108,13 +109,49 @@ export function ProfileView() {
     lastName: user?.lastName ?? '',
     email: user?.email ?? '',
     phone: user?.phone ?? '',
-    jobTitle: user?.jobTitle ?? '',
     department: user?.department ?? '',
     location: user?.location ?? '',
     timezone: user?.timezone ?? '',
     bio: user?.bio ?? '',
   });
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  // Sync latest user profile from server on mount
+  useEffect(() => {
+    let active = true;
+    profileService
+      .get()
+      .then((fresh) => {
+        if (active && fresh) {
+          updateUser(fresh);
+        }
+      })
+      .catch((err) => {
+        console.warn('Failed to fetch latest user profile:', err);
+      });
+    return () => {
+      active = false;
+    };
+  }, [updateUser]);
+
+  // Keep form in sync when user store changes (e.g. from photo change or drawer)
+  useEffect(() => {
+    if (user) {
+      setForm((prev) => ({
+        ...prev,
+        firstName: user.firstName ?? prev.firstName,
+        lastName: user.lastName ?? prev.lastName,
+        email: user.email ?? prev.email,
+        phone: user.phone ?? prev.phone,
+        department: user.department ?? prev.department,
+        location: user.location ?? prev.location,
+        timezone: user.timezone ?? prev.timezone,
+        bio: user.bio ?? prev.bio,
+      }));
+    }
+  }, [user]);
 
   const [pw, setPw] = useState({ current: '', next: '', confirm: '' });
   const [pwMessage, setPwMessage] = useState<string | null>(null);
@@ -144,10 +181,39 @@ export function ProfileView() {
   const fullName = `${form.firstName} ${form.lastName}`.trim() || 'Account';
   const orgType = user?.orgType ?? 'platform';
 
-  const save = () => {
-    updateUser(form);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
+  const save = async () => {
+    if (!form.firstName.trim() || !form.lastName.trim()) {
+      setSaveError('First and last name are required.');
+      return;
+    }
+    setSaving(true);
+    setSaveError(null);
+    try {
+      // 1. Call API to update backend profile
+      const updated = await profileService.update({
+        firstName: form.firstName.trim(),
+        lastName: form.lastName.trim(),
+        phone: form.phone.trim() || undefined,
+      });
+
+      // 2. Persist updated fields in Zustand auth store
+      updateUser({
+        ...updated,
+        department: form.department.trim() || undefined,
+        location: form.location.trim() || undefined,
+        timezone: form.timezone.trim() || undefined,
+        bio: form.bio.trim() || undefined,
+      });
+
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2500);
+    } catch (err) {
+      setSaveError(
+        err instanceof Error ? err.message : 'Failed to update profile details.',
+      );
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -186,14 +252,12 @@ export function ProfileView() {
                 <Badge variant="warning">Pending review</Badge>
               )}
             </div>
-            {(form.jobTitle || form.department) && (
-              <p className="mt-1 flex items-center justify-center gap-1.5 text-sm font-medium text-(--text-primary) sm:justify-start">
-                <Briefcase size={14} className="text-primary" />
-                <span className="truncate">
-                  {[form.jobTitle, form.department].filter(Boolean).join(' · ')}
-                </span>
-              </p>
-            )}
+            <p className="mt-1 flex items-center justify-center gap-1.5 text-sm font-medium text-(--text-primary) sm:justify-start">
+              <Briefcase size={14} className="text-primary" />
+              <span className="truncate">
+                {[persona.displayRole, form.department].filter(Boolean).join(' · ')}
+              </span>
+            </p>
             <div className="mt-1 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-(--text-secondary) sm:justify-start">
               <span className="flex items-center gap-1.5">
                 <Mail size={14} />
@@ -297,13 +361,15 @@ export function ProfileView() {
                     }
                   />
                 </FormField>
-                <FormField label="Email" required>
+                <FormField
+                  label="Email"
+                  hint="Email is tied to your login identity and cannot be changed here."
+                >
                   <Input
                     type="email"
                     value={form.email}
-                    onChange={(e) =>
-                      setForm({ ...form, email: e.target.value })
-                    }
+                    disabled
+                    className="cursor-not-allowed opacity-75"
                   />
                 </FormField>
                 <FormField label="Phone">
@@ -314,14 +380,18 @@ export function ProfileView() {
                     }
                   />
                 </FormField>
-                <FormField label="Job Title">
-                  <Input
-                    value={form.jobTitle}
-                    placeholder="e.g. Dispatch Manager"
-                    onChange={(e) =>
-                      setForm({ ...form, jobTitle: e.target.value })
-                    }
-                  />
+                <FormField
+                  label="Role"
+                  hint="Assigned system role and access permission level."
+                >
+                  <div className="relative">
+                    <Input
+                      value={persona.displayRole}
+                      disabled
+                      className="cursor-not-allowed opacity-75 pl-8"
+                    />
+                    <Shield size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-(--text-muted)" />
+                  </div>
                 </FormField>
                 <FormField label="Department">
                   <Input
@@ -361,9 +431,17 @@ export function ProfileView() {
               </FormField>
             </div>
 
+            {saveError && (
+              <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_40%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] p-3 text-xs text-danger">
+                {saveError}
+              </div>
+            )}
+
             <div className="flex items-center gap-3">
-              <Button onClick={save}>Save Changes</Button>
-              {saved && <span className="text-sm text-success">Saved!</span>}
+              <Button onClick={save} loading={saving} disabled={saving}>
+                Save Changes
+              </Button>
+              {saved && <span className="text-sm font-medium text-primary">Saved!</span>}
             </div>
           </SectionCard>
 

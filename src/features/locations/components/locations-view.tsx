@@ -20,7 +20,6 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { DataTable } from '@/components/ui/data-table';
-import { GoogleMap, type MapMarker } from '@/components/ui/google-map';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StatCard } from '@/components/ui/stat-card';
 import { toast } from '@/components/ui/toast';
@@ -35,10 +34,6 @@ import { useCustomersStore } from '@/store/customers-store';
 import { useWorkOrdersStore } from '@/store/work-orders-store';
 import { EditDeliveryLocationDrawer } from '@/features/delivery-locations/components/edit-delivery-location-drawer';
 import { EditLocationDrawer } from './edit-location-drawer';
-
-function escapeHtml(value: string): string {
-    return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
 
 const TYPE_LABEL: Record<string, string> = {
     hq: 'Headquarters',
@@ -86,7 +81,7 @@ export function LocationsView() {
     const [facilitiesLoading, setFacilitiesLoading] = useState(true);
 
     const [selectedFilter, setSelectedFilter] = useState<string>('all');
-    const [view, setView] = useState<'table' | 'map' | 'cards'>('table');
+    const [view, setView] = useState<'table' | 'cards'>('table');
     const [cardSearch, setCardSearch] = useState('');
 
     const refreshFacilities = () => {
@@ -160,33 +155,6 @@ export function LocationsView() {
 
         return list;
     }, [facilities, scopedCustomers, workOrders, isCustomerTenant, selectedFilter]);
-
-    // Map markers
-    const mapMarkers = useMemo<MapMarker[]>(() => {
-        const markers: MapMarker[] = [];
-        for (const item of locationItems) {
-            if (typeof item.lat !== 'number' || typeof item.lng !== 'number') continue;
-            const isFacility = item.type !== 'customer_site';
-            markers.push({
-                id: `loc-${item.id}`,
-                lat: item.lat,
-                lng: item.lng,
-                title: item.name,
-                color: isFacility ? '#0f766e' : '#0369a1',
-                infoHtml: `
-                    <div style="font-family:system-ui,sans-serif;min-width:200px">
-                        <div style="font-weight:600;font-size:14px;margin-bottom:2px">${escapeHtml(item.name)}</div>
-                        <div style="font-size:12px;color:#0369a1;margin-bottom:4px">
-                            ${escapeHtml(item.typeLabel)}${item.customerName ? ` · ${escapeHtml(item.customerName)}` : ''}
-                        </div>
-                        <div style="font-size:12px;color:#555">${escapeHtml([item.address, item.city].filter(Boolean).join(', '))}</div>
-                        ${item.deliveryPoints.length > 0 ? `<div style="font-size:11px;margin-top:4px;color:#888">${item.deliveryPoints.length} delivery point(s)</div>` : ''}
-                    </div>
-                `,
-            });
-        }
-        return markers;
-    }, [locationItems]);
 
     // KPI Metrics
     const totalLocations = locationItems.length;
@@ -378,7 +346,6 @@ export function LocationsView() {
             onChange={setView}
             options={[
                 { value: 'table', label: 'Table', icon: Table2 },
-                { value: 'map', label: 'Map', icon: MapPin },
                 { value: 'cards', label: 'Cards', icon: LayoutGrid },
             ]}
         />
@@ -478,26 +445,6 @@ export function LocationsView() {
                     ]}
                     emptyMessage="No locations found."
                 />
-            ) : view === 'map' ? (
-                <div className="space-y-4">
-                    {/* Map toolbar */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-(--border) bg-surface px-3 py-2.5 shadow-xs">
-                        <div className="flex flex-wrap items-center gap-2">
-                            {newButton}
-                            {organizationSelector}
-                            <span className="text-xs text-(--text-secondary)">
-                                Showing {mapMarkers.length} mapped facilities &amp; sites
-                            </span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            {layoutToggle}
-                        </div>
-                    </div>
-
-                    <Card className="p-0 overflow-hidden border border-(--border)">
-                        <GoogleMap markers={mapMarkers} className="min-h-125 h-full" />
-                    </Card>
-                </div>
             ) : (
                 <div className="space-y-4">
                     {/* Cards view toolbar */}

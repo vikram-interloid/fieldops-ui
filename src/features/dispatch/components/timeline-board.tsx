@@ -26,23 +26,15 @@ import type {
 
 import {
     buildTimeline,
-    type SlaRiskTier,
     type TimelineSegment,
 } from '../lib/scheduling';
 
-/** Solid block fill per priority with subtle border. */
+/** Solid block fill per priority without harsh borders. */
 const priorityFill: Record<WorkOrderPriority, string> = {
-    Low: 'bg-[color-mix(in_srgb,var(--text-secondary)_25%,var(--surface))] border border-(--border-subtle) text-(--text-primary)',
-    Medium: 'bg-[color-mix(in_srgb,var(--primary)_22%,var(--surface))] border border-primary/30 text-(--text-primary)',
-    High: 'bg-[color-mix(in_srgb,var(--warning)_30%,var(--surface))] border border-warning/40 text-(--text-primary)',
-    Critical: 'bg-[color-mix(in_srgb,var(--danger)_35%,var(--surface))] border border-danger/50 text-(--text-primary)',
-};
-
-/** Ring highlight for at-risk / breached SLA. */
-const slaRing: Partial<Record<SlaRiskTier, string>> = {
-    breached: 'ring-2 ring-[var(--danger)]',
-    critical: 'ring-2 ring-[var(--danger)]',
-    atRisk: 'ring-1 ring-[var(--warning)]',
+    Low: 'bg-[color-mix(in_srgb,var(--text-secondary)_25%,var(--surface))] text-(--text-primary)',
+    Medium: 'bg-[color-mix(in_srgb,var(--primary)_22%,var(--surface))] text-(--text-primary)',
+    High: 'bg-[color-mix(in_srgb,var(--warning)_30%,var(--surface))] text-(--text-primary)',
+    Critical: 'bg-[color-mix(in_srgb,var(--danger)_35%,var(--surface))] text-(--text-primary)',
 };
 
 function hourLabel(h: number): string {
@@ -185,9 +177,8 @@ export function TimelineBoard() {
                                             setOverTech(null);
                                         }}
                                         className={cn(
-                                            'flex shrink-0 cursor-grab items-center gap-2 rounded-lg border px-3 py-1.5 text-xs shadow-xs transition-all active:cursor-grabbing hover:shadow-sm',
+                                            'flex shrink-0 cursor-grab items-center gap-2 rounded-lg border border-(--border-subtle) px-3 py-1.5 text-xs shadow-xs transition-all active:cursor-grabbing hover:shadow-sm',
                                             priorityFill[order.priority],
-                                            slaRing[sla.tier],
                                             draggingId === order.id && 'opacity-40',
                                         )}
                                         title={`${order.customer} · ${order.priority} · SLA ${sla.label}`}
@@ -415,40 +406,41 @@ export function TimelineBoard() {
                                     {lane.segments.map((seg) => (
                                         <div
                                             key={seg.order.id}
-                                            draggable
-                                            onDragStart={(e) =>
-                                                startDrag(e, seg.order)
-                                            }
-                                            onDragEnd={() => {
-                                                setDraggingId(null);
-                                                setOverTech(null);
-                                            }}
                                             style={segmentStyle(seg)}
-                                            title={`${seg.order.workOrderNo} · ${seg.order.customer} · ${seg.durationH}h · SLA ${seg.sla.label}`}
-                                            className={cn(
-                                                'absolute top-1.5 bottom-1.5 flex cursor-grab items-center justify-between gap-1 overflow-hidden rounded-md px-2 text-[11px] font-medium shadow-xs transition-all hover:shadow-sm active:cursor-grabbing',
-                                                priorityFill[seg.order.priority],
-                                                slaRing[seg.sla.tier],
-                                                seg.overflow &&
-                                                    'border-r-2 border-dashed border-danger',
-                                                draggingId === seg.order.id &&
-                                                    'opacity-40',
-                                            )}
+                                            className="pointer-events-none absolute inset-y-0 p-1.5"
                                         >
-                                            <div className="flex items-center gap-1 min-w-0 overflow-hidden">
-                                                <OrgAvatar
-                                                    name={seg.order.customer}
-                                                    logoUrl={getCustomerLogo(seg.order.customer)}
-                                                    size={16}
-                                                    className="rounded-xs shrink-0"
-                                                />
-                                                <span className="truncate font-semibold">
-                                                    {seg.order.workOrderNo}
+                                            <div
+                                                draggable
+                                                onDragStart={(e) =>
+                                                    startDrag(e, seg.order)
+                                                }
+                                                onDragEnd={() => {
+                                                    setDraggingId(null);
+                                                    setOverTech(null);
+                                                }}
+                                                title={`${seg.order.workOrderNo} · ${seg.order.customer} · ${seg.durationH}h · SLA ${seg.sla.label}`}
+                                                className={cn(
+                                                    'pointer-events-auto flex h-full w-full min-w-0 cursor-grab items-center justify-between gap-1 overflow-hidden rounded-md px-2 text-[11px] font-medium shadow-xs transition-all hover:shadow-sm active:cursor-grabbing',
+                                                    priorityFill[seg.order.priority],
+                                                    draggingId === seg.order.id &&
+                                                        'opacity-40',
+                                                )}
+                                            >
+                                                <div className="flex items-center gap-1 min-w-0 overflow-hidden">
+                                                    <OrgAvatar
+                                                        name={seg.order.customer}
+                                                        logoUrl={getCustomerLogo(seg.order.customer)}
+                                                        size={16}
+                                                        className="rounded-xs shrink-0"
+                                                    />
+                                                    <span className="truncate font-semibold">
+                                                        {seg.order.workOrderNo}
+                                                    </span>
+                                                </div>
+                                                <span className="shrink-0 text-[10px] opacity-75">
+                                                    {seg.durationH}h
                                                 </span>
                                             </div>
-                                            <span className="shrink-0 text-[10px] opacity-75">
-                                                {seg.durationH}h
-                                            </span>
                                         </div>
                                     ))}
 

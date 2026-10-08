@@ -3,13 +3,11 @@
 import { ExternalLink, MapPin } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { GoogleMap, type MapMarker } from '@/components/ui/google-map';
 
 import type { WorkOrder } from '../data/work-orders';
 import {
     directionsUrl,
     formatSiteAddress,
-    siteCoordinates,
 } from '../lib/work-order-location';
 
 /**
@@ -17,22 +15,9 @@ import {
  * the service point, and a directions link.
  */
 export function WorkOrderLocationPanel({ order }: Readonly<{ order: WorkOrder }>) {
-    const coords = siteCoordinates(order);
     const address = formatSiteAddress(order.site);
     const directions = directionsUrl(order);
     const siteName = order.site?.name ?? order.location;
-
-    const markers: MapMarker[] = coords
-        ? [
-              {
-                  id: order.id,
-                  lat: coords.lat,
-                  lng: coords.lng,
-                  title: siteName ?? order.workOrderNo,
-                  color: '#0f766e',
-              },
-          ]
-        : [];
 
     return (
         <div className="space-y-3">
@@ -52,15 +37,6 @@ export function WorkOrderLocationPanel({ order }: Readonly<{ order: WorkOrder }>
                     )}
                 </div>
             </div>
-
-            {coords ? (
-                <GoogleMap markers={markers} className="min-h-[220px]" />
-            ) : (
-                <p className="rounded-xl border border-(--border) p-4 text-sm text-(--text-secondary)">
-                    This work order’s site has no coordinates, so it can’t be
-                    shown on a map.
-                </p>
-            )}
 
             {directions && (
                 <Button

@@ -248,12 +248,6 @@ export const PLATFORM_STAFF_GROUPS: NavGroup[] = [
                 icon: Users,
                 children: [USERS_NAV, ROLES_PERMISSIONS],
             },
-            {
-                label: 'System & Config',
-                href: '/notifications',
-                icon: Settings,
-                children: [NOTIFICATIONS, ORGANIZATION, INTEGRATIONS, AUDIT_LOGS],
-            },
         ],
     },
 ];
@@ -318,7 +312,7 @@ export const CUSTOMER_GROUPS: NavGroup[] = [
                 label: 'Administration',
                 href: '/users',
                 icon: Settings,
-                children: [USERS_NAV, NOTIFICATIONS, ORGANIZATION],
+                children: [USERS_NAV, ORGANIZATION],
             },
         ],
     },
@@ -426,7 +420,7 @@ export const OPERATOR_GROUPS: NavGroup[] = [
                 label: 'Administration',
                 href: '/users',
                 icon: Settings,
-                children: [USERS_NAV, NOTIFICATIONS, ORGANIZATION],
+                children: [USERS_NAV, ORGANIZATION],
             },
         ],
     },
@@ -523,27 +517,92 @@ export const TECHNICIAN_GROUPS: NavGroup[] = [
             },
         ],
     },
-    {
-        id: 'administration',
-        label: 'Account',
-        items: [
-            {
-                label: 'Account',
-                href: '/notifications',
-                icon: Settings,
-                children: [NOTIFICATIONS],
-            },
-        ],
-    },
 ];
+
+/**
+ * Routes that are planned for future expansion / currently placeholder pages.
+ * These are hidden from the navigation sidebar until implemented.
+ */
+export const FUTURE_ROUTES = new Set<string>([
+    '/skills-certifications',
+    '/service-areas',
+    '/parts',
+    '/warehouses',
+    '/stock-transfers',
+    '/service-requests',
+    '/preventive-maintenance',
+    '/slas',
+    '/contracts',
+    '/quotes',
+    '/invoices',
+    '/payments',
+    '/roles-permissions',
+    '/organization',
+    '/integrations',
+    '/audit-logs',
+    '/notifications',
+]);
+
+export function isFutureRoute(href: string): boolean {
+    return FUTURE_ROUTES.has(href);
+}
+
+/**
+ * Strips future/unimplemented routes and any empty parent items or groups from navigation.
+ */
+export function filterActiveNavGroups(groups: NavGroup[]): NavGroup[] {
+    return groups
+        .map((group) => {
+            const activeItems = group.items
+                .map((item) => {
+                    const activeChildren = item.children?.filter(
+                        (sub) => !isFutureRoute(sub.href),
+                    );
+
+                    // If the item itself is a future route and has no active children, omit it
+                    if (
+                        isFutureRoute(item.href) &&
+                        (!activeChildren || activeChildren.length === 0)
+                    ) {
+                        return null;
+                    }
+
+                    // If the item had children originally, but all were filtered out, omit it
+                    if (
+                        item.children &&
+                        item.children.length > 0 &&
+                        (!activeChildren || activeChildren.length === 0)
+                    ) {
+                        return null;
+                    }
+
+                    return {
+                        ...item,
+                        ...(activeChildren !== undefined
+                            ? { children: activeChildren }
+                            : {}),
+                    };
+                })
+                .filter((item): item is NavItem => item !== null);
+
+            return {
+                ...group,
+                items: activeItems,
+            };
+        })
+        .filter((group) => group.items.length > 0);
+}
 
 export function navGroupsForRole(role: Role, orgType?: string): NavGroup[] {
     const persona = resolvePersona(orgType);
-    if (persona === 'customer') return CUSTOMER_GROUPS;
-    if (persona === 'operator') return OPERATOR_GROUPS;
-    if (role === 'technician') return TECHNICIAN_GROUPS;
-    if (role === 'dispatcher') return DISPATCHER_GROUPS;
-    return PLATFORM_STAFF_GROUPS;
+    let groups: NavGroup[];
+    if (persona === 'customer') groups = CUSTOMER_GROUPS;
+    else if (persona === 'operator') groups = OPERATOR_GROUPS;
+    else if (role === 'technician') groups = TECHNICIAN_GROUPS;
+    else if (role === 'dispatcher') groups = DISPATCHER_GROUPS;
+    else groups = PLATFORM_STAFF_GROUPS;
+
+    return filterActiveNavGroups(groups);
 }
 
 /** Flatten groups into flat NavItem list with guaranteed unique href for backwards compatibility and access lists */
@@ -584,9 +643,10 @@ const extraRoutesByPersona: Record<Persona, string[]> = {
         '/my-jobs',
         '/my-cases',
         '/available-cases',
+        ...Array.from(FUTURE_ROUTES),
     ],
-    customer: ['/settings', '/profile'],
-    operator: ['/settings', '/profile'],
+    customer: ['/settings', '/profile', ...Array.from(FUTURE_ROUTES)],
+    operator: ['/settings', '/profile', ...Array.from(FUTURE_ROUTES)],
 };
 
 function getAllHrefsFromGroups(groups: NavGroup[]): string[] {
@@ -622,7 +682,7 @@ export const navigation: NavItem[] = (() => {
     const list: NavItem[] = [];
     const seen = new Set<string>();
 
-    for (const group of allGroups) {
+    for (const group of filterActiveNavGroups(allGroups)) {
         for (const item of group.items) {
             if (item.href && !seen.has(item.href)) {
                 seen.add(item.href);

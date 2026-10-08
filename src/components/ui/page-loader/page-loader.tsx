@@ -154,7 +154,7 @@ export function PageLoader({
                     {/* Brand mark node */}
                     <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl border border-[color-mix(in_srgb,var(--text-primary)_10%,transparent)] bg-[color-mix(in_srgb,var(--surface)_90%,var(--background))] shadow-[inset_0_1px_1px_rgba(255,255,255,0.25),0_4px_12px_rgba(0,0,0,0.06)]">
                         <img
-                            src="/Fieldops_logo.png"
+                            src="/Fieldops_logo_sm.webp"
                             alt=""
                             aria-hidden
                             className="loader-logo-breathe h-8 w-8 rounded-full object-contain p-0.5"

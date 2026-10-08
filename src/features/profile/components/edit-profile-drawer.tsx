@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { Mail, Phone, User as UserIcon } from 'lucide-react';
+import { Mail, Phone, Shield, User as UserIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
     Drawer,
@@ -19,6 +19,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuthStore } from '@/store/auth-store';
 import { profileService } from '@/services/profile.service';
+import { useProfilePersona } from '../lib/use-profile-persona';
 
 type EditProfileDrawerProps = Readonly<{
     trigger?: ReactNode;
@@ -43,6 +44,7 @@ export function EditProfileDrawer({
 
     const user = useAuthStore((s) => s.user);
     const updateUser = useAuthStore((s) => s.updateUser);
+    const persona = useProfilePersona();
 
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -50,7 +52,6 @@ export function EditProfileDrawer({
         firstName: user?.firstName ?? '',
         lastName: user?.lastName ?? '',
         phone: user?.phone ?? '',
-        jobTitle: user?.jobTitle ?? '',
         department: user?.department ?? '',
         location: user?.location ?? '',
         bio: user?.bio ?? '',
@@ -71,7 +72,6 @@ export function EditProfileDrawer({
             // 2. Update local state & store
             updateUser({
                 ...updated,
-                jobTitle: form.jobTitle.trim() || undefined,
                 department: form.department.trim() || undefined,
                 location: form.location.trim() || undefined,
                 bio: form.bio.trim() || undefined,
@@ -178,15 +178,15 @@ export function EditProfileDrawer({
                                 Role & Work
                             </h4>
                             <div className="grid gap-3 sm:grid-cols-2">
-                                <FormField label="Job Title">
-                                    <Input
-                                        value={form.jobTitle}
-                                        onChange={(e) =>
-                                            setForm({ ...form, jobTitle: e.target.value })
-                                        }
-                                        disabled={saving}
-                                        placeholder="e.g. Facilities Lead"
-                                    />
+                                <FormField label="Role" hint="Assigned system role">
+                                    <div className="relative">
+                                        <Input
+                                            value={persona.displayRole}
+                                            disabled
+                                            className="cursor-not-allowed opacity-75 pl-8"
+                                        />
+                                        <Shield size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-(--text-muted)" />
+                                    </div>
                                 </FormField>
                                 <FormField label="Department">
                                     <Input
