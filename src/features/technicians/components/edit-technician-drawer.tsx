@@ -3,16 +3,10 @@
 import { useState, type ReactNode } from 'react';
 import {
     Briefcase,
-    Building2,
-    CheckCircle2,
     Mail,
-    MapPin,
     Phone,
-    ShieldCheck,
-    Star,
     Tag,
     User,
-    Wrench,
 } from 'lucide-react';
 
 import { Badge, type BadgeVariant } from '@/components/ui/badge';
@@ -193,7 +187,7 @@ export function EditTechnicianDrawer({
                         <div className="rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-3.5">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <span className="text-xs font-semibold uppercase tracking-wider text-(--text-secondary)">
-                                    ID: {technician.id}
+                                    Employee ID: {technician.employeeId || technician.id}
                                 </span>
                                 <Badge variant={statusVariant[technician.status]}>
                                     {technician.status}

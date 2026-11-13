@@ -76,15 +76,15 @@ function SectionCard({
   className?: string;
 }>) {
   return (
-    <Card className={className}>
-      <div className="space-y-5">
+    <Card className={cn('p-5 sm:p-6', className)}>
+      <div className="space-y-4">
         <div>
-          <h3 className="flex items-center gap-2 text-lg font-semibold text-(--text-primary)">
-            <Icon size={18} className="text-primary]" />
+          <h3 className="flex items-center gap-2 text-base sm:text-lg font-semibold text-(--text-primary)">
+            <Icon size={18} className="text-primary" />
             {title}
           </h3>
           {description && (
-            <p className="text-sm text-(--text-secondary)">{description}</p>
+            <p className="mt-0.5 text-xs sm:text-sm text-(--text-secondary)">{description}</p>
           )}
         </div>
         {children}
@@ -217,16 +217,15 @@ export function ProfileView() {
   };
 
   return (
-    // Percentage width so the page breathes with the viewport instead of
-    // snapping at a fixed pixel cap.
-    <div className="mx-auto w-[96%] space-y-5">
+    // Max-width container keeps the profile page proportional and focused
+    <div className="mx-auto w-full max-w-7xl space-y-5">
       {/* ── Top banner: identity summary ─────────────────────────── */}
       <Card className="overflow-hidden p-0">
         <div className="h-20 bg-[linear-gradient(120deg,color-mix(in_srgb,var(--primary)_28%,transparent),color-mix(in_srgb,var(--primary)_8%,transparent))]" />
         <div className="flex flex-col gap-4 px-6 pb-6 sm:flex-row sm:items-end">
           <ChangePhotoDialog fullName={fullName}>
             <button
-              className="group relative -mt-12 shrink-0 self-center sm:self-auto"
+              className="group relative -mt-12 shrink-0 self-center sm:self-auto cursor-pointer"
               aria-label="Change profile photo"
             >
               <span className="block rounded-full border-4 border-surface shadow-sm">
@@ -310,12 +309,10 @@ export function ProfileView() {
         </div>
       </Card>
 
-      {/* ── Two columns: role context rail + editable settings ─────
-          Grid columns stretch to the tallest, and the last card in each
-          column grows to fill — so both columns end on the same line. */}
-      <div className="grid gap-5 lg:grid-cols-[34%_minmax(0,1fr)]">
-        {/* Left rail — read-only context. */}
-        <div className="flex min-w-0 flex-col gap-5">
+      {/* ── Two columns: Context & preferences rail + Editable forms ───── */}
+      <div className="grid gap-5 lg:grid-cols-12 items-start">
+        {/* Left rail — Read-only context + compact Appearance */}
+        <div className="flex min-w-0 flex-col gap-5 lg:col-span-5 lg:order-1">
           <SectionCard
             icon={Briefcase}
             title={WORK_SECTION[persona.kind].title}
@@ -325,26 +322,56 @@ export function ProfileView() {
           </SectionCard>
 
           <SectionCard
-            className="flex-1"
             icon={Shield}
             title="Role & access"
             description="What this account is allowed to do."
           >
             <ProfileAccessCard persona={persona} />
           </SectionCard>
+
+          <SectionCard
+            icon={Palette}
+            title="Appearance"
+            description="Customize how FieldOps looks for you."
+          >
+            <div className="grid grid-cols-2 gap-3">
+              {themeOptions.map((opt) => {
+                const active = theme === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setTheme(opt.value)}
+                    className={cn(
+                      'flex items-center justify-center gap-2.5 rounded-xl border py-2.5 px-3.5 text-sm font-medium transition-all cursor-pointer',
+                      active
+                        ? 'border-primary bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-primary shadow-xs font-semibold'
+                        : 'border-(--border) text-(--text-secondary) hover:border-primary/50 hover:text-(--text-primary)'
+                    )}
+                  >
+                    <opt.icon
+                      size={16}
+                      className={
+                        active ? 'text-primary' : 'text-(--text-secondary)'
+                      }
+                    />
+                    <span>{opt.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </SectionCard>
         </div>
 
-        {/* Right column — everything editable. */}
-        <div className="flex min-w-0 flex-col gap-5">
+        {/* Right column — Editable personal information & Security */}
+        <div className="flex min-w-0 flex-col gap-5 lg:col-span-7 lg:order-2">
           <SectionCard
             icon={UserIcon}
             title="Personal information"
             description="Update your name and contact details."
           >
-            {/* Shaded container + surface-toned fields — the app-wide
-                        treatment from .form-fields in globals.css. */}
-            <div className="form-fields space-y-4 rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_5%,var(--surface))] p-5">
-              <div className="grid gap-4 sm:grid-cols-2">
+            <div className="form-fields space-y-3.5 rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_5%,var(--surface))] p-4 sm:p-5">
+              <div className="grid gap-3.5 sm:grid-cols-2">
                 <FormField label="First Name" required>
                   <Input
                     value={form.firstName}
@@ -361,10 +388,7 @@ export function ProfileView() {
                     }
                   />
                 </FormField>
-                <FormField
-                  label="Email"
-                  hint="Email is tied to your login identity and cannot be changed here."
-                >
+                <FormField label="Email" hint="Read-only">
                   <Input
                     type="email"
                     value={form.email}
@@ -375,22 +399,23 @@ export function ProfileView() {
                 <FormField label="Phone">
                   <Input
                     value={form.phone}
+                    placeholder="e.g. +1 (555) 012-3456"
                     onChange={(e) =>
                       setForm({ ...form, phone: e.target.value })
                     }
                   />
                 </FormField>
-                <FormField
-                  label="Role"
-                  hint="Assigned system role and access permission level."
-                >
+                <FormField label="Role" hint="Read-only">
                   <div className="relative">
                     <Input
                       value={persona.displayRole}
                       disabled
                       className="cursor-not-allowed opacity-75 pl-8"
                     />
-                    <Shield size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-(--text-muted)" />
+                    <Shield
+                      size={14}
+                      className="absolute left-2.5 top-1/2 -translate-y-1/2 text-(--text-muted)"
+                    />
                   </div>
                 </FormField>
                 <FormField label="Department">
@@ -423,7 +448,7 @@ export function ProfileView() {
               </div>
               <FormField label="About">
                 <Textarea
-                  rows={3}
+                  rows={2}
                   value={form.bio}
                   placeholder="A short bio about yourself and your role."
                   onChange={(e) => setForm({ ...form, bio: e.target.value })}
@@ -441,96 +466,67 @@ export function ProfileView() {
               <Button onClick={save} loading={saving} disabled={saving}>
                 Save Changes
               </Button>
-              {saved && <span className="text-sm font-medium text-primary">Saved!</span>}
+              {saved && (
+                <span className="text-sm font-medium text-primary">Saved!</span>
+              )}
             </div>
           </SectionCard>
 
-          {/* Appearance + Security share a row and stretch to equal height;
-              the row itself grows to the bottom of the column. */}
-          <div className="grid flex-1 gap-5 xl:grid-cols-2">
-            <SectionCard
-              className="h-full"
-              icon={Palette}
-              title="Appearance"
-              description="Customize how FieldOps looks for you."
-            >
-              <div className="grid grid-cols-2 gap-4">
-                {themeOptions.map((opt) => {
-                  const active = theme === opt.value;
-                  return (
-                    <button
-                      key={opt.value}
-                      onClick={() => setTheme(opt.value)}
-                      className={cn(
-                        'flex flex-col items-center gap-3 rounded-xl border p-6 transition-all',
-                        active
-                          ? 'border-primary bg-[color-mix(in_srgb,var(--primary)_8%,transparent)]'
-                          : 'border-(--border) hover:border-primary'
-                      )}
-                    >
-                      <opt.icon
-                        size={24}
-                        className={
-                          active ? 'text-primary' : 'text-(--text-secondary)'
-                        }
-                      />
-                      <span className="text-sm font-medium text-(--text-primary)">
-                        {opt.label}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </SectionCard>
-
-            <SectionCard
-              className="h-full"
-              icon={Lock}
-              title="Security"
-              description="Update your password."
-            >
-              {/* Single column — three password fields side by side would be
-                  too narrow now that this card shares a row. */}
-              <div className="form-fields grid gap-4 rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_5%,var(--surface))] p-5">
+          <SectionCard
+            icon={Lock}
+            title="Security"
+            description="Update your password."
+          >
+            <div className="form-fields space-y-3.5 rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_5%,var(--surface))] p-4 sm:p-5">
+              <div className="grid gap-3.5 sm:grid-cols-3">
                 <FormField label="Current Password" required>
                   <Input
                     type="password"
+                    placeholder="••••••••"
                     value={pw.current}
-                    onChange={(e) => setPw({ ...pw, current: e.target.value })}
+                    onChange={(e) =>
+                      setPw({ ...pw, current: e.target.value })
+                    }
                   />
                 </FormField>
                 <FormField label="New Password" required>
                   <Input
                     type="password"
+                    placeholder="Min. 8 characters"
                     value={pw.next}
-                    onChange={(e) => setPw({ ...pw, next: e.target.value })}
+                    onChange={(e) =>
+                      setPw({ ...pw, next: e.target.value })
+                    }
                   />
                 </FormField>
                 <FormField label="Confirm New Password" required>
                   <Input
                     type="password"
+                    placeholder="Re-enter password"
                     value={pw.confirm}
-                    onChange={(e) => setPw({ ...pw, confirm: e.target.value })}
+                    onChange={(e) =>
+                      setPw({ ...pw, confirm: e.target.value })
+                    }
                   />
                 </FormField>
               </div>
-              <div className="flex items-center gap-3">
-                <Button onClick={submitPassword}>Update Password</Button>
-                {pwMessage && (
-                  <span
-                    className={cn(
-                      'text-sm',
-                      pwMessage.includes('success')
-                        ? 'text-success'
-                        : 'text-danger'
-                    )}
-                  >
-                    {pwMessage}
-                  </span>
-                )}
-              </div>
-            </SectionCard>
-          </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button onClick={submitPassword}>Update Password</Button>
+              {pwMessage && (
+                <span
+                  className={cn(
+                    'text-sm font-medium',
+                    pwMessage.includes('successfully')
+                      ? 'text-success'
+                      : 'text-danger'
+                  )}
+                >
+                  {pwMessage}
+                </span>
+              )}
+            </div>
+          </SectionCard>
         </div>
       </div>
     </div>

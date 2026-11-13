@@ -16,9 +16,9 @@ export function AppHeader() {
     return (
         <header
             className="
-                flex h-14 shrink-0 items-center justify-between gap-2.5
-                border-b border-(--border-subtle) bg-surface
-                px-3.5 sm:h-16 sm:gap-4 sm:border-b-0 sm:px-6
+                relative z-20 flex h-14 shrink-0 items-center justify-between gap-2.5
+                border-b border-(--border) bg-surface shadow-sm
+                px-3.5 sm:h-16 sm:gap-4 sm:px-6
             "
         >
             <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
@@ -41,7 +41,7 @@ export function AppHeader() {
 
                 <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                     <img
-                        src="/Fieldops_logo.png"
+                        src="/Fieldops_logo_sm.webp"
                         alt="FieldOps"
                         className="h-7 w-7 shrink-0 rounded-lg bg-primary/10 object-contain p-0.5 lg:hidden"
                     />

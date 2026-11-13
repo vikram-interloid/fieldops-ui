@@ -17,12 +17,13 @@ import {
 import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
+    Drawer,
+    DrawerBody,
+    DrawerContent,
+    DrawerHeader,
+    DrawerTitle,
+    DrawerTrigger,
+} from '@/components/ui/drawer';
 import { OrgAvatar } from '@/components/ui/org-avatar';
 import { useAssetsStore } from '@/store/assets-store';
 import { useWorkOrdersStore } from '@/store/work-orders-store';
@@ -138,16 +139,16 @@ export function CustomerDetailDialog({
 
     return (
         <>
-            <Dialog open={open} onOpenChange={setOpen}>
-                {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-                <DialogContent className="max-w-3xl max-h-[88vh] overflow-y-auto">
-                    <DialogHeader>
-                        <DialogTitle className="sr-only">
+            <Drawer open={open} onOpenChange={setOpen}>
+                {trigger && <DrawerTrigger asChild>{trigger}</DrawerTrigger>}
+                <DrawerContent className="max-w-2xl sm:max-w-3xl">
+                    <DrawerHeader>
+                        <DrawerTitle className="sr-only">
                             {customer.name} Details
-                        </DialogTitle>
-                    </DialogHeader>
+                        </DrawerTitle>
+                    </DrawerHeader>
 
-                    <div className="space-y-6">
+                    <DrawerBody className="space-y-6">
                         {/* Header Profile Section */}
                         <div className="rounded-xl border border-(--border-subtle) bg-(--surface-muted) p-5">
                             <div className="flex flex-wrap items-start justify-between gap-4">
@@ -462,9 +463,9 @@ export function CustomerDetailDialog({
                                 </div>
                             )}
                         </div>
-                    </div>
-                </DialogContent>
-            </Dialog>
+                    </DrawerBody>
+                </DrawerContent>
+            </Drawer>
 
             <EditCustomerDrawer
                 customer={customer}

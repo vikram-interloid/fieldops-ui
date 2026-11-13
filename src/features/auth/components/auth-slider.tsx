@@ -43,9 +43,11 @@ export function AuthSlider({ initialMode = 'login' }: { readonly initialMode?: M
                         className={cn(
                             'auth-fields flex flex-col justify-center bg-[#181a1b] p-8 transition-all duration-500 ease-in-out sm:p-12 md:col-start-1 md:row-start-1',
                             isLogin
-                                ? 'hidden md:flex md:translate-x-4 md:opacity-0 md:delay-0'
-                                : 'md:translate-x-0 md:opacity-100 md:delay-200',
+                                ? 'hidden md:flex md:translate-x-4 md:opacity-0 md:pointer-events-none md:select-none md:delay-0'
+                                : 'md:translate-x-0 md:opacity-100 md:pointer-events-auto md:delay-200',
                         )}
+                        inert={isLogin ? true : undefined}
+                        aria-hidden={isLogin}
                     >
                         <RegisterForm onSwitch={() => switchTo('login')} />
                     </div>
@@ -55,9 +57,11 @@ export function AuthSlider({ initialMode = 'login' }: { readonly initialMode?: M
                         className={cn(
                             'auth-fields flex flex-col justify-center bg-[#181a1b] p-8 transition-all duration-500 ease-in-out sm:p-12 md:col-start-2 md:row-start-1',
                             !isLogin
-                                ? 'hidden md:flex md:-translate-x-4 md:opacity-0 md:delay-0'
-                                : 'md:translate-x-0 md:opacity-100 md:delay-200',
+                                ? 'hidden md:flex md:-translate-x-4 md:opacity-0 md:pointer-events-none md:select-none md:delay-0'
+                                : 'md:translate-x-0 md:opacity-100 md:pointer-events-auto md:delay-200',
                         )}
+                        inert={!isLogin ? true : undefined}
+                        aria-hidden={!isLogin}
                     >
                         <LoginForm onSwitch={() => switchTo('register')} />
                     </div>
@@ -65,7 +69,7 @@ export function AuthSlider({ initialMode = 'login' }: { readonly initialMode?: M
                     {/* Sliding brand panel — covers the inactive form */}
                     <div
                         className={cn(
-                            'pointer-events-none absolute inset-y-0 left-0 z-10 hidden w-1/2 flex-col justify-between gap-10 overflow-hidden bg-(--sidebar-dark) p-12 text-white transition-transform duration-700 ease-in-out md:flex',
+                            'absolute inset-y-0 left-0 z-10 hidden w-1/2 flex-col justify-between gap-10 overflow-hidden bg-(--sidebar-dark) p-12 text-white transition-transform duration-700 ease-in-out md:flex',
                             isLogin ? 'translate-x-0' : 'translate-x-full',
                         )}
                     >

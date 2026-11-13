@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { Column, FilterFn, RowData } from '@tanstack/react-table';
 import { Check, Filter, X } from 'lucide-react';
 
@@ -306,20 +306,41 @@ const TEXT_OPS: { value: TextFilterValue['op']; label: string }[] = [
 ];
 
 function TextControl<T>({ column }: Readonly<{ column: Column<T, unknown> }>) {
-    const current = (column.getFilterValue() as TextFilterValue) ?? {
-        op: 'contains',
-        value: '',
+    const filterValue = column.getFilterValue() as TextFilterValue | undefined;
+    const [op, setOp] = useState<TextFilterValue['op']>(filterValue?.op ?? 'contains');
+    const [value, setValue] = useState(filterValue?.value ?? '');
+
+    useEffect(() => {
+        if (filterValue) {
+            setOp(filterValue.op);
+            setValue(filterValue.value);
+        } else {
+            setValue('');
+        }
+    }, [filterValue]);
+
+    const handleOpChange = (newOp: TextFilterValue['op']) => {
+        setOp(newOp);
+        if (value.trim()) {
+            column.setFilterValue({ op: newOp, value });
+        }
     };
-    const update = (patch: Partial<TextFilterValue>) => {
-        const next = { ...current, ...patch };
-        column.setFilterValue(next.value ? next : undefined);
+
+    const handleValueChange = (newValue: string) => {
+        setValue(newValue);
+        if (newValue.trim()) {
+            column.setFilterValue({ op, value: newValue });
+        } else {
+            column.setFilterValue(undefined);
+        }
     };
+
     return (
         <div className="space-y-2">
             <Select
-                value={current.op}
-                onValueChange={(op) =>
-                    update({ op: op as TextFilterValue['op'] })
+                value={op}
+                onValueChange={(newOp) =>
+                    handleOpChange(newOp as TextFilterValue['op'])
                 }
             >
                 <SelectTrigger className="h-8.5 w-full text-xs">
@@ -335,8 +356,8 @@ function TextControl<T>({ column }: Readonly<{ column: Column<T, unknown> }>) {
             </Select>
             <Input
                 autoFocus
-                value={current.value}
-                onChange={(e) => update({ value: e.target.value })}
+                value={value}
+                onChange={(e) => handleValueChange(e.target.value)}
                 placeholder="Search value..."
                 className="h-8.5 text-xs"
             />
@@ -354,21 +375,61 @@ const NUMBER_OPS: { value: NumberFilterValue['op']; label: string }[] = [
 ];
 
 function NumberControl<T>({ column }: Readonly<{ column: Column<T, unknown> }>) {
-    const current = (column.getFilterValue() as NumberFilterValue) ?? {
-        op: '=',
-        value: '',
-    };
-    const update = (patch: Partial<NumberFilterValue>) => {
-        const next = { ...current, ...patch };
-        column.setFilterValue(next.value === '' ? undefined : next);
-    };
+    const filterValue = column.getFilterValue() as NumberFilterValue | undefined;
+    const [op, setOp] = useState<NumberFilterValue['op']>(filterValue?.op ?? '=');
+    const [value, setValue] = useState<number | ''>(filterValue?.value ?? '');
+    const [value2, setValue2] = useState<number | ''>(filterValue?.value2 ?? '');
+
+    useEffect(() => {
+        if (filterValue) {
+            setOp(filterValue.op);
+            setValue(filterValue.value);
+            setValue2(filterValue.value2 ?? '');
+        } else {
+            setValue('');
+            setValue2('');
+        }
+    }, [filterValue]);
+
     const num = (s: string): number | '' => (s === '' ? '' : Number(s));
+
+    const applyFilter = (
+        nextOp: NumberFilterValue['op'],
+        nextVal: number | '',
+        nextVal2?: number | ''
+    ) => {
+        if (nextVal !== '' && nextVal != null && !Number.isNaN(nextVal)) {
+            column.setFilterValue({
+                op: nextOp,
+                value: nextVal,
+                ...(nextOp === 'between' ? { value2: nextVal2 } : {}),
+            });
+        } else {
+            column.setFilterValue(undefined);
+        }
+    };
+
+    const handleOpChange = (newOp: NumberFilterValue['op']) => {
+        setOp(newOp);
+        applyFilter(newOp, value, value2);
+    };
+
+    const handleValueChange = (newVal: number | '') => {
+        setValue(newVal);
+        applyFilter(op, newVal, value2);
+    };
+
+    const handleValue2Change = (newVal2: number | '') => {
+        setValue2(newVal2);
+        applyFilter(op, value, newVal2);
+    };
+
     return (
         <div className="space-y-2">
             <Select
-                value={current.op}
-                onValueChange={(op) =>
-                    update({ op: op as NumberFilterValue['op'] })
+                value={op}
+                onValueChange={(newOp) =>
+                    handleOpChange(newOp as NumberFilterValue['op'])
                 }
             >
                 <SelectTrigger className="h-8.5 w-full text-xs">
@@ -385,18 +446,16 @@ function NumberControl<T>({ column }: Readonly<{ column: Column<T, unknown> }>) 
             <div className="flex items-center gap-2">
                 <Input
                     type="number"
-                    value={current.value}
-                    onChange={(e) => update({ value: num(e.target.value) })}
-                    placeholder={current.op === 'between' ? 'Min' : 'Value'}
+                    value={value}
+                    onChange={(e) => handleValueChange(num(e.target.value))}
+                    placeholder={op === 'between' ? 'Min' : 'Value'}
                     className="h-8.5 text-xs"
                 />
-                {current.op === 'between' && (
+                {op === 'between' && (
                     <Input
                         type="number"
-                        value={current.value2 ?? ''}
-                        onChange={(e) =>
-                            update({ value2: num(e.target.value) })
-                        }
+                        value={value2}
+                        onChange={(e) => handleValue2Change(num(e.target.value))}
                         placeholder="Max"
                         className="h-8.5 text-xs"
                     />

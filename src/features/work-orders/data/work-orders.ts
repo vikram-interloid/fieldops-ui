@@ -46,8 +46,10 @@ export type WorkOrder = {
     id: string;
     workOrderNo: string
     customer: string;
+    customerId?: string;
     priority: WorkOrderPriority;
     technician: string;
+    technicianId?: string;
     status: WorkOrderStatus;
     due: string;
     serviceType?: ServiceType;
@@ -82,10 +84,12 @@ export type WorkOrder = {
 
 export const workOrderFormSchema = z.object({
     customer: z.string().min(2, 'Customer name is required'),
+    customerId: z.string().optional().or(z.literal('')),
     serviceType: z.enum(SERVICE_TYPES),
     priority: z.enum(WORK_ORDER_PRIORITIES),
     status: z.enum(WORK_ORDER_STATUSES),
-    technician: z.string().min(2, 'Assign a technician'),
+    technician: z.string().min(1, 'Assign a technician'),
+    technicianId: z.string().optional().or(z.literal('')),
     location: z.string().min(3, 'Service location is required'),
     contactName: z.string().optional().or(z.literal('')),
     contactPhone: z.string().optional().or(z.literal('')),

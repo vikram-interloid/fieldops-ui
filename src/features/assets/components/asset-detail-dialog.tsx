@@ -5,12 +5,13 @@ import { Building2, MapPin, Navigation } from 'lucide-react';
 
 import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
+    Drawer,
+    DrawerBody,
+    DrawerContent,
+    DrawerHeader,
+    DrawerTitle,
+    DrawerTrigger,
+} from '@/components/ui/drawer';
 import { findCustomerByName } from '@/features/customers/data/customers';
 import {
     priorityVariant,
@@ -81,14 +82,14 @@ export function AssetDetailDialog({
     );
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
-            {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-            <DialogContent className="max-w-2xl max-h-[88vh] overflow-y-auto">
-                <DialogHeader>
-                    <DialogTitle>{asset.name}</DialogTitle>
-                </DialogHeader>
+        <Drawer open={open} onOpenChange={setOpen}>
+            {trigger && <DrawerTrigger asChild>{trigger}</DrawerTrigger>}
+            <DrawerContent className="max-w-xl sm:max-w-2xl">
+                <DrawerHeader>
+                    <DrawerTitle>{asset.name}</DrawerTitle>
+                </DrawerHeader>
 
-                <div className="space-y-6">
+                <DrawerBody className="space-y-6">
                     {/* Photo */}
                     <div className="relative flex h-52 items-end overflow-hidden rounded-xl p-5 text-white">
                         <AssetImage
@@ -229,7 +230,7 @@ export function AssetDetailDialog({
                                         className="flex items-center justify-between rounded-lg border border-(--border) px-3 py-2 text-sm"
                                     >
                                         <span className="font-medium text-(--text-primary)">
-                                            {wo.id}
+                                            {wo.workOrderNo || wo.id}
                                         </span>
                                         <div className="flex items-center gap-2">
                                             <Badge
@@ -262,8 +263,8 @@ export function AssetDetailDialog({
                             defaultType="manual"
                         />
                     </div>
-                </div>
-            </DialogContent>
-        </Dialog>
+                </DrawerBody>
+            </DrawerContent>
+        </Drawer>
     );
 }

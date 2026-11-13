@@ -15,10 +15,10 @@ import { DashboardKpiGrid } from './dashboard-kpi-grid/dashboard-kpi-grid';
 export function ChartWithLegendSkeleton({
     legendRows = 5,
     height = 220,
-}: {
+}: Readonly<{
     legendRows?: number;
     height?: number;
-}) {
+}>) {
     return (
         <div className="grid grid-cols-[380px_1fr] items-center gap-6">
             <div className="flex items-center justify-center" style={{ height }}>
@@ -55,7 +55,7 @@ export function ChartWithLegendSkeleton({
 }
 
 /** Plain chart body with no legend, e.g. Work Order Status, Priority Breakdown. */
-export function ChartSkeleton({ height = 260 }: { height?: number }) {
+export function ChartSkeleton({ height = 260 }: Readonly<{ height?: number }>) {
     return (
         <div
             className="flex items-center justify-center"
@@ -70,7 +70,7 @@ export function ChartSkeleton({ height = 260 }: { height?: number }) {
 }
 
 /** Stacked rows of icon + two lines + value, e.g. Needs Attention. */
-export function ListSkeleton({ rows = 4 }: { rows?: number }) {
+export function ListSkeleton({ rows = 4 }: Readonly<{ rows?: number }>) {
     return (
         <div className="flex h-full flex-col gap-2">
             {Array.from({ length: rows }).map((_, i) => (
@@ -94,10 +94,10 @@ export function ListSkeleton({ rows = 4 }: { rows?: number }) {
 export function TableSkeleton({
     rows = 5,
     columns = 5,
-}: {
+}: Readonly<{
     rows?: number;
     columns?: number;
-}) {
+}>) {
     return (
         <div className="space-y-3">
             <div
@@ -125,7 +125,7 @@ export function TableSkeleton({
 }
 
 /** The four KPI cards above the widget grid. */
-export function KpiGridSkeleton({ cards = 4 }: { cards?: number }) {
+export function KpiGridSkeleton({ cards = 4 }: Readonly<{ cards?: number }>) {
     return (
         <DashboardKpiGrid>
             {Array.from({ length: cards }).map((_, i) => (

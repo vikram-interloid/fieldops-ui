@@ -47,6 +47,7 @@ export function SlaTrendChart({ data }: Props) {
                     type: 'line',
                     data: data.map((d) => d.value),
                     smooth: true,
+                    showSymbol: true,
                     symbol: 'circle',
                     symbolSize: 8,
                     lineStyle: { width: 3, color: theme.success },
@@ -64,10 +65,30 @@ export function SlaTrendChart({ data }: Props) {
                             ],
                         },
                     },
+                    markLine: {
+                        silent: true,
+                        symbol: 'none',
+                        data: [
+                            {
+                                yAxis: 90,
+                                lineStyle: {
+                                    type: 'dashed',
+                                    color: theme.warning,
+                                    width: 1.5,
+                                },
+                                label: {
+                                    formatter: 'Target 90%',
+                                    position: 'insideEndTop',
+                                    color: theme.textSecondary,
+                                    fontSize: 11,
+                                },
+                            },
+                        ],
+                    },
                 },
             ],
         };
     }, [data]);
 
-    return <Chart option={option} height={240} />;
+    return <Chart option={option} height={240} notMerge />;
 }

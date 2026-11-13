@@ -65,7 +65,7 @@ export function RecentWorkOrdersTable({ filters }: Readonly<{ filters: Dashboard
                             <div className="min-w-0 flex-1">
                                 <div className="flex items-baseline gap-2">
                                     <span className="text-sm font-semibold text-(--text-primary)">
-                                        {order.workOrderNo}
+                                        {order.workOrderNo || order.id}
                                     </span>
                                     <span className="truncate text-xs text-(--text-secondary)">
                                         {order.customer}

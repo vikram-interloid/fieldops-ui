@@ -14,7 +14,6 @@ import { Spinner } from '@/components/ui/spinner';
 import { TechnicianFormDialog } from './technician-form-dialog';
 import { FadeItem, Stagger } from '@/components/ui/motion';
 import { autoGridStyle } from '@/components/ui/auto-grid';
-import { cn } from '@/lib/cn';
 import { useMounted } from '@/hooks/use-mounted';
 import { useTechniciansStore } from '@/store/technicians-store';
 import type { SavedView } from '@/store/table-views-store';
@@ -80,7 +79,7 @@ export function TechniciansView() {
                 return false;
             }
             if (!q) return true;
-            return [t.name, t.role, t.email, t.region, t.department, ...t.skills]
+            return [t.employeeId, t.name, t.role, t.email, t.region, t.department, ...t.skills]
                 .filter(Boolean)
                 .some((v) => String(v).toLowerCase().includes(q));
         });
@@ -110,6 +109,16 @@ export function TechniciansView() {
                             }}
                         />
                     </div>
+                ),
+            },
+            {
+                accessorKey: 'employeeId',
+                header: 'employee_id',
+                meta: { filterVariant: 'text', filterLabel: 'Employee ID' },
+                cell: ({ row }) => (
+                    <span className="font-mono text-xs text-(--text-secondary)">
+                        {row.original.employeeId || row.original.id}
+                    </span>
                 ),
             },
             {
@@ -266,6 +275,7 @@ export function TechniciansView() {
                     }
                     exportFileName="technicians.csv"
                     exportColumns={[
+                        { key: 'employeeId', label: 'employee_id' },
                         { key: 'name', label: 'name' },
                         { key: 'role', label: 'role' },
                         { key: 'status', label: 'status' },

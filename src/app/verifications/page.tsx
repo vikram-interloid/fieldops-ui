@@ -6,7 +6,10 @@ export default function VerificationsPage() {
     return (
         <PageContainer>
             <div className="space-y-6">
-                <PageHeader title="Verifications" />
+                <PageHeader
+                    title="Verifications"
+                    description="Review and approve incoming organization registration and account verification requests."
+                />
                 <VerificationsView />
             </div>
         </PageContainer>

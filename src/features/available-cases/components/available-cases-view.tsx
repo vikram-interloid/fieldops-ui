@@ -46,9 +46,16 @@ function CaseMeta({ c }: Readonly<{ c: AvailableCase }>) {
 function CardHead({ c }: Readonly<{ c: AvailableCase }>) {
     return (
         <div className="flex items-start justify-between gap-2">
-            <h3 className="font-semibold text-(--text-primary)">
-                {c.subject}
-            </h3>
+            <div>
+                {c.caseNo && (
+                    <span className="text-xs font-medium text-(--text-secondary) block">
+                        #{c.caseNo}
+                    </span>
+                )}
+                <h3 className="font-semibold text-(--text-primary)">
+                    {c.subject}
+                </h3>
+            </div>
             <Badge
                 variant={
                     priorityVariant[c.priority as WorkOrderPriority] ?? 'neutral'
@@ -115,10 +122,10 @@ export function AvailableCasesView() {
                                 <CaseMeta c={c} />
                                 <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
                                     <Badge variant="primary">{c.status}</Badge>
-                                    {c.workOrderId && (
+                                    {(c.workOrderNo || c.workOrderId) && (
                                         <span className="flex items-center gap-1 text-xs text-success">
                                             <Link2 size={12} />
-                                            Work order #{c.workOrderId}
+                                            Work order #{c.workOrderNo || c.workOrderId}
                                         </span>
                                     )}
                                 </div>

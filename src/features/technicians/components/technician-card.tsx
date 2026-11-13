@@ -53,10 +53,15 @@ export function TechnicianCard({ technician }: { technician: Technician }) {
                     <div className="truncate text-sm text-(--text-secondary)">
                         {technician.role}
                     </div>
-                    <div className="mt-1.5">
+                    <div className="mt-1.5 flex items-center gap-2">
                         <Badge variant={statusVariant[technician.status]}>
                             {technician.status}
                         </Badge>
+                        {(technician.employeeId || technician.id) && (
+                            <span className="font-mono text-xs text-(--text-muted)">
+                                {technician.employeeId || technician.id}
+                            </span>
+                        )}
                     </div>
                 </div>
 

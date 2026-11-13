@@ -19,7 +19,7 @@ export function Chart({
     className,
     style,
     opts,
-    notMerge,
+    notMerge = true,
     lazyUpdate,
 }: Props) {
     return (

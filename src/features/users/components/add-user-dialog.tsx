@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { Building2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -19,7 +20,9 @@ import {
 import { FormField, FormSelect } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { useAuthStore } from '@/store/auth-store';
 import { useOrgUsersStore } from '@/store/org-users-store';
+import { useOrgVerificationStore } from '@/store/org-verification-store';
 
 const schema = z.object({
     firstName: z.string().min(1, 'First name is required'),
@@ -29,6 +32,7 @@ const schema = z.object({
     password: z.string().min(8, 'At least 8 characters'),
     role: z.string().optional(),
     isOrgAdmin: z.string().optional(),
+    organizationId: z.string().optional(),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -41,26 +45,55 @@ const defaults: FormValues = {
     password: '',
     role: '',
     isOrgAdmin: 'no',
+    organizationId: '',
 };
 
-/** Role choices offered to a tenant admin when adding a member. */
-const ROLE_OPTIONS = [
-    { value: '', label: 'Default (member)' },
+const PLATFORM_ROLES = [
+    { value: '', label: 'Default role' },
+    { value: 'Admin', label: 'Admin' },
+    { value: 'Manager', label: 'Manager' },
+    { value: 'Dispatcher', label: 'Dispatcher' },
+    { value: 'Technician', label: 'Technician' },
     { value: 'Customer', label: 'Customer' },
+];
+
+const OPERATOR_ROLES = [
+    { value: '', label: 'Default (Technician)' },
+    { value: 'Admin', label: 'Admin (Operations Lead)' },
     { value: 'Manager', label: 'Manager' },
     { value: 'Dispatcher', label: 'Dispatcher' },
     { value: 'Technician', label: 'Technician' },
 ];
 
-const ADMIN_OPTIONS = [
-    { value: 'no', label: 'Member (view only)' },
-    { value: 'yes', label: 'Org admin (can manage users)' },
+const CUSTOMER_ROLES = [
+    { value: '', label: 'Default (Member)' },
+    { value: 'Admin', label: 'Admin (Customer Lead)' },
+    { value: 'Customer', label: 'Member' },
 ];
 
-export function AddUserDialog({ trigger }: { trigger: ReactNode }) {
+const ADMIN_OPTIONS = [
+    { value: 'no', label: 'Member (Standard access)' },
+    { value: 'yes', label: 'Org Admin (Can manage users)' },
+];
+
+export function AddUserDialog({
+    trigger,
+    defaultOrganizationId,
+}: Readonly<{
+    trigger: ReactNode;
+    defaultOrganizationId?: string;
+}>) {
     const [open, setOpen] = useState(false);
     const [submitError, setSubmitError] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState(false);
+
+    const currentUser = useAuthStore((s) => s.user);
+    const currentRole = useAuthStore((s) => s.role);
+    const isPlatformAdmin =
+        currentUser?.orgType === 'platform' ||
+        (currentRole === 'admin' && !currentUser?.orgType);
+
+    const orgs = useOrgVerificationStore((s) => s.items);
     const add = useOrgUsersStore((s) => s.add);
 
     const {
@@ -71,16 +104,36 @@ export function AddUserDialog({ trigger }: { trigger: ReactNode }) {
         formState: { errors },
     } = useForm<FormValues>({
         resolver: zodResolver(schema),
-        defaultValues: defaults,
+        defaultValues: {
+            ...defaults,
+            organizationId: defaultOrganizationId ?? '',
+        },
     });
 
-    useEffect(() => {
-        if (open) {
-            reset(defaults);
+    const handleOpenChange = (nextOpen: boolean) => {
+        if (nextOpen) {
+            reset({
+                ...defaults,
+                organizationId: defaultOrganizationId ?? '',
+            });
             setSubmitError(null);
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [open]);
+        setOpen(nextOpen);
+    };
+
+    const roleOptions = isPlatformAdmin
+        ? PLATFORM_ROLES
+        : currentUser?.orgType === 'customer'
+          ? CUSTOMER_ROLES
+          : OPERATOR_ROLES;
+
+    const orgOptions = [
+        { value: '', label: 'Platform Operations (HQ)' },
+        ...orgs.map((o) => ({
+            value: o.id,
+            label: `${o.name} (${o.type})`,
+        })),
+    ];
 
     const onSubmit = async (values: FormValues) => {
         setSubmitting(true);
@@ -94,33 +147,63 @@ export function AddUserDialog({ trigger }: { trigger: ReactNode }) {
                 password: values.password,
                 role: values.role || undefined,
                 isOrgAdmin: values.isOrgAdmin === 'yes',
+                organizationId: isPlatformAdmin
+                    ? values.organizationId || undefined
+                    : defaultOrganizationId || undefined,
             });
-            toast.success(`User ${values.firstName} ${values.lastName} added successfully`);
+            toast.success(
+                `User ${values.firstName} ${values.lastName} added successfully`,
+                { heading: 'User Management' },
+            );
             setOpen(false);
         } catch (e) {
             const msg =
                 e instanceof Error ? e.message : 'Could not add the user.';
             setSubmitError(msg);
-            toast.error(msg);
+            toast.error(msg, { heading: 'User Management' });
         } finally {
             setSubmitting(false);
         }
     };
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog open={open} onOpenChange={handleOpenChange}>
             <DialogTrigger asChild>{trigger}</DialogTrigger>
             <DialogContent className="max-w-xl max-h-[88vh] overflow-y-auto">
                 <DialogHeader>
-                    <DialogTitle>Add a user</DialogTitle>
+                    <DialogTitle>Add a User</DialogTitle>
                     <DialogDescription>
-                        Invite a teammate to your organization. They can sign in
-                        with the temporary password you set here.
+                        {isPlatformAdmin
+                            ? 'Provision a user account across the platform or assign to any tenant organization.'
+                            : `Invite a teammate to ${currentUser?.organizationName || 'your organization'}. They can sign in with the temporary password.`}
                     </DialogDescription>
                 </DialogHeader>
 
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                     <div className="form-fields space-y-4 rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_5%,var(--surface))] p-5">
+                        {isPlatformAdmin ? (
+                            <FormField
+                                label="Target Organization"
+                                htmlFor="organizationId"
+                            >
+                                <FormSelect
+                                    control={control}
+                                    name="organizationId"
+                                    options={orgOptions}
+                                />
+                            </FormField>
+                        ) : (
+                            <div className="flex items-center gap-2 p-2.5 rounded-lg border border-(--border-subtle) bg-(--surface) text-xs text-(--text-secondary)">
+                                <Building2 size={16} className="text-primary shrink-0" />
+                                <span>
+                                    Adding member to{' '}
+                                    <strong className="text-(--text-primary)">
+                                        {currentUser?.organizationName || 'Your Organization'}
+                                    </strong>
+                                </span>
+                            </div>
+                        )}
+
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <FormField
                                 label="First name"
@@ -146,36 +229,50 @@ export function AddUserDialog({ trigger }: { trigger: ReactNode }) {
                             required
                             error={errors.email?.message}
                         >
-                            <Input id="email" type="email" {...register('email')} />
+                            <Input
+                                id="email"
+                                type="email"
+                                placeholder="name@company.com"
+                                {...register('email')}
+                            />
                         </FormField>
 
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                            <FormField label="Phone" htmlFor="phone">
-                                <Input id="phone" {...register('phone')} />
-                            </FormField>
-                            <FormField
-                                label="Temporary password"
-                                htmlFor="password"
-                                required
-                                error={errors.password?.message}
-                            >
-                                <Input
-                                    id="password"
-                                    type="text"
-                                    {...register('password')}
-                                />
-                            </FormField>
-                        </div>
+                        <FormField
+                            label="Phone"
+                            htmlFor="phone"
+                            error={errors.phone?.message}
+                        >
+                            <Input
+                                id="phone"
+                                placeholder="+1 (555) 000-0000"
+                                {...register('phone')}
+                            />
+                        </FormField>
+
+                        <FormField
+                            label="Temporary password"
+                            htmlFor="password"
+                            required
+                            error={errors.password?.message}
+                        >
+                            <Input
+                                id="password"
+                                type="password"
+                                placeholder="Min. 8 characters"
+                                {...register('password')}
+                            />
+                        </FormField>
 
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <FormField label="Role">
                                 <FormSelect
                                     control={control}
                                     name="role"
-                                    options={ROLE_OPTIONS}
+                                    options={roleOptions}
                                 />
                             </FormField>
-                            <FormField label="Access">
+
+                            <FormField label="Access level">
                                 <FormSelect
                                     control={control}
                                     name="isOrgAdmin"
@@ -186,19 +283,17 @@ export function AddUserDialog({ trigger }: { trigger: ReactNode }) {
                     </div>
 
                     {submitError && (
-                        <p className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_40%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-3 py-2 text-sm text-danger">
-                            {submitError}
-                        </p>
+                        <p className="text-sm font-medium text-danger">{submitError}</p>
                     )}
 
                     <DialogFooter>
                         <DialogClose asChild>
-                            <Button type="button" variant="ghost">
+                            <Button type="button" variant="outline">
                                 Cancel
                             </Button>
                         </DialogClose>
                         <Button type="submit" loading={submitting}>
-                            Add user
+                            Add User
                         </Button>
                     </DialogFooter>
                 </form>

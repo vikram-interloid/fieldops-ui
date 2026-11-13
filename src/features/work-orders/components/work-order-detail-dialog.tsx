@@ -20,12 +20,13 @@ import type { LucideIcon } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
+    Drawer,
+    DrawerBody,
+    DrawerContent,
+    DrawerDescription,
+    DrawerHeader,
+    DrawerTitle,
+} from '@/components/ui/drawer';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/cn';
 import { AttachmentsManager } from '@/features/shared/attachments';
@@ -241,10 +242,10 @@ export function WorkOrderDetailDialog({
     const tech = detail?.technician;
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
-                <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2">
+        <Drawer open={open} onOpenChange={onOpenChange}>
+            <DrawerContent className="max-w-xl sm:max-w-2xl">
+                <DrawerHeader>
+                    <DrawerTitle className="flex items-center gap-2">
                         Work Order {workOrderNo}
                         {detail && (
                             <>
@@ -262,13 +263,15 @@ export function WorkOrderDetailDialog({
                                 </Badge>
                             </>
                         )}
-                    </DialogTitle>
-                    <DialogDescription>
+                    </DrawerTitle>
+                    <DrawerDescription>
                         {detail?.serviceType
                             ? `${detail.serviceType} · due ${detail.due}`
                             : 'Progress, details and full history.'}
-                    </DialogDescription>
-                </DialogHeader>
+                    </DrawerDescription>
+                </DrawerHeader>
+
+                <DrawerBody>
 
                 {loading && (
                     <div className="space-y-4">
@@ -407,7 +410,8 @@ export function WorkOrderDetailDialog({
                         </div>
                     </div>
                 )}
-            </DialogContent>
-        </Dialog>
-    );
+            </DrawerBody>
+        </DrawerContent>
+    </Drawer>
+);
 }

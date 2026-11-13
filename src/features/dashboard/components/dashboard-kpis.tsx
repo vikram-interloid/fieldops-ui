@@ -32,15 +32,12 @@ export function DashboardKpis({ filters }: Props) {
         : workOrders;
 
     const metrics = getWorkOrderMetrics(filtered);
-    const allMetrics = getWorkOrderMetrics(workOrders);
 
     // Compute technician count from filtered set
     const technicianCount = new Set(filtered.map((o) => o.technician).filter(Boolean)).size;
-    const allTechnicianCount = new Set(workOrders.map((o) => o.technician).filter(Boolean)).size;
 
     // Completion rate
     const completionRate = metrics.total > 0 ? Math.round((metrics.completed / metrics.total) * 100) : 0;
-    const allCompletionRate = allMetrics.total > 0 ? Math.round((allMetrics.completed / allMetrics.total) * 100) : 0;
 
     // 7-day trend series computed directly from filtered work order items
     const totalTrend = useMemo(
@@ -59,8 +56,6 @@ export function DashboardKpis({ filters }: Props) {
             value: metrics.total,
             icon: ClipboardList,
             variant: 'default' as const,
-            subtitle: `${metrics.active} active`,
-            trend: filters ? `${metrics.total} / ${allMetrics.total} total` : undefined,
             chartData: totalTrend,
         },
         {
@@ -68,8 +63,6 @@ export function DashboardKpis({ filters }: Props) {
             value: metrics.overdue,
             icon: Timer,
             variant: metrics.overdue > 0 ? ('danger' as const) : ('success' as const),
-            subtitle: 'Require action',
-            trend: metrics.overdue > 0 ? `${metrics.overdue} overdue` : 'All on track',
             trendDirection: metrics.overdue > 0 ? ('down' as const) : ('up' as const),
             chartData: overdueTrend,
         },
@@ -78,7 +71,6 @@ export function DashboardKpis({ filters }: Props) {
             value: technicianCount,
             icon: Users,
             variant: 'default' as const,
-            subtitle: `of ${allTechnicianCount} total`,
             chartType: 'bar' as const,
             chartLabel: 'Activity',
         },
@@ -87,8 +79,6 @@ export function DashboardKpis({ filters }: Props) {
             value: `${completionRate}%`,
             icon: CheckCircle2,
             variant: completionRate >= 80 ? ('success' as const) : completionRate >= 60 ? ('warning' as const) : ('danger' as const),
-            subtitle: `${metrics.completed} completed`,
-            trend: allCompletionRate !== completionRate ? `All: ${allCompletionRate}%` : undefined,
             trendDirection: completionRate >= 60 ? ('up' as const) : ('down' as const),
             chartType: 'pie' as const,
             chartLabel: 'Completion',

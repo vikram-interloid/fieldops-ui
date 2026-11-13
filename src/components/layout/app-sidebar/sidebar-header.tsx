@@ -22,7 +22,7 @@ export function SidebarHeader({
             <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
                 <div className="flex items-center gap-3">
                     <img
-                        src="/Fieldops_logo.png"
+                        src="/Fieldops_logo_sm.webp"
                         alt="FieldOps"
                         className="h-9 w-9 shrink-0 rounded-2xl bg-white/15 object-contain p-1 ring-1 ring-white/20"
                     />
@@ -53,7 +53,7 @@ export function SidebarHeader({
     return (
         <div className="flex items-center px-3.5 py-5">
             <img
-                src="/Fieldops_logo.png"
+                src="/Fieldops_logo_sm.webp"
                 alt="FieldOps"
                 className="h-9 w-9 shrink-0 rounded-2xl bg-white/15 object-contain p-1 ring-1 ring-white/20"
             />

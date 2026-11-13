@@ -34,8 +34,6 @@ type CardProps = Readonly<
 const baseStyles = `
 relative
 rounded-lg
-border
-border-(--border)
 p-[var(--surface-padding)]
 transition-[background-color,border-color,box-shadow]
 duration-200
@@ -43,7 +41,7 @@ ease-[cubic-bezier(0.22,1,0.36,1)]
 `;
 
 const surfaceStyles = `
-bg-[color-mix(in_srgb,var(--surface)_92%,transparent)]
+bg-surface
 backdrop-blur-md
 `;
 

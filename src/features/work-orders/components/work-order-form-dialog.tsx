@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ClipboardList, MapPin, UserCog } from 'lucide-react';
 
@@ -19,11 +19,19 @@ import {
 import { ChangesReview } from '@/components/ui/changes-review';
 import { FormField, FormSection, FormSelect } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { cn } from '@/lib/cn';
 import { computeChanges } from '@/lib/diff';
 import { useWorkOrdersStore } from '@/store/work-orders-store';
+import { useTechniciansStore } from '@/store/technicians-store';
 
 import {
     SERVICE_TYPES,
@@ -59,10 +67,12 @@ const fieldLabels: Partial<Record<keyof WorkOrderFormInput, string>> = {
 
 const emptyDefaults: WorkOrderFormInput = {
     customer: '',
+    customerId: '',
     serviceType: 'Repair',
     priority: 'Medium',
     status: 'Open',
     technician: '',
+    technicianId: '',
     location: '',
     contactName: '',
     contactPhone: '',
@@ -99,13 +109,26 @@ export function WorkOrderFormDialog({
     const setOpen = onOpenChange ?? setInternalOpen;
     const add = useWorkOrdersStore((s) => s.add);
     const update = useWorkOrdersStore((s) => s.update);
+    const technicians = useTechniciansStore((s) => s.items);
+    const fetchTechnicians = useTechniciansStore((s) => s.fetch);
+    const techniciansLoading = useTechniciansStore((s) => s.loading);
     const isEdit = Boolean(workOrder);
     const [step, setStep] = useState<Step>(1);
     const [reviewing, setReviewing] = useState(false);
     const [pending, setPending] = useState<WorkOrderFormInput | null>(null);
 
+    useEffect(() => {
+        if (open) {
+            fetchTechnicians();
+        }
+    }, [open, fetchTechnicians]);
+
     const defaults: WorkOrderFormInput = workOrder
-        ? { ...emptyDefaults, ...workOrder }
+        ? {
+              ...emptyDefaults,
+              ...workOrder,
+              technicianId: workOrder.technicianId ?? workOrder.technicianDetails?.id ?? '',
+          }
         : emptyDefaults;
 
     const {
@@ -113,6 +136,8 @@ export function WorkOrderFormDialog({
         handleSubmit,
         control,
         reset,
+        setValue,
+        watch,
         trigger: validate,
         formState: { errors },
     } = useForm<WorkOrderFormInput>({
@@ -172,7 +197,7 @@ export function WorkOrderFormDialog({
             <DialogContent className="max-h-[88vh] max-w-2xl overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>
-                        {isEdit ? `Edit ${workOrder?.id}` : 'Create Work Order'}
+                        {isEdit ? `Edit ${workOrder?.workOrderNo || workOrder?.id}` : 'Create Work Order'}
                     </DialogTitle>
                     <DialogDescription>
                         {isEdit
@@ -292,10 +317,56 @@ export function WorkOrderFormDialog({
                                 required
                                 error={errors.technician?.message}
                             >
-                                <Input
-                                    id="technician"
-                                    placeholder="e.g. Arjun Mehta"
-                                    {...register('technician')}
+                                <Controller
+                                    control={control}
+                                    name="technicianId"
+                                    render={({ field }) => (
+                                        <Select
+                                            value={field.value || ''}
+                                            onValueChange={(val) => {
+                                                field.onChange(val);
+                                                const selected = technicians.find((t) => t.id === val);
+                                                if (selected) {
+                                                    setValue('technician', selected.name, {
+                                                        shouldValidate: true,
+                                                    });
+                                                }
+                                            }}
+                                        >
+                                            <SelectTrigger id="technician" className="w-full">
+                                                <SelectValue
+                                                    placeholder={
+                                                        techniciansLoading
+                                                            ? 'Loading technicians...'
+                                                            : 'Select technician'
+                                                    }
+                                                >
+                                                    {watch('technician') ||
+                                                        (techniciansLoading
+                                                            ? 'Loading technicians...'
+                                                            : 'Select technician')}
+                                                </SelectValue>
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {technicians.map((t) => (
+                                                    <SelectItem key={t.id} value={t.id}>
+                                                        <div className="flex items-center justify-between gap-3 w-full">
+                                                            <span>{t.name}</span>
+                                                            <span className="text-xs text-(--text-muted)">
+                                                                {t.role} • {t.status}
+                                                            </span>
+                                                        </div>
+                                                    </SelectItem>
+                                                ))}
+                                                {field.value &&
+                                                    !technicians.some((t) => t.id === field.value) && (
+                                                        <SelectItem value={field.value}>
+                                                            {watch('technician') || 'Current Technician'}
+                                                        </SelectItem>
+                                                    )}
+                                            </SelectContent>
+                                        </Select>
+                                    )}
                                 />
                             </FormField>
 

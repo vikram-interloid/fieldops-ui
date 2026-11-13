@@ -33,13 +33,49 @@ export const useToastStore = create<ToastState>()((set) => ({
     clearToasts: () => set({ toasts: [] }),
 }));
 
+function inferEventHeading(title: string, type: ToastType): string {
+    const lower = title.toLowerCase();
+    if (lower.includes('sla') || lower.includes('policy')) return 'SLA Policies';
+    if (lower.includes('work order')) return 'Work Orders';
+    if (lower.includes('case')) return 'Service Cases';
+    if (lower.includes('customer')) return 'Customers';
+    if (lower.includes('technician')) return 'Technicians';
+    if (lower.includes('location') || lower.includes('delivery point')) return 'Locations';
+    if (lower.includes('user')) return 'Users & Team';
+    if (lower.includes('report')) return 'Reports';
+    if (lower.includes('part') || lower.includes('inventory')) return 'Inventory';
+    if (lower.includes('asset')) return 'Assets';
+    if (lower.includes('operator')) return 'Operators';
+    if (lower.includes('holiday') || lower.includes('business hour')) return 'Service Schedule';
+    
+    switch (type) {
+        case 'success':
+            return 'Action Completed';
+        case 'error':
+            return 'System Alert';
+        case 'warning':
+            return 'Warning';
+        case 'info':
+        default:
+            return 'Notification';
+    }
+}
+
 function createToastFn(type: ToastType) {
     return (title: string, options?: ToastOptions) => {
+        const heading =
+            options?.heading ??
+            options?.event ??
+            inferEventHeading(title, type);
+
         return useToastStore.getState().addToast({
             type,
             title,
+            heading,
+            event: options?.event,
             description: options?.description,
-            duration: options?.duration ?? (type === 'error' ? 6000 : 4000),
+            // Increased duration: 7s for standard toasts, 10s for errors
+            duration: options?.duration ?? (type === 'error' ? 10000 : 7000),
             action: options?.action,
         });
     };

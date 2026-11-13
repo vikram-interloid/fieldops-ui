@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { cn } from '@/lib/cn';
 
 type PageLoaderProps = Readonly<{
@@ -14,16 +15,11 @@ type PageLoaderProps = Readonly<{
 }>;
 
 /**
- * Modern branded loader:
- * - Dynamic animated background with glowing orbs, geometric floating shapes,
- *   and moving objects drifting organically behind a frosted, blurred backdrop.
- * - Central modern glassmorphic island with smooth entrance transition,
- *   counter-rotating concentric orbital rings, glowing ambient pulse,
- *   breathing FieldOps mark, and high-tech indeterminate progress beam.
- *
- * Animations are pure CSS keyframes (see globals.css) running on the GPU
- * compositor thread so they remain butter-smooth even during heavy React rendering.
- * Fully honours prefers-reduced-motion.
+ * Minimal branded loader in sync with FieldOps design system:
+ * - Clean, quiet, minimal aesthetic
+ * - Refined circular spinner ring framing the FieldOps mark
+ * - Clean status typography and sleek indeterminate progress indicator
+ * - GPU-accelerated and honors prefers-reduced-motion
  */
 export function PageLoader({
     label = 'Loading FieldOps',
@@ -37,163 +33,65 @@ export function PageLoader({
             aria-live="polite"
             aria-busy="true"
             className={cn(
-                'relative flex w-full flex-col items-center justify-center overflow-hidden',
+                'relative flex w-full flex-col items-center justify-center',
                 variant === 'screen'
                     ? 'fixed inset-0 z-50 h-screen w-screen bg-background'
-                    : 'min-h-[60vh] rounded-2xl bg-background py-12',
+                    : 'min-h-[50vh] rounded-2xl bg-background py-12',
                 className,
             )}
         >
-            {/* ── Background: moving objects behind blurred backdrop ── */}
+            {/* Subtle ambient background wash */}
             <div
                 aria-hidden
-                className="pointer-events-none absolute inset-0 overflow-hidden"
-            >
-                {/* Subtle base radial wash */}
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_35%,color-mix(in_srgb,var(--primary)_14%,transparent),transparent)]" />
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_45%,color-mix(in_srgb,var(--primary)_5%,transparent)_0%,transparent_70%)]"
+            />
 
-                {/* Moving Object 1: Primary Teal Aurora Orb */}
-                <div className="loader-float-1 absolute -top-24 -left-20 h-96 w-96 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--primary)_40%,transparent)_0%,transparent_70%)] opacity-70 blur-2xl" />
-
-                {/* Moving Object 2: Deep Sky / Cyan Floating Orb */}
-                <div className="loader-float-2 absolute -bottom-28 -right-16 h-104 w-104 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,#0284c7_35%,transparent)_0%,transparent_70%)] opacity-60 blur-3xl" />
-
-                {/* Moving Object 3: Indigo / Violet Accent Orb */}
-                <div className="loader-float-3 absolute top-1/4 -right-24 h-80 w-80 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,#6366f1_30%,transparent)_0%,transparent_70%)] opacity-50 blur-2xl" />
-
-                {/* Moving Object 4: Floating Rounded Geometric Glass Shape with rotation */}
-                <div className="loader-float-shape-1 absolute top-1/6 left-1/4 h-56 w-56 rounded-[2.5rem] border border-[color-mix(in_srgb,var(--primary)_30%,transparent)] bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] shadow-2xl" />
-
-                {/* Moving Object 5: Floating Elongated Pill Object */}
-                <div className="loader-float-shape-2 absolute bottom-1/5 right-1/4 h-32 w-64 rounded-full border border-[color-mix(in_srgb,#38bdf8_25%,transparent)] bg-[color-mix(in_srgb,#38bdf8_8%,transparent)] shadow-xl" />
-
-                {/* Moving Object 6: Secondary Dashed Orbital Ring Object */}
-                <div className="loader-float-shape-3 absolute top-1/2 left-1/8 h-48 w-48 rounded-full border-2 border-dashed border-[color-mix(in_srgb,var(--primary)_25%,transparent)] opacity-40" />
-
-                {/* Frosted blurred backdrop over the moving objects */}
-                <div className="absolute inset-0 backdrop-blur-[45px] bg-[color-mix(in_srgb,var(--background)_80%,transparent)]" />
-
-                {/* Subtle tech dot matrix pattern */}
-                <div className="absolute inset-0 bg-[radial-gradient(var(--text-secondary)_1px,transparent_1px)] bg-size-[24px_24px] opacity-[0.06] dark:opacity-[0.1]" />
-
-                {/* Vignette edge blending */}
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,var(--background)_100%)] opacity-50" />
-            </div>
-
-            {/* ── Central Loader Island: Modern Glassmorphic Container with Entrance Transition ── */}
-            <div className="loader-fade-in relative z-10 flex flex-col items-center gap-6 rounded-3xl border border-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] bg-[color-mix(in_srgb,var(--surface)_70%,transparent)] px-8 py-7 shadow-[0_20px_50px_rgba(0,0,0,0.08)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.4)] backdrop-blur-xl sm:px-10 sm:py-8">
-                {/* Concentric Orbiting Mark */}
-                <div className="relative flex h-24 w-24 items-center justify-center">
-                    {/* Ambient pulse glow */}
+            {/* Central minimalist card */}
+            <div className="loader-fade-in relative z-10 flex flex-col items-center gap-4 rounded-2xl border border-(--border-subtle) bg-surface/90 px-8 py-7 shadow-xs backdrop-blur-xs min-w-56 max-w-sm">
+                {/* Brand mark with minimal circular spinner */}
+                <div className="relative flex h-14 w-14 items-center justify-center">
+                    {/* Track ring */}
                     <div
                         aria-hidden
-                        className="loader-pulse-glow absolute inset-0 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--primary)_40%,transparent)_0%,transparent_75%)]"
+                        className="absolute inset-0 rounded-full border-2 border-[color-mix(in_srgb,var(--primary)_15%,transparent)]"
                     />
-
-                    {/* Outer counter-rotating dashed ring */}
+                    {/* Active spinner arc */}
                     <div
                         aria-hidden
-                        className="loader-spin-reverse absolute inset-0 rounded-full border border-dashed border-[color-mix(in_srgb,var(--primary)_30%,transparent)]"
+                        className="absolute inset-0 rounded-full border-2 border-primary border-t-transparent animate-spin"
                     />
-
-                    {/* Active SVG dynamic orbital track */}
-                    <svg
-                        aria-hidden
-                        className="loader-dash-rotate absolute inset-1 h-22 w-22"
-                        viewBox="0 0 88 88"
-                    >
-                        <defs>
-                            <linearGradient
-                                id="fieldops-loader-gradient"
-                                x1="0%"
-                                y1="0%"
-                                x2="100%"
-                                y2="100%"
-                            >
-                                <stop
-                                    offset="0%"
-                                    stopColor="var(--primary)"
-                                    stopOpacity="0.1"
-                                />
-                                <stop
-                                    offset="65%"
-                                    stopColor="var(--primary)"
-                                    stopOpacity="0.8"
-                                />
-                                <stop
-                                    offset="100%"
-                                    stopColor="var(--primary-light, #14b8b8)"
-                                    stopOpacity="1"
-                                />
-                            </linearGradient>
-                        </defs>
-                        {/* Dim track */}
-                        <circle
-                            cx="44"
-                            cy="44"
-                            r="38"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2.5"
-                            className="text-[color-mix(in_srgb,var(--text-secondary)_15%,transparent)]"
-                        />
-                        {/* Sweeping gradient arc */}
-                        <circle
-                            cx="44"
-                            cy="44"
-                            r="38"
-                            fill="none"
-                            stroke="url(#fieldops-loader-gradient)"
-                            strokeWidth="3.5"
-                            strokeLinecap="round"
-                            strokeDasharray="238"
-                            strokeDashoffset="70"
-                        />
-                    </svg>
-
-                    {/* Brand mark node */}
-                    <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl border border-[color-mix(in_srgb,var(--text-primary)_10%,transparent)] bg-[color-mix(in_srgb,var(--surface)_90%,var(--background))] shadow-[inset_0_1px_1px_rgba(255,255,255,0.25),0_4px_12px_rgba(0,0,0,0.06)]">
-                        <img
+                    {/* Centered logo node */}
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-surface border border-(--border-subtle) shadow-xs">
+                        <Image
                             src="/Fieldops_logo_sm.webp"
-                            alt=""
-                            aria-hidden
-                            className="loader-logo-breathe h-8 w-8 rounded-full object-contain p-0.5"
+                            alt="FieldOps"
+                            width={20}
+                            height={20}
+                            priority
+                            className="h-5 w-5 object-contain"
                         />
                     </div>
                 </div>
 
-                {/* Status text & modern progress beam */}
-                <div className="flex flex-col items-center gap-3 text-center">
-                    <div className="flex items-center gap-2">
-                        <span className="relative flex h-2 w-2">
-                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
-                            <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-                        </span>
-                        <span className="text-sm font-semibold tracking-wide text-(--text-primary)">
-                            {label}
-                        </span>
-                    </div>
+                {/* Status info & progress */}
+                <div className="flex flex-col items-center gap-2 text-center">
+                    <span className="text-sm font-medium text-(--text-primary)">
+                        {label}
+                    </span>
 
                     {description && (
-                        <p className="max-w-60 text-xs text-(--text-secondary)">
+                        <p className="max-w-64 text-xs text-(--text-secondary)">
                             {description}
                         </p>
                     )}
 
-                    {/* Modern sleek indeterminate progress beam */}
+                    {/* Minimal indeterminate progress line */}
                     <div
                         aria-hidden
-                        className="relative h-1 w-40 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--text-secondary)_15%,transparent)]"
+                        className="mt-1 h-0.5 w-32 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--text-secondary)_15%,transparent)]"
                     >
-                        <div className="loader-progress-track h-full w-24 rounded-full bg-[linear-gradient(90deg,transparent,var(--primary),var(--primary-light,#14b8b8),#38bdf8,transparent)]" />
+                        <div className="loader-minimal-bar h-full rounded-full bg-primary" />
                     </div>
-
-                    <span
-                        aria-hidden
-                        className="text-[10px] font-semibold uppercase tracking-widest text-(--text-secondary) opacity-70"
-                    >
-                        Please wait
-                    </span>
                 </div>
             </div>
         </div>

@@ -1,7 +1,8 @@
-import type {
-    WorkOrder,
-    WorkOrderPriority,
-    WorkOrderStatus,
+import {
+    type ServiceType,
+    type WorkOrder,
+    type WorkOrderPriority,
+    type WorkOrderStatus,
 } from '@/features/work-orders/data/work-orders';
 
 /** Time windows the dashboard can scope its data to. */
@@ -20,6 +21,7 @@ export type DashboardFilters = {
     statuses: WorkOrderStatus[];
     priorities: WorkOrderPriority[];
     regions: string[];
+    serviceTypes?: ServiceType[];
 };
 
 export const defaultDashboardFilters: DashboardFilters = {
@@ -28,6 +30,7 @@ export const defaultDashboardFilters: DashboardFilters = {
     statuses: [],
     priorities: [],
     regions: [],
+    serviceTypes: [],
 };
 
 /** Derive a coarse "region" label from a work order's location string. */
@@ -49,6 +52,15 @@ export function regionsFrom(orders: WorkOrder[]): string[] {
     return Array.from(set).sort((a, b) => a.localeCompare(b));
 }
 
+/** Distinct service types present across the given work orders, sorted. */
+export function serviceTypesFrom(orders: WorkOrder[]): ServiceType[] {
+    const set = new Set<ServiceType>();
+    for (const order of orders) {
+        if (order.serviceType) set.add(order.serviceType);
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+}
+
 function rangeDays(range: DashboardRange): number {
     return (
         DASHBOARD_RANGES.find((r) => r.value === range)?.days ?? Infinity
@@ -63,7 +75,7 @@ export function matchesFilters(
     const q = filters.search.trim().toLowerCase();
     if (q) {
         const haystack =
-            `${order.id} ${order.customer} ${order.technician}`.toLowerCase();
+            `${order.workOrderNo || order.id} ${order.id} ${order.customer} ${order.technician} ${order.serviceType ?? ''}`.toLowerCase();
         if (!haystack.includes(q)) return false;
     }
 
@@ -81,6 +93,12 @@ export function matchesFilters(
     if (filters.regions.length) {
         const region = regionOf(order);
         if (!region || !filters.regions.includes(region)) return false;
+    }
+
+    if (filters.serviceTypes && filters.serviceTypes.length > 0) {
+        if (!order.serviceType || !filters.serviceTypes.includes(order.serviceType)) {
+            return false;
+        }
     }
 
     const days = rangeDays(filters.range);
@@ -105,6 +123,7 @@ export function isFiltering(filters: DashboardFilters): boolean {
         filters.statuses.length > 0 ||
         filters.priorities.length > 0 ||
         filters.regions.length > 0 ||
+        (filters.serviceTypes !== undefined && filters.serviceTypes.length > 0) ||
         filters.range !== defaultDashboardFilters.range
     );
 }

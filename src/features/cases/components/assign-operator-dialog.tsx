@@ -19,14 +19,23 @@ import { useCasesStore } from '@/store/cases-store';
 
 import type { InterestedOperator, ServiceCase } from '../data/cases';
 
+type AssignOperatorDialogProps = Readonly<{
+    serviceCase: ServiceCase;
+    trigger?: ReactNode;
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
+}>;
+
 export function AssignOperatorDialog({
     serviceCase,
     trigger,
-}: Readonly<{
-    serviceCase: ServiceCase;
-    trigger: ReactNode;
-}>) {
-    const [open, setOpen] = useState(false);
+    open: controlledOpen,
+    onOpenChange: controlledOnOpenChange,
+}: AssignOperatorDialogProps) {
+    const [internalOpen, setInternalOpen] = useState(false);
+    const open = controlledOpen ?? internalOpen;
+    const setOpen = controlledOnOpenChange ?? setInternalOpen;
+
     const [loading, setLoading] = useState(false);
     const [operators, setOperators] = useState<InterestedOperator[]>([]);
     const [busy, setBusy] = useState<string | null>(null);
@@ -45,7 +54,7 @@ export function AssignOperatorDialog({
         }
     };
 
-    const onOpenChange = (next: boolean) => {
+    const handleOpenChange = (next: boolean) => {
         setOpen(next);
         if (next) void load();
     };
@@ -69,8 +78,8 @@ export function AssignOperatorDialog({
     const assignedId = serviceCase.assignedOperatorOrgId;
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogTrigger asChild>{trigger}</DialogTrigger>
+        <Dialog open={open} onOpenChange={handleOpenChange}>
+            {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
             <DialogContent className="max-w-md">
                 <DialogHeader>
                     <DialogTitle>Assign an operator</DialogTitle>

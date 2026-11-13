@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -20,6 +20,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { useCasesStore } from '@/store/cases-store';
+import { useCustomersStore } from '@/store/customers-store';
 import { useOperatorsStore } from '@/store/operators-store';
 import {
     SERVICE_TYPES,
@@ -39,18 +40,22 @@ const emptyDefaults: CaseFormInput = {
 
 export function CaseFormDialog({
     trigger,
-    customerName,
+    customerName: propCustomerName,
 }: Readonly<{
     trigger: ReactNode;
-    customerName: string;
+    customerName?: string;
 }>) {
     const [open, setOpen] = useState(false);
+    const [customerInput, setCustomerInput] = useState(propCustomerName ?? '');
     const [submitError, setSubmitError] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState(false);
     const add = useCasesStore((s) => s.add);
     const operators = useOperatorsStore((s) => s.items);
     const fetchOperators = useOperatorsStore((s) => s.fetch);
     const operatorsHydrated = useOperatorsStore((s) => s.hydrated);
+    const customers = useCustomersStore((s) => s.items);
+    const fetchCustomers = useCustomersStore((s) => s.fetch);
+    const customersHydrated = useCustomersStore((s) => s.hydrated);
 
     const operatorOptions = [
         { value: '', label: 'No preference' },
@@ -68,34 +73,43 @@ export function CaseFormDialog({
         defaultValues: emptyDefaults,
     });
 
-    useEffect(() => {
-        if (open) {
+    const handleOpenChange = (nextOpen: boolean) => {
+        if (nextOpen) {
             reset(emptyDefaults);
             setSubmitError(null);
+            setCustomerInput(propCustomerName ?? (customers[0]?.name ?? ''));
             if (!operatorsHydrated) void fetchOperators();
+            if (!propCustomerName && !customersHydrated) void fetchCustomers();
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [open]);
+        setOpen(nextOpen);
+    };
 
     const onSubmit = async (values: CaseFormInput) => {
+        const finalCustomer = propCustomerName || customerInput;
+        if (!finalCustomer.trim()) {
+            setSubmitError('Please select or enter a customer.');
+            return;
+        }
         setSubmitting(true);
         setSubmitError(null);
         try {
-            await add(customerName, values);
-            toast.success('Case submitted successfully');
+            await add(finalCustomer, values);
+            toast.success('Case submitted successfully', {
+                heading: 'Service Cases',
+            });
             setOpen(false);
         } catch (e) {
             const msg =
                 e instanceof Error ? e.message : 'Could not create the case.';
             setSubmitError(msg);
-            toast.error(msg);
+            toast.error(msg, { heading: 'Service Cases' });
         } finally {
             setSubmitting(false);
         }
     };
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog open={open} onOpenChange={handleOpenChange}>
             <DialogTrigger asChild>{trigger}</DialogTrigger>
             <DialogContent className="max-w-xl max-h-[88vh] overflow-y-auto">
                 <DialogHeader>
@@ -109,6 +123,31 @@ export function CaseFormDialog({
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                     {/* Shaded field group — same treatment as FormSection. */}
                     <div className="form-fields space-y-4 rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_5%,var(--surface))] p-5">
+                        {!propCustomerName && (
+                            <FormField label="Customer" required>
+                                {customers.length > 0 ? (
+                                    <select
+                                        value={customerInput}
+                                        onChange={(e) => setCustomerInput(e.target.value)}
+                                        className="w-full rounded-lg border border-(--border) bg-(--surface) px-3 py-2 text-sm text-(--text-primary) focus:border-primary focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--primary)_20%,transparent)]"
+                                    >
+                                        <option value="">Select a customer...</option>
+                                        {customers.map((c) => (
+                                            <option key={c.id} value={c.name}>
+                                                {c.name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                ) : (
+                                    <Input
+                                        placeholder="e.g. Acme Industries"
+                                        value={customerInput}
+                                        onChange={(e) => setCustomerInput(e.target.value)}
+                                    />
+                                )}
+                            </FormField>
+                        )}
+
                         <FormField
                             label="Subject"
                             htmlFor="subject"

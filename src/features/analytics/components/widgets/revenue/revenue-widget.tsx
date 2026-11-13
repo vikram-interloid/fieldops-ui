@@ -31,29 +31,51 @@ export function RevenueWidget({ filters }: Props) {
     const items = useWorkOrdersStore((s) => s.items);
 
     const data = useMemo<RevenueDatum[]>(() => {
-        const filtered = filters ? items.filter((o) => matchesFilters(o, filters)) : items;
+        const trendFilters: DashboardFilters | undefined = filters
+            ? { ...filters, range: 'all' }
+            : undefined;
+
+        const filtered = trendFilters
+            ? items.filter((o) => matchesFilters(o, trendFilters))
+            : items;
+
+        const anchor = new Date();
+        for (const order of filtered) {
+            const dateStr = order.due || order.scheduledDate || order.createdAt;
+            if (dateStr) {
+                const date = new Date(dateStr);
+                if (!Number.isNaN(date.getTime()) && date > anchor) {
+                    anchor.setTime(date.getTime());
+                }
+            }
+        }
+
+        const months: { ym: string; label: string }[] = [];
+        for (let i = 5; i >= 0; i--) {
+            const d = new Date(anchor.getFullYear(), anchor.getMonth() - i, 1);
+            months.push({
+                ym: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`,
+                label: MONTH_NAMES[d.getMonth()],
+            });
+        }
 
         const map = new Map<string, number>();
         for (const order of filtered) {
-            const dateStr = order.createdAt || order.scheduledDate || order.due;
+            const dateStr = order.due || order.scheduledDate || order.createdAt;
             if (!dateStr) continue;
             const date = new Date(dateStr);
             if (Number.isNaN(date.getTime())) continue;
 
-            const monthLabel = MONTH_NAMES[date.getMonth()];
+            const ym = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
             const estHours = order.estimatedHours ?? 3;
             const priorityBonus = PRIORITY_BONUS[order.priority] ?? 150;
             const rev = (estHours * 120 + priorityBonus) / 1000;
-            map.set(monthLabel, (map.get(monthLabel) ?? 0) + rev);
+            map.set(ym, (map.get(ym) ?? 0) + rev);
         }
 
-        if (map.size === 0) {
-            return MONTH_NAMES.slice(0, 6).map((m) => ({ month: m, value: 0 }));
-        }
-
-        return MONTH_NAMES.filter((m) => map.has(m)).map((m) => ({
-            month: m,
-            value: Number((map.get(m) ?? 0).toFixed(1)),
+        return months.map((m) => ({
+            month: m.label,
+            value: Number((map.get(m.ym) ?? 0).toFixed(1)),
         }));
     }, [items, filters]);
 

@@ -38,6 +38,8 @@ export function DataTable<T extends object>({
     exportColumns,
     views,
     viewsKey,
+    enableViews = true,
+    enableExport = true,
     initialFilters,
     defaultPageSize = 25,
     density: propDensity = 'compact',
@@ -49,6 +51,9 @@ export function DataTable<T extends object>({
     onIncludesChange,
     columnVisibility: propColumnVisibility,
     onColumnVisibilityChange: propOnColumnVisibilityChange,
+    columnOrder: propColumnOrder,
+    onColumnOrderChange: propOnColumnOrderChange,
+    enableColumnReordering = true,
 }: Readonly<DataTableProps<T>>) {
 
     const [internalDensity, setInternalDensity] = useState<TableDensity>(propDensity ?? 'compact');
@@ -144,6 +149,47 @@ export function DataTable<T extends object>({
         }
     }, [columnVisibility, userColumns, onIncludesChange]);
 
+    const [columnOrder, setColumnOrder] = useState<string[]>(() => {
+        if (propColumnOrder) return propColumnOrder;
+        if (viewsKey && typeof window !== 'undefined') {
+            try {
+                const saved = localStorage.getItem(`fieldops_col_order_${viewsKey}`);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+                }
+            } catch {}
+        }
+        return [];
+    });
+
+    useEffect(() => {
+        if (propColumnOrder) {
+            setColumnOrder(propColumnOrder);
+            return;
+        }
+        const currentIds = columns
+            .map((c) => (c.id ?? (c as { accessorKey?: string }).accessorKey ?? ''))
+            .filter(Boolean);
+
+        setColumnOrder((prev) => {
+            if (!prev.length) return currentIds;
+            const valid = prev.filter((id) => currentIds.includes(id));
+            const newCols = currentIds.filter((id) => !valid.includes(id));
+            return [...valid, ...newCols];
+        });
+    }, [columns, propColumnOrder]);
+
+    const handleColumnOrderChange = (newOrder: string[]) => {
+        setColumnOrder(newOrder);
+        propOnColumnOrderChange?.(newOrder);
+        if (viewsKey && typeof window !== 'undefined') {
+            try {
+                localStorage.setItem(`fieldops_col_order_${viewsKey}`, JSON.stringify(newOrder));
+            } catch {}
+        }
+    };
+
     const table = useReactTable<T>({
         data,
         columns,
@@ -177,11 +223,19 @@ export function DataTable<T extends object>({
             setColumnVisibility(next);
             propOnColumnVisibilityChange?.(next);
         },
+        onColumnOrderChange: (updaterOrValue) => {
+            const next =
+                typeof updaterOrValue === 'function'
+                    ? updaterOrValue(columnOrder)
+                    : updaterOrValue;
+            handleColumnOrderChange(next);
+        },
         state: {
             globalFilter,
             rowSelection,
             columnFilters,
             columnVisibility,
+            columnOrder,
         },
         initialState: {
             pagination: {
@@ -206,24 +260,108 @@ export function DataTable<T extends object>({
         setRowSelection({});
     };
 
+    const effectiveViewsKey =
+        viewsKey ??
+        (recordLabel
+            ? `${recordLabel.toLowerCase().replace(/\s+/g, '-')}-views`
+            : undefined);
+
     const handleExport = () => {
-        if (!exportColumns?.length) return;
-        const rows = table.getFilteredRowModel().rows.map((r) => r.original);
-        const escape = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-        const header = exportColumns.map((c) => escape(c.label)).join(',');
-        const body = rows
+        // Collect all visible leaf columns that are actual data columns
+        const visibleCols = table
+            .getVisibleLeafColumns()
+            .filter((col) => {
+                if (
+                    col.id === 'select' ||
+                    col.id === '__select' ||
+                    col.id === 'actions' ||
+                    col.id === 'action'
+                ) {
+                    return false;
+                }
+                if (col.id.toLowerCase().includes('action')) {
+                    return false;
+                }
+                return true;
+            });
+
+        if (visibleCols.length === 0) return;
+
+        // If user has checked specific rows, export only those; otherwise all filtered rows
+        const targetRows =
+            table.getFilteredSelectedRowModel().rows.length > 0
+                ? table.getFilteredSelectedRowModel().rows
+                : table.getFilteredRowModel().rows;
+
+        if (targetRows.length === 0) return;
+
+        const colsWithLabels = visibleCols.map((col) => {
+            const matchingExportCol = exportColumns?.find(
+                (ec) => String(ec.key) === col.id,
+            );
+            const meta = col.columnDef.meta;
+            const header = col.columnDef.header;
+            let label =
+                matchingExportCol?.label ??
+                meta?.columnLabel ??
+                meta?.filterLabel;
+            if (!label) {
+                if (typeof header === 'string' && header.trim()) {
+                    label = header;
+                } else {
+                    label = col.id
+                        .replace(/_/g, ' ')
+                        .replace(/([a-z])([A-Z])/g, '$1 $2')
+                        .replace(/\b([a-z])/g, (c) => c.toUpperCase());
+                }
+            }
+            return {
+                id: col.id,
+                label,
+            };
+        });
+
+        const escape = (v: unknown): string => {
+            if (v == null) return '""';
+            if (v instanceof Date) return `"${v.toISOString()}"`;
+            if (Array.isArray(v)) {
+                return `"${v.map((item) => String(item ?? '')).join('; ').replace(/"/g, '""')}"`;
+            }
+            if (typeof v === 'object') {
+                const obj = v as Record<string, unknown>;
+                if (typeof obj.name === 'string') return `"${obj.name.replace(/"/g, '""')}"`;
+                if (typeof obj.label === 'string') return `"${obj.label.replace(/"/g, '""')}"`;
+                if (typeof obj.title === 'string') return `"${obj.title.replace(/"/g, '""')}"`;
+                return `"${JSON.stringify(v).replace(/"/g, '""')}"`;
+            }
+            return `"${String(v).replace(/"/g, '""')}"`;
+        };
+
+        const header = colsWithLabels.map((c) => escape(c.label)).join(',');
+        const body = targetRows
             .map((row) =>
-                exportColumns
-                    .map((c) => escape((row as Record<string, unknown>)[c.key as string]))
+                colsWithLabels
+                    .map((c) => {
+                        let val: unknown = undefined;
+                        try {
+                            val = row.getValue(c.id);
+                        } catch {}
+                        if (val === undefined || val === null) {
+                            val = (row.original as Record<string, unknown>)[c.id];
+                        }
+                        return escape(val);
+                    })
                     .join(','),
             )
             .join('\n');
+
         const csv = `${header}\n${body}`;
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = exportFileName ?? 'export.csv';
+        const defaultFilename = `${recordLabel ? recordLabel.replace(/\s+/g, '-') : 'export'}.csv`;
+        link.download = exportFileName ?? defaultFilename;
         link.click();
         URL.revokeObjectURL(url);
     };
@@ -236,12 +374,14 @@ export function DataTable<T extends object>({
                 searchPlaceholder={searchPlaceholder}
                 globalFilter={globalFilter}
                 selectedCount={selectedRows.length}
+                filteredRowCount={table.getFilteredRowModel().rows.length}
                 onGlobalFilterChange={setGlobalFilter}
                 onDeleteSelected={onDeleteSelected ? handleDeleteSelected : undefined}
-                onExport={exportColumns?.length ? handleExport : undefined}
+                onExport={enableExport ? handleExport : undefined}
                 toolbarEnd={toolbarEnd}
                 views={views}
-                viewsKey={viewsKey}
+                viewsKey={effectiveViewsKey}
+                enableViews={enableViews}
                 columnFilters={columnFilters}
                 onApplyView={(v) => setColumnFilters(v ?? [])}
                 density={density}
@@ -274,7 +414,13 @@ export function DataTable<T extends object>({
                                 );
                             })}
                         </colgroup>
-                        <DataTableHeader table={table} density={density} verticalLines={verticalLines} />
+                        <DataTableHeader
+                            table={table}
+                            density={density}
+                            verticalLines={verticalLines}
+                            enableColumnReordering={enableColumnReordering}
+                            onColumnOrderChange={handleColumnOrderChange}
+                        />
                         <DataTableBody
                             table={table}
                             loading={loading}

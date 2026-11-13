@@ -108,12 +108,12 @@ export function SearchBar() {
 
         for (const t of technicians) {
             if (out.filter((r) => r.type === 'Technician').length >= MAX_PER_GROUP) break;
-            if (has(t.name, t.email, t.status)) {
+            if (has(t.name, t.email, t.status, t.employeeId)) {
                 out.push({
                     id: `tech-${t.id}`,
                     type: 'Technician',
                     label: t.name,
-                    sublabel: t.status ?? 'Technician',
+                    sublabel: t.employeeId ? `${t.employeeId} · ${t.status ?? 'Technician'}` : (t.status ?? 'Technician'),
                     href: '/technicians',
                     icon: Wrench,
                 });
@@ -174,10 +174,12 @@ export function SearchBar() {
     }, []);
 
     // Auto-close on route change
+    /* eslint-disable react-hooks/set-state-in-effect */
     useEffect(() => {
         setMobileOpen(false);
         setOpen(false);
     }, [pathname]);
+    /* eslint-enable react-hooks/set-state-in-effect */
 
     const go = (href: string) => {
         router.push(href);

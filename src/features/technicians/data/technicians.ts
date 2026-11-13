@@ -54,6 +54,7 @@ export const technicianFormSchema = z.object({
     activeJobs: z.number().min(0, 'Must be 0 or more'),
     rating: z.number().min(0).max(5, 'Max rating is 5'),
     skills: z.string().min(1, 'Add at least one skill'),
+    password: z.string().optional().or(z.literal('')),
 });
 
 export type TechnicianFormInput = z.infer<typeof technicianFormSchema>;

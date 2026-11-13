@@ -26,7 +26,7 @@ export function FormSection({
     return (
         // Shaded container + surface-toned fields (see .form-fields in
         // globals.css) — the same shade-difference treatment as the auth forms.
-        <section className="form-fields space-y-4 rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_5%,var(--surface))] p-5">
+        <section className="form-fields space-y-4 rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-5">
             <div className="flex items-center gap-2.5">
                 {icon && (
                     <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary">

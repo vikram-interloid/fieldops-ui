@@ -1,10 +1,11 @@
 'use client';
 
+import { useState } from 'react';
 import {
     flexRender,
     type Table,
 } from '@tanstack/react-table';
-import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, GripVertical } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { ColumnFilter } from './column-filter';
 
@@ -14,6 +15,8 @@ type DataTableHeaderProps<T extends object> = Readonly<{
     table: Table<T>;
     density?: TableDensity;
     verticalLines?: boolean;
+    enableColumnReordering?: boolean;
+    onColumnOrderChange?: (columnOrder: string[]) => void;
 }>;
 
 const DENSITY_HEADER_CELL: Record<TableDensity, string> = {
@@ -29,7 +32,75 @@ export function DataTableHeader<T extends object>({
     table,
     density = 'compact',
     verticalLines = true,
+    enableColumnReordering = true,
+    onColumnOrderChange,
 }: DataTableHeaderProps<T>) {
+    const [draggingColumnId, setDraggingColumnId] = useState<string | null>(null);
+    const [dropTarget, setDropTarget] = useState<{ id: string; position: 'left' | 'right' } | null>(null);
+
+    const handleDragStart = (e: React.DragEvent<HTMLElement>, columnId: string) => {
+        e.dataTransfer.setData('text/plain', columnId);
+        e.dataTransfer.effectAllowed = 'move';
+        setDraggingColumnId(columnId);
+    };
+
+    const handleDragOver = (e: React.DragEvent<HTMLElement>, columnId: string) => {
+        if (!draggingColumnId || draggingColumnId === columnId || columnId === 'select') return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        const rect = e.currentTarget.getBoundingClientRect();
+        const position = e.clientX < rect.left + rect.width / 2 ? 'left' : 'right';
+        setDropTarget({ id: columnId, position });
+    };
+
+    const handleDragLeave = (e: React.DragEvent<HTMLTableCellElement>) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+            setDropTarget(null);
+        }
+    };
+
+    const handleDrop = (e: React.DragEvent<HTMLElement>, targetColumnId: string) => {
+        e.preventDefault();
+        if (!draggingColumnId || draggingColumnId === targetColumnId || targetColumnId === 'select') {
+            setDraggingColumnId(null);
+            setDropTarget(null);
+            return;
+        }
+
+        const currentOrder = table.getState().columnOrder?.length
+            ? [...table.getState().columnOrder]
+            : table.getAllLeafColumns().map((c) => c.id);
+
+        const fromIndex = currentOrder.indexOf(draggingColumnId);
+        let toIndex = currentOrder.indexOf(targetColumnId);
+
+        if (fromIndex !== -1 && toIndex !== -1) {
+            currentOrder.splice(fromIndex, 1);
+            toIndex = currentOrder.indexOf(targetColumnId);
+            if (dropTarget?.position === 'right') {
+                toIndex += 1;
+            }
+            currentOrder.splice(toIndex, 0, draggingColumnId);
+
+            // Ensure 'select' stays at index 0 if present
+            const selectIndex = currentOrder.indexOf('select');
+            if (selectIndex > 0) {
+                currentOrder.splice(selectIndex, 1);
+                currentOrder.unshift('select');
+            }
+
+            table.setColumnOrder(currentOrder);
+            onColumnOrderChange?.(currentOrder);
+        }
+
+        setDraggingColumnId(null);
+        setDropTarget(null);
+    };
+
+    const handleDragEnd = () => {
+        setDraggingColumnId(null);
+        setDropTarget(null);
+    };
     return (
         <thead className={cn('sticky top-0 z-20', HEADER_BG)}>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -62,10 +133,25 @@ export function DataTableHeader<T extends object>({
                                       .replace(/\b([a-z])/g, (char) => char.toUpperCase())
                                 : rawLabel;
 
+                        const isSelect = header.column.id === 'select';
+                        const canReorder = enableColumnReordering && !isSelect && !header.isPlaceholder;
+                        const isDragging = draggingColumnId === header.column.id;
+                        const isDropTarget = dropTarget?.id === header.column.id;
+
+                        const dragHandle = canReorder ? (
+                            <span
+                                aria-hidden
+                                className="opacity-0 group-hover/th:opacity-50 hover:!opacity-100 transition-opacity duration-150 shrink-0 text-(--text-muted) cursor-grab active:cursor-grabbing mr-0.5"
+                            >
+                                <GripVertical className="h-3 w-3" />
+                            </span>
+                        ) : null;
+
                         let content: React.ReactNode = null;
                         if (!header.isPlaceholder) {
                             content = sortable ? (
                                 <div className={justify}>
+                                    {dragHandle}
                                     <button
                                         type="button"
                                         onClick={header.column.getToggleSortingHandler()}
@@ -93,6 +179,7 @@ export function DataTableHeader<T extends object>({
                                 </div>
                             ) : (
                                 <div className={justify}>
+                                    {dragHandle}
                                     <span className="font-bold text-(--text-primary) truncate">
                                         {label}
                                     </span>
@@ -104,10 +191,15 @@ export function DataTableHeader<T extends object>({
                         }
 
                         const canResize = header.column.getCanResize();
-                        const isSelect = header.column.id === 'select';
                         return (
                             <th
                                 key={header.id}
+                                draggable={canReorder}
+                                onDragStart={canReorder ? (e) => handleDragStart(e, header.column.id) : undefined}
+                                onDragOver={canReorder ? (e) => handleDragOver(e, header.column.id) : undefined}
+                                onDragLeave={canReorder ? handleDragLeave : undefined}
+                                onDrop={canReorder ? (e) => handleDrop(e, header.column.id) : undefined}
+                                onDragEnd={canReorder ? handleDragEnd : undefined}
                                 style={{
                                     width: isSelect ? 44 : header.getSize(),
                                     minWidth: isSelect ? 44 : meta?.minWidth,
@@ -127,6 +219,11 @@ export function DataTableHeader<T extends object>({
                                     !isSelect && meta?.align === 'center' && 'text-center',
                                     !isSelect && meta?.align === 'right' && 'text-right',
                                     !isSelect && (!meta?.align || meta.align === 'left') && 'text-left',
+
+                                    canReorder && 'cursor-grab active:cursor-grabbing hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors',
+                                    isDragging && 'opacity-40 bg-primary/10 border-dashed border-primary/50',
+                                    isDropTarget && dropTarget?.position === 'left' && 'before:absolute before:left-0 before:top-0 before:bottom-0 before:w-1 before:bg-primary before:z-30 before:shadow-[0_0_8px_var(--primary)]',
+                                    isDropTarget && dropTarget?.position === 'right' && 'after:absolute after:right-0 after:top-0 after:bottom-0 after:w-1 after:bg-primary after:z-30 after:shadow-[0_0_8px_var(--primary)]',
 
                                     meta?.sticky === 'left' &&
                                         cn('sticky left-0 z-30 shadow-[2px_0_0_0_var(--border)]', HEADER_BG),

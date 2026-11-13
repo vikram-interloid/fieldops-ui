@@ -7,8 +7,10 @@ import {
     ChevronDown,
     Columns3,
     type LucideIcon,
+    Search,
     SlidersHorizontal,
     TableProperties,
+    X,
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -123,9 +125,11 @@ function TableAccordion<T>({
     const [isOpen, setIsOpen] = useState(defaultOpen ?? hasActiveField);
     const activeCount = columns.filter((col) => col.getIsVisible()).length;
 
-    // Auto-expand when a field inside this table becomes active
+    // Auto-expand when a field inside this table becomes active or when defaultOpen changes
     useEffect(() => {
-        if (hasActiveField && defaultOpen === undefined) {
+        if (defaultOpen !== undefined) {
+            setIsOpen(defaultOpen);
+        } else if (hasActiveField) {
             setIsOpen(true);
         }
     }, [hasActiveField, defaultOpen]);
@@ -261,6 +265,28 @@ export function ColumnVisibility<T>({
         return Array.from(groups.entries());
     }, [relations]);
 
+    const [search, setSearch] = useState('');
+    const q = search.trim().toLowerCase();
+
+    const filteredBase = useMemo(() => {
+        if (!q) return base;
+        return base.filter((c) => columnLabel(c).toLowerCase().includes(q));
+    }, [base, q]);
+
+    const filteredRelationGroups = useMemo(() => {
+        if (!q) return relationGroups;
+        return relationGroups
+            .map(([tableName, groupColumns]) => {
+                const matchingCols = groupColumns.filter(
+                    (col) =>
+                        cleanFieldLabel(col, tableName).toLowerCase().includes(q) ||
+                        tableName.toLowerCase().includes(q),
+                );
+                return [tableName, matchingCols] as [string, Column<T, unknown>[]];
+            })
+            .filter(([, cols]) => cols.length > 0);
+    }, [relationGroups, q]);
+
     return (
         <Popover>
             <PopoverTrigger asChild>
@@ -274,40 +300,79 @@ export function ColumnVisibility<T>({
             </PopoverTrigger>
             <PopoverContent
                 align="end"
-                className="w-72 rounded-xl border border-(--border) bg-surface p-3 shadow-lg"
+                className="w-96 sm:w-[28rem] rounded-xl border border-(--border) bg-surface p-3.5 shadow-xl"
             >
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-(--text-secondary)">
-                    Toggle columns
-                </p>
-                <div className="max-h-80 space-y-0.5 overflow-y-auto pr-0.5">
-                    {base.length > 0 && (
+                <div className="mb-2.5 flex items-center justify-between gap-2">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-(--text-secondary)">
+                        Toggle Columns
+                    </p>
+                    <span className="rounded-full bg-(--surface-secondary) px-2 py-0.5 text-[11px] font-medium text-(--text-muted)">
+                        {totalVisibleCount} of {hideable.length} visible
+                    </span>
+                </div>
+
+                {hideable.length > 6 && (
+                    <div className="relative mb-2.5">
+                        <Search
+                            size={14}
+                            className="absolute left-2.5 top-1/2 -translate-y-1/2 text-(--text-muted)"
+                        />
+                        <input
+                            type="text"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            placeholder="Filter columns..."
+                            className="h-8.5 w-full rounded-lg border border-(--border) bg-surface pl-8 pr-7 text-xs text-(--text-primary) placeholder:text-(--text-muted) outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                        />
+                        {search && (
+                            <button
+                                type="button"
+                                aria-label="Clear filter"
+                                onClick={() => setSearch('')}
+                                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-(--text-muted) hover:text-(--text-primary)"
+                            >
+                                <X size={13} />
+                            </button>
+                        )}
+                    </div>
+                )}
+
+                <div className="max-h-[30rem] space-y-1 overflow-y-auto pr-1">
+                    {filteredBase.length > 0 && (
                         <TableAccordion
                             tableName={baseTableName}
-                            columns={base}
-                            defaultOpen={true}
+                            columns={filteredBase}
+                            defaultOpen={Boolean(q) || true}
                             icon={Columns3}
                             isRelation={false}
                             isHideDisabled={isHideDisabled}
                         />
                     )}
 
-                    {relationGroups.length > 0 && (
+                    {filteredRelationGroups.length > 0 && (
                         <>
                             <div className="my-2 h-px bg-(--border-subtle)" />
                             <p className="px-2 pb-1 text-[0.7rem] font-semibold uppercase tracking-wider text-(--text-secondary)">
                                 Extended Tables
                             </p>
-                            {relationGroups.map(([tableName, groupColumns]) => (
+                            {filteredRelationGroups.map(([tableName, groupColumns]) => (
                                 <TableAccordion
                                     key={tableName}
                                     tableName={tableName}
                                     columns={groupColumns}
                                     icon={TableProperties}
+                                    defaultOpen={Boolean(q)}
                                     isRelation={true}
                                     isHideDisabled={isHideDisabled}
                                 />
                             ))}
                         </>
+                    )}
+
+                    {filteredBase.length === 0 && filteredRelationGroups.length === 0 && (
+                        <div className="py-6 text-center text-xs text-(--text-muted)">
+                            No columns match &quot;{search}&quot;
+                        </div>
                     )}
                 </div>
             </PopoverContent>

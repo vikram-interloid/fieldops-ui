@@ -40,9 +40,8 @@ export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
-        {/* Runtime config (API URL) — loaded before the app so it can be
-            edited in S3 after deploy without a rebuild. */}
-        <Script src="/env.js" strategy="beforeInteractive" />
+        {/* Runtime config (API URL) — loaded afterInteractive so it does not block rendering */}
+        <Script src="/env.js" strategy="afterInteractive" />
         <Script id="theme-init" strategy="beforeInteractive">
           {themeScript}
         </Script>

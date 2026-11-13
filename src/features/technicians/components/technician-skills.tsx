@@ -1,10 +1,11 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { Plus, Wrench, X, Check } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Plus, Wrench, X, Check, Loader2 } from 'lucide-react';
 
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { toast } from '@/components/ui/toast';
 import { cn } from '@/lib/cn';
 import { useMounted } from '@/hooks/use-mounted';
 import { useTechniciansStore } from '@/store/technicians-store';
@@ -14,17 +15,26 @@ type SkillRow = { name: string; count: number; custom: boolean };
 
 /**
  * Team Skills overview: every skill across the workforce with how many
- * technicians hold it, plus an "Add Skill" action to extend the catalog.
+ * technicians hold it, plus an "Add Skill" action to extend the catalog
+ * and persist skills in the database via the API.
  */
 export function TechnicianSkills() {
     const mounted = useMounted();
     const technicians = useTechniciansStore((s) => s.items);
     const custom = useSkillsStore((s) => s.custom);
+    const fetchSkills = useSkillsStore((s) => s.fetch);
     const addSkill = useSkillsStore((s) => s.add);
     const removeSkill = useSkillsStore((s) => s.remove);
+    const loading = useSkillsStore((s) => s.loading);
+    const hydrated = useSkillsStore((s) => s.hydrated);
 
     const [adding, setAdding] = useState(false);
+    const [saving, setSaving] = useState(false);
     const [value, setValue] = useState('');
+
+    useEffect(() => {
+        fetchSkills();
+    }, [fetchSkills]);
 
     const skills = useMemo<SkillRow[]>(() => {
         const counts = new Map<string, number>();
@@ -43,11 +53,32 @@ export function TechnicianSkills() {
         })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
     }, [technicians, custom]);
 
-    const submit = () => {
-        addSkill(value);
-        setValue('');
-        setAdding(false);
+    const submit = async () => {
+        const trimmed = value.trim();
+        if (!trimmed) return;
+        try {
+            setSaving(true);
+            await addSkill(trimmed);
+            toast.success(`Skill "${trimmed}" added to catalog`);
+            setValue('');
+            setAdding(false);
+        } catch (err) {
+            toast.error((err as Error).message || 'Failed to add skill');
+        } finally {
+            setSaving(false);
+        }
     };
+
+    const handleRemove = async (name: string) => {
+        try {
+            await removeSkill(name);
+            toast.success(`Skill "${name}" removed`);
+        } catch (err) {
+            toast.error((err as Error).message || 'Failed to remove skill');
+        }
+    };
+
+    const isInitialLoading = !mounted || (!hydrated && loading && custom.length === 0);
 
     return (
         <Card>
@@ -66,28 +97,31 @@ export function TechnicianSkills() {
                     <div className="flex items-center gap-1.5">
                         <input
                             autoFocus
+                            disabled={saving}
                             value={value}
                             onChange={(e) => setValue(e.target.value)}
                             onKeyDown={(e) => {
                                 if (e.key === 'Enter') submit();
-                                if (e.key === 'Escape') setAdding(false);
+                                if (e.key === 'Escape' && !saving) setAdding(false);
                             }}
                             placeholder="New skill name"
-                            className="h-9 w-40 rounded-lg border border-(--field-border) bg-surface px-3 text-sm text-(--text-primary) outline-none focus:border-primary"
+                            className="h-9 w-40 rounded-lg border border-(--field-border) bg-surface px-3 text-sm text-(--text-primary) outline-none focus:border-primary disabled:opacity-50"
                         />
                         <button
                             type="button"
+                            disabled={saving || !value.trim()}
                             onClick={submit}
                             aria-label="Save skill"
-                            className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-white transition-colors hover:bg-[var(--primary-hover)]"
+                            className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-white transition-colors hover:bg-[var(--primary-hover)] disabled:opacity-50"
                         >
-                            <Check size={16} />
+                            {saving ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
                         </button>
                         <button
                             type="button"
+                            disabled={saving}
                             onClick={() => setAdding(false)}
                             aria-label="Cancel"
-                            className="flex h-9 w-9 items-center justify-center rounded-lg text-(--text-secondary) transition-colors hover:bg-(--surface-hover)"
+                            className="flex h-9 w-9 items-center justify-center rounded-lg text-(--text-secondary) transition-colors hover:bg-(--surface-hover) disabled:opacity-50"
                         >
                             <X size={16} />
                         </button>
@@ -104,7 +138,7 @@ export function TechnicianSkills() {
                 )}
             </div>
 
-            {!mounted ? (
+            {isInitialLoading ? (
                 <Skeleton className="h-16 w-full" />
             ) : skills.length === 0 ? (
                 <p className="py-6 text-center text-sm text-(--text-secondary)">
@@ -136,7 +170,7 @@ export function TechnicianSkills() {
                             {skill.custom && (
                                 <button
                                     type="button"
-                                    onClick={() => removeSkill(skill.name)}
+                                    onClick={() => handleRemove(skill.name)}
                                     aria-label={`Remove ${skill.name}`}
                                     className="text-(--text-muted) opacity-0 transition-opacity hover:text-danger group-hover:opacity-100"
                                 >

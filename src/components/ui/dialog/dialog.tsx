@@ -81,8 +81,14 @@ export function DialogContent({
     );
 }
 
-export function DialogHeader({ children }: { children: ReactNode }) {
-    return <div className="mb-5 space-y-1">{children}</div>;
+export function DialogHeader({
+    children,
+    className,
+}: {
+    children: ReactNode;
+    className?: string;
+}) {
+    return <div className={cn('mb-5 space-y-1', className)}>{children}</div>;
 }
 
 export function DialogTitle({
@@ -112,8 +118,14 @@ export function DialogDescription({
     );
 }
 
-export function DialogFooter({ children }: { children: ReactNode }) {
+export function DialogFooter({
+    children,
+    className,
+}: {
+    children: ReactNode;
+    className?: string;
+}) {
     return (
-        <div className="mt-6 flex justify-end gap-3">{children}</div>
+        <div className={cn('mt-6 flex justify-end gap-3', className)}>{children}</div>
     );
 }

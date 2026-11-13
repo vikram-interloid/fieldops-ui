@@ -4,12 +4,13 @@ import { useEffect, useState } from 'react';
 import { ClipboardList, Pencil, PlusCircle } from 'lucide-react';
 
 import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
+    Drawer,
+    DrawerBody,
+    DrawerContent,
+    DrawerDescription,
+    DrawerHeader,
+    DrawerTitle,
+} from '@/components/ui/drawer';
 import { Skeleton } from '@/components/ui/skeleton';
 import { techniciansService } from '@/services/technicians.service';
 import {
@@ -63,26 +64,28 @@ export function TechnicianHistoryDialog({
     }, [open, technicianId]);
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto">
-                <DialogHeader>
-                    <DialogTitle>{technicianName} — History</DialogTitle>
-                    <DialogDescription>
+        <Drawer open={open} onOpenChange={onOpenChange}>
+            <DrawerContent className="max-w-lg sm:max-w-xl">
+                <DrawerHeader>
+                    <DrawerTitle>{technicianName} — History</DrawerTitle>
+                    <DrawerDescription>
                         Every change recorded for this technician.
-                    </DialogDescription>
-                </DialogHeader>
+                    </DrawerDescription>
+                </DrawerHeader>
 
-                {loading && (
-                    <div className="space-y-3">
-                        <Skeleton className="h-12 w-full" />
-                        <Skeleton className="h-12 w-full" />
-                    </div>
-                )}
-                {error && <p className="text-sm text-danger">{error}</p>}
-                {events && !loading && (
-                    <EventTimeline events={events} meta={EVENT_META} />
-                )}
-            </DialogContent>
-        </Dialog>
+                <DrawerBody>
+                    {loading && (
+                        <div className="space-y-3">
+                            <Skeleton className="h-12 w-full" />
+                            <Skeleton className="h-12 w-full" />
+                        </div>
+                    )}
+                    {error && <p className="text-sm text-danger">{error}</p>}
+                    {events && !loading && (
+                        <EventTimeline events={events} meta={EVENT_META} />
+                    )}
+                </DrawerBody>
+            </DrawerContent>
+        </Drawer>
     );
 }

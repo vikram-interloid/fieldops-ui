@@ -15,12 +15,13 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
+    Drawer,
+    DrawerBody,
+    DrawerContent,
+    DrawerDescription,
+    DrawerHeader,
+    DrawerTitle,
+} from '@/components/ui/drawer';
 import { EditCaseDrawer } from './edit-case-drawer';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/cn';
@@ -169,11 +170,11 @@ export function CaseDetailDialog({
     }, [open, caseId]);
     
     return (
-        <Dialog open={open} onOpenChange={handleOpenChange}>
-            <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
-                <DialogHeader>
+        <Drawer open={open} onOpenChange={handleOpenChange}>
+            <DrawerContent className="max-w-xl sm:max-w-2xl">
+                <DrawerHeader>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                        <DialogTitle className="flex flex-wrap items-center gap-2">
+                        <DrawerTitle className="flex flex-wrap items-center gap-2">
                             Case {caseNo}
                             {detail && (
                                 <>
@@ -191,7 +192,7 @@ export function CaseDetailDialog({
                                     </Badge>
                                 </>
                             )}
-                        </DialogTitle>
+                        </DrawerTitle>
                         {detail && detail.status !== 'Converted' && detail.status !== 'Rejected' && (
                             <EditCaseDrawer
                                 caseItem={{
@@ -233,10 +234,12 @@ export function CaseDetailDialog({
                             />
                         )}
                     </div>
-                    <DialogDescription>
+                    <DrawerDescription>
                         {detail?.subject ?? 'Progress and full history.'}
-                    </DialogDescription>
-                </DialogHeader>
+                    </DrawerDescription>
+                </DrawerHeader>
+
+                <DrawerBody>
 
                 {loading && (
                     <div className="space-y-4">
@@ -304,7 +307,8 @@ export function CaseDetailDialog({
                         </div>
                     </div>
                 )}
-            </DialogContent>
-        </Dialog>
-    );
+            </DrawerBody>
+        </DrawerContent>
+    </Drawer>
+);
 }

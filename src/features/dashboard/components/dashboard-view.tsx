@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useMemo, useRef } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import {
     BarChart3,
     LayoutGrid,
@@ -28,10 +28,10 @@ import {
     defaultDashboardFilters,
     isFiltering,
     regionsFrom,
+    serviceTypesFrom,
     type DashboardFilters,
 } from './dashboard-filters';
 import { DashboardOverview } from './dashboard-overview';
-import { DashboardDownload } from './dashboard-download';
 import { getWorkOrderMetrics } from '../analytics';
 
 type DashboardMode = 'overview' | 'analytics';
@@ -62,6 +62,7 @@ export function DashboardView() {
     }, [hydrated, fetch]);
 
     const regions = useMemo(() => regionsFrom(items), [items]);
+    const serviceTypes = useMemo(() => serviceTypesFrom(items), [items]);
 
     const lastUpdated = new Date().toLocaleTimeString([], {
         hour: '2-digit',
@@ -72,10 +73,8 @@ export function DashboardView() {
         void fetch();
     };
 
-    const dashboardRef = useRef<HTMLDivElement>(null);
-
     return (
-        <div className="space-y-5">
+        <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-(--border) bg-surface px-2 py-2">
                 <div className="flex flex-wrap itmes-center gap-3">
                     <div className="flex items-center gap-2 text-sm text-(--text-secondary) pl-2">
@@ -96,11 +95,6 @@ export function DashboardView() {
 
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
-                    <DashboardDownload
-                        containerRef={dashboardRef}
-                        title="FieldOps Dashboard"
-                        fileName="fieldops-dashboard"
-                    />
                     <div className="inline-flex rounded-xl border border-(--border) bg-surface p-1">
                         {MODES.map((m) => {
                             const Icon = m.icon;
@@ -126,33 +120,40 @@ export function DashboardView() {
                 </div>
             </div>
 
-            <div className="flex flex-col gap-4 lg:flex-row-reverse" ref={dashboardRef}>
+            <div className="flex flex-col gap-3 lg:flex-row-reverse">
                 {filtersOpen ? (
                     <DashboardFilterBar
                         filters={filters}
                         onChange={setFilters}
                         onCollapse={() => setFiltersOpen(false)}
                         regions={regions}
+                        serviceTypes={serviceTypes}
+                        workOrders={items}
                     />
                 ) : (
                     <button
                         type="button"
                         onClick={() => setFiltersOpen(true)}
-                        className="relative inline-flex items-center gap-2 self-start rounded-xl border border-(--border-subtle) bg-surface px-3 py-2.5 text-sm font-medium text-(--text-secondary) shadow-sm transition-colors hover:border-primary hover:text-primary lg:flex-col lg:gap-3 lg:px-2.5 lg:py-4"
+                        className="relative inline-flex items-center gap-2 self-start rounded-2xl border-0 bg-(--surface-secondary) px-3 py-3 text-sm font-medium text-(--text-secondary) shadow-md transition-all hover:bg-(--surface-hover) hover:text-primary lg:flex-col lg:gap-3 lg:px-3 lg:py-5"
                     >
-                        <SlidersHorizontal size={15} className={isFiltering(filters) ? 'text-primary' : ''} />
+                        <SlidersHorizontal size={16} className={isFiltering(filters) ? 'text-primary' : ''} />
                         <span className="lg:[writing-mode:vertical-rl]">
                             Filters
                         </span>
                         {isFiltering(filters) && (
-                            <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-white">
-                                {filters.statuses.length + filters.priorities.length + filters.regions.length + (filters.search ? 1 : 0)}
+                            <span className="absolute -right-1 -top-1 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white shadow-sm">
+                                {filters.statuses.length +
+                                    filters.priorities.length +
+                                    filters.regions.length +
+                                    (filters.serviceTypes?.length ?? 0) +
+                                    (filters.search ? 1 : 0) +
+                                    (filters.range !== defaultDashboardFilters.range ? 1 : 0)}
                             </span>
                         )}
                     </button>
                 )}
 
-                <div className="min-w-0 flex-1 space-y-5">
+                <div className="min-w-0 flex-1 space-y-3">
                     {mode === 'overview' ? (
                         <DashboardOverview
                             filters={filters}
@@ -165,7 +166,7 @@ export function DashboardView() {
                             </div>
 
                             {/* Headline health + revenue */}
-                            <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+                            <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
                                 <div className="min-w-0 lg:col-span-1" data-widget="SLA Gauge">
                                     <SlaGaugeWidget filters={filters} />
                                 </div>
@@ -178,7 +179,7 @@ export function DashboardView() {
                             </div>
 
                             {/* Trend + service mix */}
-                            <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
+                            <div className="grid grid-cols-1 gap-3 lg:grid-cols-5">
                                 <div className="min-w-0 lg:col-span-3" data-widget="SLA Trend">
                                     <SlaTrendWidget filters={filters} />
                                 </div>
@@ -189,7 +190,7 @@ export function DashboardView() {
                             </div>
 
                             {/* Team + region distribution */}
-                            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
 
                                 <div className="min-w-0" data-widget="Regional Breakdown">
                                     <RegionalBreakdownWidget filters={filters} />

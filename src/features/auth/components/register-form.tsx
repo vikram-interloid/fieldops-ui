@@ -547,7 +547,7 @@ export function RegisterForm({ onSwitch }: { readonly onSwitch?: () => void }) {
                             </FormField>
                         </div>
                         {geoStatus === 'success' && (
-                            <p className="-mt-2 text-xs text-(--success,#16a34a)">
+                            <p className="-mt-2 text-xs text-primary">
                                 Location captured. It’ll be saved as your HQ.
                             </p>
                         )}

@@ -1,17 +1,23 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import {
-    User,
-    Phone,
-    Mail,
+    Building2,
     Calendar,
+    CheckCircle2,
     Clock,
-    Wrench,
+    ExternalLink,
     FileText,
+    Mail,
+    MapPin,
+    Phone,
+    User,
+    Wrench,
     AlertTriangle,
 } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogContent,
@@ -24,22 +30,94 @@ import { WorkOrderLocationPanel } from '@/features/work-orders/components/work-o
 import type { WorkOrder } from '@/features/work-orders/data/work-orders';
 
 /* ─────────────────────────────────────────────────────────────────────────── */
-/*  Helpers                                                                    */
+/*  Helpers & Subcomponents                                                    */
 /* ─────────────────────────────────────────────────────────────────────────── */
 
 function fmt(date: string | Date | undefined): string {
     if (!date) return '—';
-    return new Intl.DateTimeFormat('en-IN', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: true,
-    }).format(new Date(date));
+    try {
+        return new Intl.DateTimeFormat('en-IN', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true,
+        }).format(new Date(date));
+    } catch {
+        return String(date);
+    }
 }
 
-function DetailRow({
+const STEPS = ['Open', 'In Progress', 'Completed'] as const;
+
+function stepIndex(status: string): number {
+    if (status === 'Completed') return 2;
+    if (status === 'In Progress' || status === 'Overdue') return 1;
+    return 0;
+}
+
+function Stepper({ status }: Readonly<{ status: string }>) {
+    const active = stepIndex(status);
+    const overdue = status === 'Overdue';
+
+    return (
+        <div className="flex items-center">
+            {STEPS.map((label, i) => {
+                const done = i < active;
+                const current = i === active;
+                const warn = current && overdue;
+                return (
+                    <div key={label} className="flex flex-1 items-center last:flex-none">
+                        <div className="flex flex-col items-center gap-1.5">
+                            <div
+                                className={cn(
+                                    'flex h-7 w-7 items-center justify-center rounded-full border-2 text-xs font-semibold transition-colors',
+                                    done &&
+                                        'border-primary bg-primary text-white',
+                                    current &&
+                                        !warn &&
+                                        'border-primary text-primary ring-4 ring-[color-mix(in_srgb,var(--primary)_18%,transparent)]',
+                                    warn &&
+                                        'border-danger text-danger ring-4 ring-[color-mix(in_srgb,var(--danger)_18%,transparent)]',
+                                    !done &&
+                                        !current &&
+                                        'border-(--border) text-(--text-secondary)',
+                                )}
+                            >
+                                {done ? <CheckCircle2 size={15} /> : i + 1}
+                            </div>
+                            <span
+                                className={cn(
+                                    'text-[11px] font-medium',
+                                    current
+                                        ? warn
+                                            ? 'text-danger font-semibold'
+                                            : 'text-(--text-primary) font-semibold'
+                                        : 'text-(--text-secondary)',
+                                )}
+                            >
+                                {warn ? 'Overdue' : label}
+                            </span>
+                        </div>
+                        {i < STEPS.length - 1 && (
+                            <div
+                                className={cn(
+                                    'mx-2 h-0.5 flex-1 rounded-full',
+                                    i < active
+                                        ? 'bg-primary'
+                                        : 'bg-(--border)',
+                                )}
+                            />
+                        )}
+                    </div>
+                );
+            })}
+        </div>
+    );
+}
+
+function DetailItem({
     icon: Icon,
     label,
     value,
@@ -52,32 +130,24 @@ function DetailRow({
 }>) {
     if (!value) return null;
     return (
-        <div className="flex items-start gap-3 py-2.5 border-b border-(--border-subtle) last:border-0">
-            <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-(--primary-soft) text-primary">
-                <Icon size={14} />
+        <div className="flex items-start gap-2.5 py-1.5">
+            <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-primary">
+                <Icon size={13} />
             </div>
             <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-(--text-muted)">
+                <p className="text-[11px] font-medium text-(--text-muted)">
                     {label}
                 </p>
-                <p className={cn('mt-0.5 text-sm font-medium text-(--text-primary) break-words', className)}>
+                <div className={cn('text-sm font-medium text-(--text-primary) break-words', className)}>
                     {value}
-                </p>
+                </div>
             </div>
         </div>
     );
 }
 
-function SectionLabel({ children }: Readonly<{ children: React.ReactNode }>) {
-    return (
-        <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-(--text-muted)">
-            {children}
-        </p>
-    );
-}
-
 /* ─────────────────────────────────────────────────────────────────────────── */
-/*  Centered detail modal                                                      */
+/*  Work Order Detail Dialog                                                   */
 /* ─────────────────────────────────────────────────────────────────────────── */
 
 type Props = Readonly<{
@@ -86,6 +156,8 @@ type Props = Readonly<{
 }>;
 
 export function WorkOrderDetailDrawer({ order, onClose }: Props) {
+    const router = useRouter();
+
     return (
         <Dialog
             open={!!order}
@@ -94,147 +166,188 @@ export function WorkOrderDetailDrawer({ order, onClose }: Props) {
             }}
         >
             {order && (
-                <DialogContent className="max-w-2xl gap-0 p-0">
+                <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col p-0 overflow-hidden">
                     {/* Header */}
-                    <div className="space-y-1 border-b border-(--border-subtle) px-6 py-5 pr-14">
-                        <p className="text-xs font-semibold uppercase tracking-widest text-(--text-muted)">
-                            Work Order
-                        </p>
-                        <DialogTitle className="text-xl font-bold">
-                            {order.workOrderNo}
-                        </DialogTitle>
-                        <DialogDescription className="sr-only">
-                            Work order {order.workOrderNo} details
-                        </DialogDescription>
-                        <div className="flex flex-wrap items-center gap-2 pt-1">
-                            <Badge variant={statusVariant[order.status]}>
-                                {order.status}
-                            </Badge>
-                            <Badge variant={priorityVariant[order.priority]}>
-                                {order.priority}
-                            </Badge>
-                            {order.serviceType && (
-                                <Badge variant="neutral">{order.serviceType}</Badge>
-                            )}
+                    <div className="flex items-start justify-between border-b border-(--border-subtle) px-6 py-5 bg-surface">
+                        <div className="space-y-1.5 pr-8">
+                            <div className="flex items-center gap-2.5">
+                                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary shrink-0">
+                                    <Wrench size={16} />
+                                </div>
+                                <div>
+                                    <span className="text-[10px] font-semibold uppercase tracking-wider text-(--text-muted)">
+                                        Work Order Details
+                                    </span>
+                                    <DialogTitle className="text-lg font-bold text-(--text-primary)">
+                                        {order.workOrderNo}
+                                    </DialogTitle>
+                                </div>
+                            </div>
+                            <DialogDescription className="sr-only">
+                                Details for work order {order.workOrderNo}
+                            </DialogDescription>
+                            <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                                <Badge dot variant={statusVariant[order.status]}>
+                                    {order.status}
+                                </Badge>
+                                <Badge dot variant={priorityVariant[order.priority]}>
+                                    {order.priority}
+                                </Badge>
+                                {order.serviceType && (
+                                    <Badge variant="neutral">{order.serviceType}</Badge>
+                                )}
+                                <Badge variant={order.accepted ? 'success' : 'warning'}>
+                                    {order.accepted ? 'Accepted' : 'Pending Acceptance'}
+                                </Badge>
+                            </div>
                         </div>
                     </div>
 
-                    {/* Body */}
-                    <div className="max-h-[65vh] overflow-y-auto px-6 py-4">
+                    {/* Scrollable Body */}
+                    <div className="flex-1 overflow-y-auto p-6 space-y-4">
                         {/* Overdue alert */}
                         {order.status === 'Overdue' && (
-                            <div className="mb-4 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
-                                <AlertTriangle size={15} className="shrink-0" />
-                                This work order is overdue and requires immediate action.
+                            <div className="flex items-center gap-2.5 rounded-xl border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-4 py-3 text-sm font-medium text-danger">
+                                <AlertTriangle size={16} className="shrink-0" />
+                                <span>This work order is overdue and requires immediate attention.</span>
                             </div>
                         )}
 
-                        {/* Customer section */}
-                        <SectionLabel>Customer</SectionLabel>
-                        <div className="mb-4 rounded-xl border border-(--border-subtle) bg-(--surface-muted) px-4 py-1">
-                            <DetailRow icon={User} label="Customer" value={order.customer} />
-                            {order.contactName && (
-                                <DetailRow icon={User} label="Contact" value={order.contactName} />
-                            )}
-                            {order.contactPhone && (
-                                <DetailRow
-                                    icon={Phone}
-                                    label="Phone"
-                                    value={
-                                        <a
-                                            href={`tel:${order.contactPhone}`}
-                                            className="text-primary hover:underline"
-                                        >
-                                            {order.contactPhone}
-                                        </a>
-                                    }
-                                />
-                            )}
-                            {order.contactEmail && (
-                                <DetailRow
-                                    icon={Mail}
-                                    label="Email"
-                                    value={
-                                        <a
-                                            href={`mailto:${order.contactEmail}`}
-                                            className="text-primary hover:underline"
-                                        >
-                                            {order.contactEmail}
-                                        </a>
-                                    }
-                                />
-                            )}
+                        {/* Progress Stepper */}
+                        <div className="rounded-xl border border-(--border-subtle) bg-[color-mix(in_srgb,var(--text-secondary)_4%,var(--surface))] p-4 shadow-xs">
+                            <Stepper status={order.status} />
                         </div>
 
-                        {/* Location section — site address + map */}
-                        <SectionLabel>Location</SectionLabel>
-                        <div className="mb-4 rounded-xl border border-(--border-subtle) bg-(--surface-muted) p-4">
+                        {/* 2-Column Grid of Detail Cards */}
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            {/* Customer Card */}
+                            <div className="rounded-xl border border-(--border-subtle) bg-surface p-4 shadow-xs space-y-2.5">
+                                <div className="flex items-center gap-2 border-b border-(--border-subtle) pb-2">
+                                    <Building2 size={14} className="text-primary" />
+                                    <h4 className="text-xs font-semibold uppercase tracking-wider text-(--text-secondary)">
+                                        Customer
+                                    </h4>
+                                </div>
+                                <div className="space-y-1">
+                                    <DetailItem icon={User} label="Customer" value={order.customer} />
+                                    {order.contactName && (
+                                        <DetailItem icon={User} label="Contact" value={order.contactName} />
+                                    )}
+                                    {order.contactPhone && (
+                                        <DetailItem
+                                            icon={Phone}
+                                            label="Phone"
+                                            value={
+                                                <a
+                                                    href={`tel:${order.contactPhone}`}
+                                                    className="text-primary hover:underline"
+                                                >
+                                                    {order.contactPhone}
+                                                </a>
+                                            }
+                                        />
+                                    )}
+                                    {order.contactEmail && (
+                                        <DetailItem
+                                            icon={Mail}
+                                            label="Email"
+                                            value={
+                                                <a
+                                                    href={`mailto:${order.contactEmail}`}
+                                                    className="text-primary hover:underline truncate block"
+                                                >
+                                                    {order.contactEmail}
+                                                </a>
+                                            }
+                                        />
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Assignment & Schedule Card */}
+                            <div className="rounded-xl border border-(--border-subtle) bg-surface p-4 shadow-xs space-y-2.5">
+                                <div className="flex items-center gap-2 border-b border-(--border-subtle) pb-2">
+                                    <Calendar size={14} className="text-primary" />
+                                    <h4 className="text-xs font-semibold uppercase tracking-wider text-(--text-secondary)">
+                                        Assignment & Schedule
+                                    </h4>
+                                </div>
+                                <div className="space-y-1">
+                                    <DetailItem icon={User} label="Technician" value={order.technician ?? 'Unassigned'} />
+                                    <DetailItem
+                                        icon={Clock}
+                                        label="Estimated Hours"
+                                        value={order.estimatedHours != null ? `${order.estimatedHours}h` : undefined}
+                                    />
+                                    <DetailItem icon={Calendar} label="Scheduled" value={fmt(order.scheduledDate)} />
+                                    <DetailItem
+                                        icon={Calendar}
+                                        label="Due Date"
+                                        value={
+                                            <span className={order.status === 'Overdue' ? 'text-danger font-semibold' : ''}>
+                                                {fmt(order.due)}
+                                            </span>
+                                        }
+                                    />
+                                    {order.resolvedAt && (
+                                        <DetailItem icon={Calendar} label="Resolved" value={fmt(order.resolvedAt)} />
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Location Details */}
+                        <div className="rounded-xl border border-(--border-subtle) bg-surface p-4 shadow-xs space-y-2.5">
+                            <div className="flex items-center gap-2 border-b border-(--border-subtle) pb-2">
+                                <MapPin size={14} className="text-primary" />
+                                <h4 className="text-xs font-semibold uppercase tracking-wider text-(--text-secondary)">
+                                    Location
+                                </h4>
+                            </div>
                             <WorkOrderLocationPanel order={order} />
-                        </div>
-
-                        {/* Assignment section */}
-                        <SectionLabel>Assignment</SectionLabel>
-                        <div className="mb-4 rounded-xl border border-(--border-subtle) bg-(--surface-muted) px-4 py-1">
-                            <DetailRow icon={User} label="Technician" value={order.technician} />
-                            <DetailRow icon={Wrench} label="Service Type" value={order.serviceType} />
-                            <DetailRow
-                                icon={Clock}
-                                label="Estimated Hours"
-                                value={order.estimatedHours != null ? `${order.estimatedHours}h` : undefined}
-                            />
-                        </div>
-
-                        {/* Schedule section */}
-                        <SectionLabel>Schedule</SectionLabel>
-                        <div className="mb-4 rounded-xl border border-(--border-subtle) bg-(--surface-muted) px-4 py-1">
-                            <DetailRow icon={Calendar} label="Created" value={fmt(order.createdAt)} />
-                            <DetailRow icon={Calendar} label="Scheduled" value={fmt(order.scheduledDate)} />
-                            <DetailRow
-                                icon={Calendar}
-                                label="Due Date"
-                                value={
-                                    <span className={order.status === 'Overdue' ? 'text-danger' : ''}>
-                                        {fmt(order.due)}
-                                    </span>
-                                }
-                            />
-                            {order.resolvedAt && (
-                                <DetailRow icon={Calendar} label="Resolved" value={fmt(order.resolvedAt)} />
-                            )}
                         </div>
 
                         {/* Description */}
                         {order.description && (
-                            <>
-                                <SectionLabel>Description</SectionLabel>
-                                <div className="rounded-xl border border-(--border-subtle) bg-(--surface-muted) px-4 py-3">
-                                    <div className="flex gap-3">
-                                        <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-(--primary-soft) text-primary">
-                                            <FileText size={14} />
-                                        </div>
-                                        <p className="text-sm leading-relaxed text-(--text-primary)">
-                                            {order.description}
-                                        </p>
-                                    </div>
+                            <div className="rounded-xl border border-(--border-subtle) bg-surface p-4 shadow-xs space-y-2">
+                                <div className="flex items-center gap-2 border-b border-(--border-subtle) pb-2">
+                                    <FileText size={14} className="text-primary" />
+                                    <h4 className="text-xs font-semibold uppercase tracking-wider text-(--text-secondary)">
+                                        Description
+                                    </h4>
                                 </div>
-                            </>
+                                <p className="text-sm leading-relaxed text-(--text-primary)">
+                                    {order.description}
+                                </p>
+                            </div>
                         )}
                     </div>
 
                     {/* Footer */}
-                    <div className="border-t border-(--border-subtle) px-6 py-4">
-                        <div className="flex items-center justify-between text-xs text-(--text-muted)">
-                            <span>ID: {order.id}</span>
-                            <span
-                                className={cn(
-                                    'font-semibold',
-                                    order.accepted
-                                        ? 'text-success'
-                                        : 'text-warning',
-                                )}
+                    <div className="flex items-center justify-between border-t border-(--border-subtle) px-6 py-4 bg-surface shrink-0">
+                        <div className="text-xs text-(--text-muted)">
+                            <span>Work Order: {order.workOrderNo || order.id}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={onClose}
                             >
-                                {order.accepted ? '✓ Accepted' : '⏳ Pending Acceptance'}
-                            </span>
+                                Close
+                            </Button>
+                            <Button
+                                type="button"
+                                size="sm"
+                                onClick={() => {
+                                    onClose();
+                                    router.push('/work-orders');
+                                }}
+                                rightIcon={<ExternalLink size={14} />}
+                            >
+                                Open in Work Orders
+                            </Button>
                         </div>
                     </div>
                 </DialogContent>

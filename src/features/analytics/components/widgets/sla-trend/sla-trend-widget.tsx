@@ -24,32 +24,60 @@ export function SlaTrendWidget({ filters }: Props) {
     const items = useWorkOrdersStore((s) => s.items);
 
     const data = useMemo<SlaTrendDatum[]>(() => {
-        const filtered = filters ? items.filter((o) => matchesFilters(o, filters)) : items;
+        // Multi-month trend requires historical months, so ignore day-based range truncation
+        // while preserving search, status, priority, region, and service type filters.
+        const trendFilters: DashboardFilters | undefined = filters
+            ? { ...filters, range: 'all' }
+            : undefined;
+
+        const filtered = trendFilters
+            ? items.filter((o) => matchesFilters(o, trendFilters))
+            : items;
+
+        const anchor = new Date();
+        for (const order of filtered) {
+            const dateStr = order.due || order.scheduledDate || order.createdAt;
+            if (dateStr) {
+                const date = new Date(dateStr);
+                if (!Number.isNaN(date.getTime()) && date > anchor) {
+                    anchor.setTime(date.getTime());
+                }
+            }
+        }
+
+        const months: { ym: string; label: string }[] = [];
+        for (let i = 5; i >= 0; i--) {
+            const d = new Date(anchor.getFullYear(), anchor.getMonth() - i, 1);
+            months.push({
+                ym: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`,
+                label: MONTH_NAMES[d.getMonth()],
+            });
+        }
 
         const totalMap = new Map<string, number>();
         const metMap = new Map<string, number>();
 
         for (const order of filtered) {
-            const dateStr = order.createdAt || order.scheduledDate || order.due;
+            // SLA compliance is measured against the SLA due date (falling back to scheduled / created)
+            const dateStr = order.due || order.scheduledDate || order.createdAt;
             if (!dateStr) continue;
             const date = new Date(dateStr);
             if (Number.isNaN(date.getTime())) continue;
 
-            const monthLabel = MONTH_NAMES[date.getMonth()];
-            totalMap.set(monthLabel, (totalMap.get(monthLabel) ?? 0) + 1);
+            const ym = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+            totalMap.set(ym, (totalMap.get(ym) ?? 0) + 1);
             if (order.status !== 'Overdue') {
-                metMap.set(monthLabel, (metMap.get(monthLabel) ?? 0) + 1);
+                metMap.set(ym, (metMap.get(ym) ?? 0) + 1);
             }
         }
 
-        if (totalMap.size === 0) {
-            return MONTH_NAMES.slice(0, 6).map((m) => ({ month: m, value: 100 }));
-        }
-
-        return MONTH_NAMES.filter((m) => totalMap.has(m)).map((m) => {
-            const total = totalMap.get(m) ?? 0;
-            const met = metMap.get(m) ?? 0;
-            return { month: m, value: total > 0 ? Math.round((met / total) * 100) : 100 };
+        return months.map((m) => {
+            const total = totalMap.get(m.ym) ?? 0;
+            const met = metMap.get(m.ym) ?? 0;
+            return {
+                month: m.label,
+                value: total > 0 ? Math.round((met / total) * 100) : 100,
+            };
         });
     }, [items, filters]);
 

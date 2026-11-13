@@ -4,7 +4,7 @@ import { RequestOptions } from '@/types/api';
 // `Window.__ENV__` is declared once, in runtime-env.
 import '@/lib/runtime-env';
 
-function resolveBaseUrl(): string {
+export function getBaseUrl(): string {
     let url: string | undefined;
     if (typeof window !== 'undefined') {
         const runtime = window.__ENV__?.API_URL;
@@ -13,8 +13,6 @@ function resolveBaseUrl(): string {
     url ??= process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
     return url.replace(/\/+$/, '');
 }
-
-const BASE_URL = resolveBaseUrl();
 
 /**
  * A single in-flight refresh shared by all callers, so a burst of parallel
@@ -28,7 +26,7 @@ async function refreshAccessToken(): Promise<string | null> {
 
     refreshPromise ??= (async () => {
         try {
-            const res = await fetch(`${BASE_URL}/auth/refresh`, {
+            const res = await fetch(`${getBaseUrl()}/auth/refresh`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ refreshToken }),
@@ -110,7 +108,7 @@ async function request<T>(
         ? (isFormData ? (options.body as BodyInit) : JSON.stringify(options.body))
         : undefined;
 
-    const res = await fetch(`${BASE_URL}${path}`, {
+    const res = await fetch(`${getBaseUrl()}${path}`, {
         method,
         headers,
         body,

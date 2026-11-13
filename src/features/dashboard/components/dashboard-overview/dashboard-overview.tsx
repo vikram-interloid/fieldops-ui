@@ -38,7 +38,7 @@ export function DashboardOverview({
                 <DashboardKpis filters={filters} />
             </div>
 
-            <div className="grid gap-4 lg:grid-cols-3">
+            <div className="grid gap-3 lg:grid-cols-3">
                 <div className="min-w-0" data-widget="Recent Work Orders">
                     <RecentWorkOrdersWidget
                         filters={filters}
@@ -59,7 +59,7 @@ export function DashboardOverview({
                 </div>
             </div>
 
-            <div className="grid gap-4 lg:grid-cols-3">
+            <div className="grid gap-3 lg:grid-cols-3">
                 <div className="lg:col-span-2" data-widget="SLA Performance">
                     <SlaPerformanceWidget />
                 </div>

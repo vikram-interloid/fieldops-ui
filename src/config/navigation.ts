@@ -531,7 +531,6 @@ export const FUTURE_ROUTES = new Set<string>([
     '/stock-transfers',
     '/service-requests',
     '/preventive-maintenance',
-    '/slas',
     '/contracts',
     '/quotes',
     '/invoices',

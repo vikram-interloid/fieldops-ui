@@ -65,7 +65,9 @@ export function ConvertCaseDialog({
             {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
             <DialogContent className="max-w-lg">
                 <DialogHeader>
-                    <DialogTitle>Convert {serviceCase.id} to Work Order</DialogTitle>
+                    <DialogTitle>
+                        Convert Case #{serviceCase.caseNo || serviceCase.id} to Work Order
+                    </DialogTitle>
                     <DialogDescription>
                         {serviceCase.subject} · {serviceCase.customerName}
                     </DialogDescription>

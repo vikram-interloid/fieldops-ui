@@ -98,7 +98,9 @@ function fromApi(w: WorkOrderApi): WorkOrder {
         id: String(w.id),
         workOrderNo: w.workOrderNo,
         customer: w.customer?.name ?? '',
+        customerId: w.customerId ?? w.customer?.id ?? undefined,
         technician: w.technician?.name ?? '',
+        technicianId: w.technicianId ?? w.technician?.id ?? undefined,
         priority: w.priority as WorkOrderPriority,
         status: w.status as WorkOrderStatus,
         due: w.due,
@@ -212,8 +214,8 @@ function toApi(input: WorkOrderInput) {
         scheduledDate: input.scheduledDate || undefined,
         estimatedHours: input.estimatedHours,
         description: input.description || undefined,
-        customerId: resolveCustomerId(input.customer),
-        technicianId: resolveTechnicianId(input.technician),
+        customerId: input.customerId || resolveCustomerId(input.customer),
+        technicianId: input.technicianId || resolveTechnicianId(input.technician),
     };
 }
 

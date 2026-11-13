@@ -2,28 +2,28 @@
     color-scheme: light;
 
     /* Brand */
-    --primary: #009797;
-    --primary-hover: #007f7f;
-    --primary-light: #14b8b8;
+    --primary: #138581;
+    --primary-hover: #125f5c;
+    --primary-light: #139c9c;
     --primary-soft: rgba(0, 151, 151, 0.08);
 
     /* Layout */
-    --background: #eef0f1;
+    --background: #f8f9fa;
     --surface: #ffffff;
-    --surface-secondary: #e5e7eb;
+    --surface-secondary: #f1f3f5;
     --surface-muted: #f8fafc;
-    --surface-hover: #f4f7fb;
-    --surface-container: #e2e4e6;
+    --surface-hover: #f1f3f5;
+    --surface-container: #f1f3f5;
     --surface-th: #ffffff;
-    --surface-tr: #e2e4e6;
+    --surface-tr: #f1f3f5;
 
     /* Form fields */
-    --field: #f1f4f9;
+    --field: #f8f9fb;
     --field-border: rgba(15, 23, 42, 0.08);
 
     /* Sidebar */
-    --sidebar: #006d75;
-    --sidebar-dark: #0b525b;
+    --sidebar: #0a4d56;
+    --sidebar-dark: #053035;
 
     /* Text */
     --text-primary: #0f172a;

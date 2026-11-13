@@ -52,6 +52,7 @@ const fieldLabels: Partial<Record<keyof TechnicianFormInput, string>> = {
     activeJobs: 'Active Jobs',
     rating: 'Rating',
     skills: 'Skills',
+    password: 'Initial Password',
 };
 
 const emptyDefaults: TechnicianFormInput = {
@@ -67,6 +68,7 @@ const emptyDefaults: TechnicianFormInput = {
     activeJobs: 0,
     rating: 4.5,
     skills: '',
+    password: '',
 };
 
 export function TechnicianFormDialog({
@@ -209,6 +211,22 @@ export function TechnicianFormDialog({
                         >
                             <Input id="phone" {...register('phone')} />
                         </FormField>
+
+                        {!isEdit && (
+                            <FormField
+                                label="Initial Password"
+                                htmlFor="password"
+                                hint="Optional login password. Defaults to Password123! if blank."
+                                error={errors.password?.message}
+                            >
+                                <Input
+                                    id="password"
+                                    type="password"
+                                    placeholder="Leave blank for Password123!"
+                                    {...register('password')}
+                                />
+                            </FormField>
+                        )}
                     </FormSection>
 
                     <FormSection

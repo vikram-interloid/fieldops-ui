@@ -113,7 +113,7 @@ export function EditProfileDrawer({
                         )}
 
                         {/* Personal Details */}
-                        <div className="rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-4 space-y-3.5">
+                        <div className="rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_2.5%,var(--surface))] p-4 space-y-3.5">
                             <h4 className="text-xs font-bold uppercase tracking-wider text-(--text-secondary)">
                                 Personal Information
                             </h4>
@@ -173,7 +173,7 @@ export function EditProfileDrawer({
                         </div>
 
                         {/* Professional Details */}
-                        <div className="rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-4 space-y-3.5">
+                        <div className="rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_2.5%,var(--surface))] p-4 space-y-3.5">
                             <h4 className="text-xs font-bold uppercase tracking-wider text-(--text-secondary)">
                                 Role & Work
                             </h4>

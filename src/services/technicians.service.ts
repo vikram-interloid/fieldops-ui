@@ -20,7 +20,7 @@ type TechnicianApi = {
     hireDate?: string | null;
 };
 
-export type TechnicianInput = Omit<Technician, 'id'>;
+export type TechnicianInput = Omit<Technician, 'id'> & { password?: string };
 
 /** Maps an API record to the frontend Technician (numeric id -> string, nulls -> undefined). */
 function fromApi(t: TechnicianApi): Technician {
@@ -56,6 +56,7 @@ function toApi(input: TechnicianInput) {
         region: input.region || undefined,
         department: input.department || undefined,
         hireDate: input.hireDate || undefined,
+        password: input.password || undefined,
     };
 }
 

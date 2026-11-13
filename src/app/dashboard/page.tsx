@@ -8,7 +8,7 @@ import { useAuthStore } from '@/store/auth-store';
 export default function DashboardPage() {
     const role = useAuthStore((s) => s.role);
     const user = useAuthStore((s) => s.user);
-    const isCustomer = role === 'customer';
+    const isCustomer = role === 'customer' || user?.orgType === 'customer';
 
     return (
         <PageContainer>

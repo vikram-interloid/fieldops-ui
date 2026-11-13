@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
     Clock,
     MapPin,
@@ -34,6 +34,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { priorityVariant, statusVariant } from '../lib/badges';
 import { useWorkOrdersStore } from '@/store/work-orders-store';
+import { useTechniciansStore } from '@/store/technicians-store';
 import { AttachmentsManager } from '@/features/shared/attachments';
 
 import {
@@ -65,19 +66,28 @@ export function EditWorkOrderDrawer({
     const isControlled = controlledOpen !== undefined;
     const open = isControlled ? controlledOpen : internalOpen;
 
-    // const customers = useCustomersStore((s) => s.items);
-    // const technicians = useTechniciansStore((s) => s.items);
+    const technicians = useTechniciansStore((s) => s.items);
+    const fetchTechnicians = useTechniciansStore((s) => s.fetch);
+    const techniciansLoading = useTechniciansStore((s) => s.loading);
     const update = useWorkOrdersStore((s) => s.update);
+
+    useEffect(() => {
+        if (open) {
+            fetchTechnicians();
+        }
+    }, [open, fetchTechnicians]);
 
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
     const [form, setForm] = useState({
         customer: workOrder.customer,
+        customerId: workOrder.customerId,
         serviceType: workOrder.serviceType ?? 'Repair',
         priority: workOrder.priority,
         status: workOrder.status,
         technician: workOrder.technician,
+        technicianId: workOrder.technicianId ?? workOrder.technicianDetails?.id ?? '',
         location: workOrder.location ?? '',
         contactName: workOrder.contactName ?? '',
         contactPhone: workOrder.contactPhone ?? '',
@@ -92,12 +102,17 @@ export function EditWorkOrderDrawer({
         if (!isControlled) setInternalOpen(val);
         controlledOnOpenChange?.(val);
         if (val) {
+            const matchedTech = technicians.find(
+                (t) => t.id === workOrder.technicianId || t.name === workOrder.technician,
+            );
             setForm({
                 customer: workOrder.customer,
+                customerId: workOrder.customerId,
                 serviceType: workOrder.serviceType ?? 'Repair',
                 priority: workOrder.priority,
                 status: workOrder.status,
-                technician: workOrder.technician,
+                technician: workOrder.technician || matchedTech?.name || '',
+                technicianId: workOrder.technicianId ?? workOrder.technicianDetails?.id ?? matchedTech?.id ?? '',
                 location: workOrder.location ?? '',
                 contactName: workOrder.contactName ?? '',
                 contactPhone: workOrder.contactPhone ?? '',
@@ -117,7 +132,7 @@ export function EditWorkOrderDrawer({
             setError('Customer is required.');
             return;
         }
-        if (!form.technician.trim()) {
+        if (!form.technicianId && !form.technician.trim()) {
             setError('Technician assignment is required.');
             return;
         }
@@ -131,10 +146,12 @@ export function EditWorkOrderDrawer({
         try {
             await update(workOrder.id, {
                 customer: form.customer.trim(),
+                customerId: form.customerId,
                 serviceType: form.serviceType,
                 priority: form.priority,
                 status: form.status,
                 technician: form.technician.trim(),
+                technicianId: form.technicianId || undefined,
                 location: form.location.trim(),
                 contactName: form.contactName.trim() || undefined,
                 contactPhone: form.contactPhone.trim() || undefined,
@@ -316,21 +333,43 @@ export function EditWorkOrderDrawer({
                             </div>
 
                             <FormField label="Assigned Technician" required>
-                                <div className="relative">
-                                    <User
-                                        size={15}
-                                        className="absolute left-3 top-1/2 -translate-y-1/2 text-(--text-secondary)"
-                                    />
-                                    <Input
-                                        value={form.technician}
-                                        onChange={(e) =>
-                                            setForm({ ...form, technician: e.target.value })
-                                        }
-                                        placeholder="Technician name"
-                                        className="pl-9"
-                                        required
-                                    />
-                                </div>
+                                <Select
+                                    value={form.technicianId || ''}
+                                    onValueChange={(val) => {
+                                        const selected = technicians.find((t) => t.id === val);
+                                        setForm({
+                                            ...form,
+                                            technicianId: val,
+                                            technician: selected?.name ?? '',
+                                        });
+                                    }}
+                                >
+                                    <SelectTrigger className="w-full">
+                                        <div className="flex items-center gap-2">
+                                            <User size={15} className="text-(--text-secondary) shrink-0" />
+                                            <SelectValue placeholder={techniciansLoading ? "Loading technicians..." : "Select technician"}>
+                                                {form.technician || (techniciansLoading ? 'Loading technicians...' : 'Select technician')}
+                                            </SelectValue>
+                                        </div>
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {technicians.map((t) => (
+                                            <SelectItem key={t.id} value={t.id}>
+                                                <div className="flex items-center justify-between gap-3 w-full">
+                                                    <span>{t.name}</span>
+                                                    <span className="text-xs text-(--text-muted)">
+                                                        {t.role} • {t.status}
+                                                    </span>
+                                                </div>
+                                            </SelectItem>
+                                        ))}
+                                        {form.technicianId && !technicians.some((t) => t.id === form.technicianId) && (
+                                            <SelectItem value={form.technicianId}>
+                                                {form.technician || 'Current Technician'}
+                                            </SelectItem>
+                                        )}
+                                    </SelectContent>
+                                </Select>
                             </FormField>
                         </div>
 

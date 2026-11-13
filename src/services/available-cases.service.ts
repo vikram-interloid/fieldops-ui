@@ -3,6 +3,7 @@ import { apiClient } from './api-client';
 /** An open case an operator may service, from /service-cases/available. */
 export type AvailableCase = {
     id: string;
+    caseNo?: string;
     subject: string;
     description: string;
     serviceType: string;
@@ -19,6 +20,7 @@ export type AvailableCase = {
 
 type AvailableCaseApi = {
     id: string;
+    caseNo?: string;
     subject: string;
     description: string;
     serviceType: string;
@@ -36,6 +38,7 @@ type AvailableCaseApi = {
 function fromApi(c: AvailableCaseApi): AvailableCase {
     return {
         id: String(c.id),
+        caseNo: c.caseNo,
         subject: c.subject,
         description: c.description,
         serviceType: c.serviceType,
@@ -45,6 +48,7 @@ function fromApi(c: AvailableCaseApi): AvailableCase {
         category: c.category ?? undefined,
         customerName: c.customer?.name ?? undefined,
         interestedOperatorIds: c.interestedOperatorIds ?? [],
+        workOrderId: c.workOrderId != null ? String(c.workOrderId) : undefined,
         workOrderNo: c.workOrder?.workOrderNo,
         createdAt: (c.createdAt ?? '').slice(0, 10),
     };

@@ -1,11 +1,13 @@
 'use client';
 
-import { Search, Download, Trash2, FilterX, X, Rows3, Check } from "lucide-react";
+import { useState } from 'react';
+import { Search, Download, Trash2, FilterX, X, Rows3, Check, Plus } from "lucide-react";
 import { Button } from "../../button";
 import { cn } from "@/lib/cn";
 
 import { ColumnVisibility } from "./column-visibility";
 import { FilterViews } from "./filter-views";
+import { CreateViewDialog } from "./create-view-dialog";
 import { DataTableToolbarProps } from "../types";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { toast } from "@/components/ui/toast";
@@ -30,11 +32,14 @@ export function DataTableToolbar<T extends object>({
     viewsKey,
     columnFilters,
     onApplyView,
+    enableViews = true,
     density = 'compact',
     onDensityChange,
     enableDensityToggle = true,
     recordLabel,
 }: Readonly<DataTableToolbarProps<T>>) {
+    const [createViewOpen, setCreateViewOpen] = useState(false);
+
     const hasActiveFilters =
         table.getState().columnFilters.length > 0 || Boolean(globalFilter);
 
@@ -72,16 +77,25 @@ export function DataTableToolbar<T extends object>({
                     />
                 )}
 
-                {views?.length && viewsKey && onApplyView && (
+                {viewsKey && onApplyView && enableViews && (
                     <>
                         <span className="mx-1 hidden h-5 w-px bg-(--border) sm:block" />
                         <FilterViews
                             viewsKey={viewsKey}
-                            defaults={views}
+                            defaults={views ?? [{ id: 'all', label: 'All', value: [] }]}
                             activeValue={columnFilters ?? []}
                             emptyValue={[]}
                             onApply={(v) => onApplyView((v as never) ?? [])}
+                            onOpenCreateDialog={() => setCreateViewOpen(true)}
                         />
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            leftIcon={<Plus size={14} />}
+                            onClick={() => setCreateViewOpen(true)}
+                        >
+                            New View
+                        </Button>
                     </>
                 )}
 
@@ -132,7 +146,11 @@ export function DataTableToolbar<T extends object>({
                 {onExport && (
                     <ConfirmDialog
                         title="Export records to CSV?"
-                        description="Are you sure you want to export records matching the current view to a CSV file?"
+                        description={
+                            selectedCount > 0
+                                ? `Are you sure you want to export ${selectedCount} selected ${recordLabel ? (selectedCount === 1 ? recordLabel : `${recordLabel}s`) : 'record(s)'} (with all selected columns) to a CSV file?`
+                                : `Are you sure you want to export records matching the current view (with all selected columns) to a CSV file?`
+                        }
                         confirmLabel="Export CSV"
                         confirmVariant="primary"
                         onConfirm={() => {
@@ -198,6 +216,17 @@ export function DataTableToolbar<T extends object>({
 
                 {toolbarEnd}
             </div>
+
+            {viewsKey && onApplyView && (
+                <CreateViewDialog
+                    open={createViewOpen}
+                    onOpenChange={setCreateViewOpen}
+                    table={table}
+                    viewsKey={viewsKey}
+                    currentFilters={columnFilters}
+                    onApply={(v) => onApplyView(v)}
+                />
+            )}
         </div>
     );
 }

@@ -48,6 +48,10 @@ export interface DataTableProps<T extends object> {
     /* Saved filter-view presets (optional). */
     views?: SavedView[];
     viewsKey?: string;
+    /** Whether saved filter views are enabled. Defaults to true. */
+    enableViews?: boolean;
+    /** Whether CSV export is enabled. Defaults to true. */
+    enableExport?: boolean;
     /** Initial column filters — used to open on a default view. */
     initialFilters?: ColumnFiltersState;
     /** Default page size, defaults to 25. */
@@ -70,6 +74,11 @@ export interface DataTableProps<T extends object> {
     /** Controlled column visibility if provided */
     columnVisibility?: Record<string, boolean>;
     onColumnVisibilityChange?: (visibility: Record<string, boolean>) => void;
+    /** Controlled or initial column order (array of column IDs). */
+    columnOrder?: string[];
+    onColumnOrderChange?: (columnOrder: string[]) => void;
+    /** Whether columns can be reordered via drag-and-drop. Defaults to true. */
+    enableColumnReordering?: boolean;
 }
 
 interface DataTableSelectionProps<T extends object> {
@@ -104,6 +113,7 @@ export interface DataTableToolbarProps<T extends object> {
     viewsKey?: string;
     columnFilters?: ColumnFiltersState;
     onApplyView?: (value: ColumnFiltersState) => void;
+    enableViews?: boolean;
 
     /* Configurable table options */
     density?: TableDensity;

@@ -8,7 +8,7 @@ export default function UsersPage() {
             <div className="space-y-6">
                 <PageHeader
                     title="Users"
-                    description="Manage the people in your organization."
+                    description="Manage user accounts, roles, access permissions, and organization assignments."
                 />
                 <OrgUsersView />
             </div>

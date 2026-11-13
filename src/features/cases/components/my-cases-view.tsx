@@ -54,7 +54,7 @@ export function MyCasesView() {
                                 <div className="space-y-1">
                                     <div className="flex items-center gap-2">
                                         <span className="text-xs font-medium text-(--text-secondary)">
-                                            {c.id}
+                                            {c.caseNo ? `#${c.caseNo}` : c.id}
                                         </span>
                                         <Badge variant={priorityVariant[c.priority]}>
                                             {c.priority}
@@ -74,9 +74,9 @@ export function MyCasesView() {
                                     <Badge variant={caseStatusVariant[c.status]}>
                                         {c.status}
                                     </Badge>
-                                    {c.workOrderId && (
+                                    {(c.workOrderNo || c.workOrderId) && (
                                         <span className="text-xs text-(--text-secondary)">
-                                            → {c.workOrderId}
+                                            → {c.workOrderNo || c.workOrderId}
                                         </span>
                                     )}
                                     <span className="text-xs text-(--text-secondary)">
