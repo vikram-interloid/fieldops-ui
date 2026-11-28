@@ -8,15 +8,16 @@ import { Building2, FileText, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ChangesReview } from '@/components/ui/changes-review';
 import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
+    Drawer,
+    DrawerBody,
+    DrawerClose,
+    DrawerContent,
+    DrawerDescription,
+    DrawerFooter,
+    DrawerHeader,
+    DrawerTitle,
+    DrawerTrigger,
+} from '@/components/ui/drawer';
 import { FormField, FormSection, FormSelect } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
@@ -133,21 +134,22 @@ export function CustomerFormDialog({
     };
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
-            {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-            <DialogContent className="max-w-2xl max-h-[88vh] overflow-y-auto">
-                <DialogHeader>
-                    <DialogTitle>
+        <Drawer open={open} onOpenChange={setOpen}>
+            {trigger && <DrawerTrigger asChild>{trigger}</DrawerTrigger>}
+            <DrawerContent className="max-w-2xl sm:max-w-2xl">
+                <DrawerHeader>
+                    <DrawerTitle>
                         {isEdit ? `Edit ${customer?.name}` : 'Add Customer'}
-                    </DialogTitle>
-                    <DialogDescription>
+                    </DrawerTitle>
+                    <DrawerDescription>
                         {isEdit
                             ? 'Update this customer account.'
                             : 'Create a new customer account.'}
-                    </DialogDescription>
-                </DialogHeader>
+                    </DrawerDescription>
+                </DrawerHeader>
 
-                <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+                <form onSubmit={handleSubmit(onSubmit)} className="flex flex-1 flex-col overflow-hidden">
+                    <DrawerBody className="space-y-6">
                     <div className={reviewing ? 'hidden' : 'space-y-7'}>
                         <FormSection
                             title="Company"
@@ -248,8 +250,9 @@ export function CustomerFormDialog({
                     </div>
 
                     {reviewing && <ChangesReview changes={changes} />}
+                    </DrawerBody>
 
-                    <DialogFooter>
+                    <DrawerFooter className="flex-row items-center justify-end gap-2.5">
                         {reviewing ? (
                             <>
                                 <Button
@@ -265,19 +268,19 @@ export function CustomerFormDialog({
                             </>
                         ) : (
                             <>
-                                <DialogClose asChild>
+                                <DrawerClose asChild>
                                     <Button type="button" variant="ghost">
                                         Cancel
                                     </Button>
-                                </DialogClose>
+                                </DrawerClose>
                                 <Button type="submit">
                                     {isEdit ? 'Review Changes' : 'Add Customer'}
                                 </Button>
                             </>
                         )}
-                    </DialogFooter>
+                    </DrawerFooter>
                 </form>
-            </DialogContent>
-        </Dialog>
+            </DrawerContent>
+        </Drawer>
     );
 }

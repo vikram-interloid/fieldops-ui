@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { Building2, ShieldAlert, Sparkles } from 'lucide-react';
+import { Building2, Pencil, ShieldAlert, Sparkles, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
     Drawer,
@@ -15,13 +15,13 @@ import {
     DrawerTrigger,
 } from '@/components/ui/drawer';
 import { FormField } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { useAuthStore } from '@/store/auth-store';
 import {
     orgVerificationService,
     type ReviewableOrg,
 } from '@/services/org-verification.service';
+import { LockableInput } from './locked-field';
 
 type EditOrganizationDrawerProps = Readonly<{
     trigger?: ReactNode;
@@ -43,6 +43,7 @@ export function EditOrganizationDrawer({
         if (val) {
             setLoading(true);
             setError(null);
+            setEditing(false);
         }
         if (!isControlled) setInternalOpen(val);
         controlledOnOpenChange?.(val);
@@ -52,7 +53,13 @@ export function EditOrganizationDrawer({
     const isOrgAdmin = user?.isOrgAdmin ?? false;
     const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
+    const [editing, setEditing] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [initialForm, setInitialForm] = useState({
+        name: user?.organizationName ?? '',
+        industry: '',
+        region: '',
+    });
     const [form, setForm] = useState({
         name: user?.organizationName ?? '',
         industry: '',
@@ -67,11 +74,13 @@ export function EditOrganizationDrawer({
             .getCurrentOrg()
             .then((org) => {
                 if (!cancelled) {
-                    setForm({
+                    const loaded = {
                         name: org.name ?? '',
                         industry: org.industry ?? '',
                         region: org.region ?? '',
-                    });
+                    };
+                    setInitialForm(loaded);
+                    setForm(loaded);
                 }
             })
             .catch((err) => {
@@ -87,6 +96,11 @@ export function EditOrganizationDrawer({
             cancelled = true;
         };
     }, [open]);
+
+    const cancelEdit = () => {
+        setForm(initialForm);
+        setEditing(false);
+    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -108,6 +122,7 @@ export function EditOrganizationDrawer({
                 organizationName: updated.name,
             });
 
+            setEditing(false);
             onSuccess?.(updated);
             setOpen(false);
         } catch (err) {
@@ -136,43 +151,79 @@ export function EditOrganizationDrawer({
                         </div>
                     </DrawerHeader>
 
-                    <DrawerBody className="space-y-5">
+                    <DrawerBody className="space-y-4">
                         {!isOrgAdmin && (
-                            <div className="flex items-start gap-3 rounded-xl border border-[color-mix(in_srgb,var(--warning)_40%,transparent)] bg-[color-mix(in_srgb,var(--warning)_10%,transparent)] p-3.5 text-xs text-(--text-secondary)">
+                            <div className="flex items-start gap-3 rounded-xl bg-[color-mix(in_srgb,var(--warning)_10%,transparent)] p-3.5 text-xs text-(--text-secondary)">
                                 <ShieldAlert size={16} className="mt-0.5 shrink-0 text-warning" />
                                 <div>
                                     <p className="font-semibold text-(--text-primary)">
                                         View-only member access
                                     </p>
                                     <p className="mt-0.5">
-                                        You are registered as a normal member in this organization. You can create and view service requests, but only organization administrators can edit company information.
+                                        You are registered as a normal member in this organization. Only organization administrators can unlock and edit company details.
                                     </p>
                                 </div>
                             </div>
                         )}
 
                         {error && (
-                            <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_40%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] p-3 text-xs text-danger">
+                            <div className="rounded-xl bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] p-3 text-xs text-danger">
                                 {error}
                             </div>
                         )}
 
-                        <div className="rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-4 space-y-3.5">
+                        <div className="form-fields space-y-3.5 rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-4">
                             <div className="flex items-center justify-between">
-                                <span className="text-xs font-semibold uppercase tracking-wider text-(--text-secondary)">
-                                    General Information
-                                </span>
-                                {user?.orgType && (
-                                    <Badge variant="primary" className="capitalize text-[10px]">
-                                        {user.orgType}
-                                    </Badge>
+                                <div className="flex items-center gap-2">
+                                    <span className="text-xs font-semibold uppercase tracking-wider text-(--text-secondary)">
+                                        General Information
+                                    </span>
+                                    {user?.orgType && (
+                                        <Badge variant="primary" className="capitalize text-[10px]">
+                                            {user.orgType}
+                                        </Badge>
+                                    )}
+                                </div>
+
+                                {isOrgAdmin && (
+                                    editing ? (
+                                        <button
+                                            type="button"
+                                            onClick={cancelEdit}
+                                            disabled={saving}
+                                            className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-full bg-surface px-2.5 text-[11px] font-medium text-(--text-secondary) shadow-2xs hover:text-(--text-primary)"
+                                        >
+                                            <X size={12} />
+                                            Cancel
+                                        </button>
+                                    ) : (
+                                        <button
+                                            type="button"
+                                            onClick={() => setEditing(true)}
+                                            disabled={loading}
+                                            className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--primary)_12%,var(--surface))] px-2.5 text-[11px] font-semibold text-primary hover:bg-primary hover:text-white"
+                                        >
+                                            <Pencil size={11} />
+                                            Edit
+                                        </button>
+                                    )
                                 )}
                             </div>
 
+                            <FormField label="Organization Type" required>
+                                <LockableInput
+                                    aria-label="Organization Type"
+                                    value={(user?.orgType ?? 'customer').toUpperCase()}
+                                    blocked
+                                />
+                            </FormField>
+
                             <FormField label="Organization Name" required>
-                                <Input
+                                <LockableInput
+                                    aria-label="Organization Name"
                                     value={form.name}
-                                    disabled={!isOrgAdmin || loading || saving}
+                                    blocked={!isOrgAdmin}
+                                    locked={!editing}
                                     onChange={(e) =>
                                         setForm({ ...form, name: e.target.value })
                                     }
@@ -182,9 +233,11 @@ export function EditOrganizationDrawer({
                             </FormField>
 
                             <FormField label="Industry / Vertical">
-                                <Input
+                                <LockableInput
+                                    aria-label="Industry / Vertical"
                                     value={form.industry}
-                                    disabled={!isOrgAdmin || loading || saving}
+                                    blocked={!isOrgAdmin}
+                                    locked={!editing}
                                     onChange={(e) =>
                                         setForm({ ...form, industry: e.target.value })
                                     }
@@ -193,9 +246,11 @@ export function EditOrganizationDrawer({
                             </FormField>
 
                             <FormField label="Region / Primary Territory">
-                                <Input
+                                <LockableInput
+                                    aria-label="Region / Primary Territory"
                                     value={form.region}
-                                    disabled={!isOrgAdmin || loading || saving}
+                                    blocked={!isOrgAdmin}
+                                    locked={!editing}
                                     onChange={(e) =>
                                         setForm({ ...form, region: e.target.value })
                                     }
@@ -204,7 +259,7 @@ export function EditOrganizationDrawer({
                             </FormField>
                         </div>
 
-                        <div className="rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-4 text-xs text-(--text-secondary) space-y-1.5">
+                        <div className="space-y-1.5 rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-4 text-xs text-(--text-secondary)">
                             <div className="flex items-center gap-1.5 font-medium text-(--text-primary)">
                                 <Sparkles size={13} className="text-primary" />
                                 <span>Multi-tenant Isolation</span>
@@ -216,8 +271,13 @@ export function EditOrganizationDrawer({
                     </DrawerBody>
 
                     <DrawerFooter>
-                        {isOrgAdmin && (
-                            <Button type="submit" loading={saving} disabled={loading || !form.name.trim()} className="w-full">
+                        {isOrgAdmin && editing && (
+                            <Button
+                                type="submit"
+                                loading={saving}
+                                disabled={loading || !form.name.trim()}
+                                className="w-full"
+                            >
                                 Save changes
                             </Button>
                         )}

@@ -1,3 +1,7 @@
-import type { WorkOrderStatus } from '@/features/work-orders/data/work-orders';
+export type PriorityHeatmapCell = {
+  serviceType: string;
+  priority: string;
+  count: number;
+};
 
-export type RegionStatusDatum = { region: string } & Record<WorkOrderStatus, number>;
+export type RegionStatusDatum = PriorityHeatmapCell;

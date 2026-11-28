@@ -160,7 +160,7 @@ export function CustomerDetailDialog({
                                             getCustomerLogo(customer.name)
                                         }
                                         size={56}
-                                        className="rounded-xl shadow-xs"
+                                        className="shadow-xs"
                                     />
                                     <div>
                                         <div className="flex flex-wrap items-center gap-2">

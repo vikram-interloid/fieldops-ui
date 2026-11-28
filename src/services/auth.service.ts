@@ -137,6 +137,17 @@ export const authService = {
         );
     },
 
+    /** Updates password for the authenticated user. */
+    async changePassword(
+        currentPassword: string,
+        newPassword: string,
+    ): Promise<void> {
+        await apiClient.post('/auth/change-password', {
+            currentPassword,
+            newPassword,
+        });
+    },
+
     /** Best-effort server-side logout (revokes refresh token + bumps token version). */
     async logout(): Promise<void> {
         try {

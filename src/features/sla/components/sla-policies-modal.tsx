@@ -2,12 +2,14 @@
 
 import { useState } from 'react';
 import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogFooter,
-} from '@/components/ui/dialog';
+    Drawer,
+    DrawerBody,
+    DrawerContent,
+    DrawerDescription,
+    DrawerFooter,
+    DrawerHeader,
+    DrawerTitle,
+} from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -120,17 +122,17 @@ export function SlaPoliciesModal({ open, onOpenChange }: SlaPoliciesModalProps) 
     };
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-w-xl max-h-[85vh] flex flex-col">
-                <DialogHeader>
-                    <div className="flex items-center justify-between pr-6">
+        <Drawer open={open} onOpenChange={onOpenChange}>
+            <DrawerContent className="max-w-xl sm:max-w-xl">
+                <DrawerHeader>
+                    <div className="flex items-center justify-between gap-2">
                         <div>
-                            <DialogTitle className="text-lg font-semibold text-(--text-primary)">
+                            <DrawerTitle className="text-lg font-semibold text-(--text-primary)">
                                 SLA Policies
-                            </DialogTitle>
-                            <p className="text-xs text-(--text-secondary) mt-1">
+                            </DrawerTitle>
+                            <DrawerDescription className="text-xs text-(--text-secondary) mt-1">
                                 Manage and switch between customer response and resolution rules.
-                            </p>
+                            </DrawerDescription>
                         </div>
                         {!isCreating && (
                             <Button
@@ -144,9 +146,9 @@ export function SlaPoliciesModal({ open, onOpenChange }: SlaPoliciesModalProps) 
                             </Button>
                         )}
                     </div>
-                </DialogHeader>
+                </DrawerHeader>
 
-                <div className="flex-1 overflow-y-auto py-3 space-y-3">
+                <DrawerBody className="space-y-3">
                     {isCreating && (
                         <div className="p-3.5 rounded-xl border border-primary/30 bg-[color-mix(in_srgb,var(--primary)_8%,var(--surface))] space-y-3">
                             <Label className="text-xs font-semibold text-(--text-primary)">
@@ -260,9 +262,9 @@ export function SlaPoliciesModal({ open, onOpenChange }: SlaPoliciesModalProps) 
                             </div>
                         );
                     })}
-                </div>
+                </DrawerBody>
 
-                <DialogFooter>
+                <DrawerFooter className="flex-row items-center justify-end">
                     <Button
                         type="button"
                         variant="secondary"
@@ -270,8 +272,8 @@ export function SlaPoliciesModal({ open, onOpenChange }: SlaPoliciesModalProps) 
                     >
                         Close
                     </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
+                </DrawerFooter>
+            </DrawerContent>
+        </Drawer>
     );
 }

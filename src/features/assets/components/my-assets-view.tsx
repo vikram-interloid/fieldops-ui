@@ -12,6 +12,7 @@ import { useAssetsStore } from '@/store/assets-store';
 
 import { AssetDetailDialog } from './asset-detail-dialog';
 import { AssetImage } from './asset-image';
+import { AssetImagesDrawer } from './asset-images-drawer';
 import type { Asset, AssetStatus } from '../data/assets';
 
 const statusVariant: Record<AssetStatus, BadgeVariant> = {
@@ -29,12 +30,21 @@ function healthColor(health: number) {
 function AssetCard({ asset }: Readonly<{ asset: Asset }>) {
     return (
         <Card className="space-y-3 overflow-hidden pt-0">
-            <div className="relative -mx-6 h-32">
-                <AssetImage
-                    asset={asset}
-                    className="h-full w-full"
-                />
-            </div>
+            <AssetImagesDrawer
+                asset={asset}
+                trigger={
+                    <button
+                        type="button"
+                        className="group relative -mx-6 block h-32 w-[calc(100%+3rem)] cursor-pointer overflow-hidden"
+                        aria-label={`View all images for ${asset.name}`}
+                    >
+                        <AssetImage
+                            asset={asset}
+                            className="h-full w-full transition-transform duration-300 group-hover:scale-105"
+                        />
+                    </button>
+                }
+            />
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                     <AssetDetailDialog

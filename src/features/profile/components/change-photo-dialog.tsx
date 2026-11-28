@@ -5,14 +5,16 @@ import { ImageUp, Loader2, RotateCcw, Trash2, ZoomIn } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
+    Drawer,
+    DrawerBody,
+    DrawerClose,
+    DrawerContent,
+    DrawerDescription,
+    DrawerFooter,
+    DrawerHeader,
+    DrawerTitle,
+    DrawerTrigger,
+} from '@/components/ui/drawer';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import { profileService } from '@/services/profile.service';
 import { uploadsService } from '@/services/uploads.service';
@@ -179,16 +181,17 @@ export function ChangePhotoDialog({ fullName, children }: ChangePhotoDialogProps
     };
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>{children}</DialogTrigger>
-            <DialogContent className="max-w-md">
-                <DialogHeader>
-                    <DialogTitle>Change photo</DialogTitle>
-                    <DialogDescription>
+        <Drawer open={open} onOpenChange={setOpen}>
+            <DrawerTrigger asChild>{children}</DrawerTrigger>
+            <DrawerContent className="max-w-md sm:max-w-md">
+                <DrawerHeader>
+                    <DrawerTitle>Change photo</DrawerTitle>
+                    <DrawerDescription>
                         Upload an image, then drag to reposition and zoom to frame it.
-                    </DialogDescription>
-                </DialogHeader>
+                    </DrawerDescription>
+                </DrawerHeader>
 
+                <DrawerBody>
                 <div className="flex flex-col items-center gap-5">
                     {/* Circular crop viewport */}
                     <div
@@ -278,8 +281,9 @@ export function ChangePhotoDialog({ fullName, children }: ChangePhotoDialogProps
                         {error}
                     </p>
                 )}
+                </DrawerBody>
 
-                <div className="mt-6 flex items-center justify-between gap-3">
+                <DrawerFooter className="flex-row items-center justify-between gap-3">
                     {user?.avatarUrl ? (
                         <Button
                             variant="ghost"
@@ -294,11 +298,11 @@ export function ChangePhotoDialog({ fullName, children }: ChangePhotoDialogProps
                         <span />
                     )}
                     <div className="flex items-center gap-3">
-                        <DialogClose asChild>
+                        <DrawerClose asChild>
                             <Button type="button" variant="outline" disabled={saving}>
                                 Cancel
                             </Button>
-                        </DialogClose>
+                        </DrawerClose>
                         <Button
                             onClick={save}
                             disabled={!source || saving}
@@ -311,8 +315,8 @@ export function ChangePhotoDialog({ fullName, children }: ChangePhotoDialogProps
                             {saving ? 'Saving…' : 'Save photo'}
                         </Button>
                     </div>
-                </div>
-            </DialogContent>
-        </Dialog>
+                </DrawerFooter>
+            </DrawerContent>
+        </Drawer>
     );
 }

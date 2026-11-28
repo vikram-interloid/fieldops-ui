@@ -1,21 +1,17 @@
-'use client';
-
-import { FileText } from 'lucide-react';
-import { PlaceholderPage } from '@/components/common/placeholder-page';
+import { PageContainer } from '@/components/layout/page-container';
+import { PageHeader } from '@/components/layout/page-header';
+import { InvoicesView } from '@/features/commercial/components/invoices-view';
 
 export default function InvoicesPage() {
     return (
-        <PlaceholderPage
-            title="Invoices & Billing"
-            description="Automate job billing, labor time tracking, part consumption invoices, billing batch exports, and account receivables."
-            category="Commercial"
-            icon={FileText}
-            plannedFeatures={[
-                'Auto-generation upon job completion',
-                'Itemized parts & labor hourly tracking',
-                'PDF invoice dispatch to customers',
-                'ERP accounting integration sync',
-            ]}
-        />
+        <PageContainer>
+            <div className="space-y-6">
+                <PageHeader
+                    title="Invoices & Billing"
+                    description="Automate job billing, labor time tracking, part consumption invoices, billing exports, and account receivables."
+                />
+                <InvoicesView />
+            </div>
+        </PageContainer>
     );
 }

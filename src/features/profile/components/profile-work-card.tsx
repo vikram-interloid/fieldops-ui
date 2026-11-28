@@ -25,13 +25,13 @@ type Fact = { icon: LucideIcon; label: string; value: string };
 
 function FactTile({ icon: Icon, label, value }: Fact) {
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-(--border) bg-[color-mix(in_srgb,var(--surface)_60%,transparent)] p-3.5">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary">
-        <Icon size={16} />
+    <div className="flex items-center gap-3 rounded-xl bg-surface p-3 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.06)]">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary">
+        <Icon size={15} />
       </span>
       <div className="min-w-0">
-        <dt className="text-xs text-(--text-secondary)">{label}</dt>
-        <dd className="truncate text-sm font-medium text-(--text-primary)">
+        <dt className="text-[11px] text-(--text-secondary)">{label}</dt>
+        <dd className="truncate text-sm font-semibold text-(--text-primary)">
           {value}
         </dd>
       </div>
@@ -50,16 +50,18 @@ export function ProfileWorkCard({ persona }: { persona: ProfilePersona }) {
   if (kind === 'field-tech') {
     if (!technician) {
       return (
-        <p className="text-sm text-(--text-secondary)">
-          This login is marked as a technician but isn’t linked to a technician
-          record yet. Ask an administrator to link it so your jobs, skills, and
-          rating appear here.
-        </p>
+        <div className="rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-4">
+          <p className="text-sm text-(--text-secondary)">
+            This login is marked as a technician but isn’t linked to a
+            technician record yet. Ask an administrator to link it so your jobs,
+            skills, and rating appear here.
+          </p>
+        </div>
       );
     }
 
     return (
-      <div className="space-y-4">
+      <div className="space-y-3.5 rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-4">
         <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           <FactTile icon={Wrench} label="Role" value={technician.role} />
           <FactTile icon={Gauge} label="Status" value={technician.status} />
@@ -94,8 +96,10 @@ export function ProfileWorkCard({ persona }: { persona: ProfilePersona }) {
 
         {technician.skills.length > 0 && (
           <div>
-            <p className="mb-2 text-xs text-(--text-secondary)">Skills</p>
-            <div className="flex flex-wrap gap-2">
+            <p className="mb-1.5 text-xs font-medium text-(--text-secondary)">
+              Skills
+            </p>
+            <div className="flex flex-wrap gap-1.5">
               {technician.skills.map((skill) => (
                 <Badge key={skill} variant="neutral">
                   {skill}
@@ -105,7 +109,7 @@ export function ProfileWorkCard({ persona }: { persona: ProfilePersona }) {
           </div>
         )}
 
-        <Button variant="outline" size="sm" asChild>
+        <Button variant="outline" size="sm" asChild className="rounded-full">
           <Link href="/my-jobs">View my jobs</Link>
         </Button>
       </div>
@@ -116,15 +120,17 @@ export function ProfileWorkCard({ persona }: { persona: ProfilePersona }) {
   if (kind === 'customer-contact') {
     if (!customer) {
       return (
-        <p className="text-sm text-(--text-secondary)">
-          This login isn’t linked to a customer account yet. Once linked, your
-          company’s contract, sites, and cases appear here.
-        </p>
+        <div className="rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-4">
+          <p className="text-sm text-(--text-secondary)">
+            This login isn’t linked to a customer account yet. Once linked, your
+            company’s contract, sites, and cases appear here.
+          </p>
+        </div>
       );
     }
 
     return (
-      <div className="space-y-4">
+      <div className="space-y-3.5 rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-4">
         <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           <FactTile icon={Building2} label="Company" value={customer.name} />
           <FactTile
@@ -159,10 +165,10 @@ export function ProfileWorkCard({ persona }: { persona: ProfilePersona }) {
         </dl>
 
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" asChild>
+          <Button variant="outline" size="sm" asChild className="rounded-full">
             <Link href="/my-cases">My cases</Link>
           </Button>
-          <Button variant="outline" size="sm" asChild>
+          <Button variant="outline" size="sm" asChild className="rounded-full">
             <Link href="/my-sites">My sites</Link>
           </Button>
         </div>
@@ -173,7 +179,7 @@ export function ProfileWorkCard({ persona }: { persona: ProfilePersona }) {
   // ── Operator org admin ───────────────────────────────────────────────
   if (kind === 'operator-admin') {
     return (
-      <div className="space-y-4">
+      <div className="space-y-3.5 rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-4">
         <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           <FactTile
             icon={Building2}
@@ -192,16 +198,16 @@ export function ProfileWorkCard({ persona }: { persona: ProfilePersona }) {
           />
         </dl>
 
-        <p className="text-sm text-(--text-secondary)">
+        <p className="text-xs text-(--text-secondary)">
           As an operator administrator you manage your own technicians and
           respond to cases the platform routes to your coverage areas.
         </p>
 
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" asChild>
+          <Button variant="outline" size="sm" asChild className="rounded-full">
             <Link href="/technicians">My workforce</Link>
           </Button>
-          <Button variant="outline" size="sm" asChild>
+          <Button variant="outline" size="sm" asChild className="rounded-full">
             <Link href="/available-cases">Available cases</Link>
           </Button>
         </div>
@@ -211,7 +217,7 @@ export function ProfileWorkCard({ persona }: { persona: ProfilePersona }) {
 
   // ── Platform staff: admin / manager / dispatcher ─────────────────────
   return (
-    <div className="space-y-4">
+    <div className="space-y-3.5 rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] p-4">
       <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <FactTile
           icon={Building2}
@@ -226,7 +232,7 @@ export function ProfileWorkCard({ persona }: { persona: ProfilePersona }) {
         />
       </dl>
 
-      <p className="text-sm text-(--text-secondary)">
+      <p className="text-xs text-(--text-secondary)">
         {persona.role === 'dispatcher'
           ? 'You triage incoming cases and assign work across the technician pool.'
           : persona.role === 'manager'

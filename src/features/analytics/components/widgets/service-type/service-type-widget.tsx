@@ -40,7 +40,7 @@ export function ServiceTypeWidget({ filters }: Props) {
             title="Service Type Mix"
             subtitle="Distribution of work by service type"
         >
-            <div className="h-[240px]">
+            <div className="min-h-0 flex-1">
                 {mounted && data.length > 0 ? (
                     <ServiceTypeChart data={data} />
                 ) : (

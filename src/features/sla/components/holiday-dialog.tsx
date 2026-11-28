@@ -2,12 +2,14 @@
 
 import { useState } from 'react';
 import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogFooter,
-} from '@/components/ui/dialog';
+    Drawer,
+    DrawerBody,
+    DrawerContent,
+    DrawerDescription,
+    DrawerFooter,
+    DrawerHeader,
+    DrawerTitle,
+} from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -81,8 +83,8 @@ function HolidayForm({
     };
 
     return (
-        <>
-            <div className="space-y-4 py-3">
+        <div className="flex flex-1 flex-col overflow-hidden">
+            <DrawerBody className="space-y-4">
                 {error && (
                     <div className="p-2.5 rounded-lg bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-400 text-xs font-medium">
                         {error}
@@ -134,9 +136,9 @@ function HolidayForm({
                         </SelectContent>
                     </Select>
                 </div>
-            </div>
+            </DrawerBody>
 
-            <DialogFooter>
+            <DrawerFooter className="flex-row items-center justify-end gap-2.5">
                 <Button
                     type="button"
                     variant="secondary"
@@ -151,8 +153,8 @@ function HolidayForm({
                 >
                     {holiday ? 'Save holiday' : 'Add holiday'}
                 </Button>
-            </DialogFooter>
-        </>
+            </DrawerFooter>
+        </div>
     );
 }
 
@@ -163,16 +165,16 @@ export function HolidayDialog({
     onSave,
 }: HolidayDialogProps) {
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-w-md">
-                <DialogHeader>
-                    <DialogTitle className="text-lg font-semibold text-(--text-primary)">
+        <Drawer open={open} onOpenChange={onOpenChange}>
+            <DrawerContent className="max-w-md sm:max-w-md">
+                <DrawerHeader>
+                    <DrawerTitle className="text-lg font-semibold text-(--text-primary)">
                         {holiday ? 'Edit Holiday' : 'Add Holiday'}
-                    </DialogTitle>
-                    <p className="text-xs text-(--text-secondary) mt-1">
+                    </DrawerTitle>
+                    <DrawerDescription className="text-xs text-(--text-secondary) mt-1">
                         Holidays are excluded from business hour calculations for SLA deadlines.
-                    </p>
-                </DialogHeader>
+                    </DrawerDescription>
+                </DrawerHeader>
 
                 {open && (
                     <HolidayForm
@@ -185,7 +187,7 @@ export function HolidayDialog({
                         }}
                     />
                 )}
-            </DialogContent>
-        </Dialog>
+            </DrawerContent>
+        </Drawer>
     );
 }

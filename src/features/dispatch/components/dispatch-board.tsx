@@ -143,7 +143,7 @@ function DispatchCard({
                             name={job.customer}
                             logoUrl={getCustomerLogo(job.customer)}
                             size={30}
-                            className="rounded-lg shrink-0 shadow-2xs"
+                            className="shrink-0 shadow-2xs"
                         />
                         <div className="min-w-0 flex-1">
                             <p className="truncate text-xs font-semibold text-(--text-primary)">

@@ -5,13 +5,14 @@ import type { Table, ColumnFiltersState } from '@tanstack/react-table';
 import { Plus, Trash2, Check, Filter } from 'lucide-react';
 
 import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogDescription,
-    DialogFooter,
-} from '@/components/ui/dialog';
+    Drawer,
+    DrawerBody,
+    DrawerContent,
+    DrawerDescription,
+    DrawerFooter,
+    DrawerHeader,
+    DrawerTitle,
+} from '@/components/ui/drawer';
 import {
     Select,
     SelectContent,
@@ -402,18 +403,18 @@ function CreateViewForm<T extends object>({
     };
 
     return (
-        <DialogContent className="max-w-2xl max-h-[88vh] flex flex-col p-6 overflow-hidden">
-            <DialogHeader className="mb-4">
-                <DialogTitle className="flex items-center gap-2 text-base font-semibold">
+        <DrawerContent className="max-w-2xl sm:max-w-2xl">
+            <DrawerHeader>
+                <DrawerTitle className="flex items-center gap-2 text-base font-semibold">
                     <Filter size={18} className="text-primary" />
                     <span>Create New View</span>
-                </DialogTitle>
-                <DialogDescription className="text-xs text-(--text-secondary)">
+                </DrawerTitle>
+                <DrawerDescription className="text-xs text-(--text-secondary)">
                     Name your custom view and configure filter rules to apply.
-                </DialogDescription>
-            </DialogHeader>
+                </DrawerDescription>
+            </DrawerHeader>
 
-            <div className="flex-1 overflow-y-auto pr-1">
+            <DrawerBody>
                 {/* Shaded form container matching form sections */}
                 <div className="form-fields space-y-6 rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_5%,var(--surface))] p-5">
                     {/* View Name */}
@@ -753,9 +754,9 @@ function CreateViewForm<T extends object>({
                         )}
                     </div>
                 </div>
-            </div>
+            </DrawerBody>
 
-            <DialogFooter className="mt-4 pt-3 border-t border-(--border) shrink-0">
+            <DrawerFooter className="flex-row items-center justify-end gap-2.5">
                 <Button
                     type="button"
                     variant="outline"
@@ -772,8 +773,8 @@ function CreateViewForm<T extends object>({
                 >
                     {saving ? 'Creating...' : 'Create View'}
                 </Button>
-            </DialogFooter>
-        </DialogContent>
+            </DrawerFooter>
+        </DrawerContent>
     );
 }
 
@@ -783,10 +784,10 @@ export function CreateViewDialog<T extends object>({
     ...props
 }: Readonly<CreateViewDialogProps<T>>) {
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
+        <Drawer open={open} onOpenChange={onOpenChange}>
             {open && (
                 <CreateViewForm onOpenChange={onOpenChange} {...props} />
             )}
-        </Dialog>
+        </Drawer>
     );
 }

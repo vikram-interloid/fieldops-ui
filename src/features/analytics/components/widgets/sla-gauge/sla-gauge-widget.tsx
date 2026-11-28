@@ -36,7 +36,7 @@ export function SlaGaugeWidget({ filters }: Props) {
             title="SLA Compliance"
             subtitle="On-time completion rate"
         >
-            <div className="h-[240px]">
+            <div className="min-h-0 flex-1">
                 {mounted && <SlaGaugeChart compliance={compliance} />}
             </div>
         </DashboardSection>

@@ -1,3 +1,6 @@
+'use client';
+
+import { HoverPreviewTrigger } from '@/components/ui/hover-preview-card';
 import { cn } from '@/lib/cn';
 
 export function initialsOf(name: string) {
@@ -18,10 +21,20 @@ type UserAvatarProps = Readonly<{
     /** Diameter in px. */
     size?: number;
     className?: string;
+    previewOnHover?: boolean;
 }>;
 
-export function UserAvatar({ name, src, size = 40, className }: UserAvatarProps) {
-    return (
+export function UserAvatar({
+    name,
+    src,
+    size = 40,
+    className,
+    previewOnHover = true,
+}: UserAvatarProps) {
+    const initials = initialsOf(name);
+    const showPreview = previewOnHover && Boolean(src) && size < 72;
+
+    const badge = (
         <span
             className={cn(
                 'relative flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full bg-primary font-semibold text-white',
@@ -38,8 +51,21 @@ export function UserAvatar({ name, src, size = 40, className }: UserAvatarProps)
                     draggable={false}
                 />
             ) : (
-                initialsOf(name)
+                initials
             )}
         </span>
+    );
+
+    if (!showPreview) return badge;
+
+    return (
+        <HoverPreviewTrigger
+            name={name}
+            imageUrl={src}
+            initials={initials}
+            enabled={showPreview}
+        >
+            {badge}
+        </HoverPreviewTrigger>
     );
 }

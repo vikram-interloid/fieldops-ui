@@ -7,15 +7,16 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
+    Drawer,
+    DrawerBody,
+    DrawerClose,
+    DrawerContent,
+    DrawerDescription,
+    DrawerFooter,
+    DrawerHeader,
+    DrawerTitle,
+    DrawerTrigger,
+} from '@/components/ui/drawer';
 import { FormField, FormSelect } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useOperatorsStore } from '@/store/operators-store';
@@ -111,20 +112,21 @@ export function OperatorFormDialog({
     };
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>{trigger}</DialogTrigger>
-            <DialogContent className="max-h-[88vh] max-w-xl overflow-y-auto">
-                <DialogHeader>
-                    <DialogTitle>
+        <Drawer open={open} onOpenChange={setOpen}>
+            <DrawerTrigger asChild>{trigger}</DrawerTrigger>
+            <DrawerContent className="max-w-xl sm:max-w-xl">
+                <DrawerHeader>
+                    <DrawerTitle>
                         {isEdit ? 'Edit operator' : 'Add operator'}
-                    </DialogTitle>
-                    <DialogDescription>
+                    </DrawerTitle>
+                    <DrawerDescription>
                         Service company that jobs can be dispatched to, by
                         category and coverage area.
-                    </DialogDescription>
-                </DialogHeader>
+                    </DrawerDescription>
+                </DrawerHeader>
 
-                <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+                <form onSubmit={handleSubmit(onSubmit)} className="flex flex-1 flex-col overflow-hidden">
+                    <DrawerBody className="space-y-4">
                     {/* Shaded field group — same treatment as FormSection. */}
                     <div className="form-fields space-y-4 rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_5%,var(--surface))] p-5">
                     <FormField
@@ -215,21 +217,22 @@ export function OperatorFormDialog({
                         </p>
                     )}
 
-                    <DialogFooter>
-                        <DialogClose asChild>
+                    {/* Coverage areas are managed once the operator exists. */}
+                    {operator && <CoverageEditor operator={operator} />}
+                    </DrawerBody>
+
+                    <DrawerFooter className="flex-row items-center justify-end gap-2.5">
+                        <DrawerClose asChild>
                             <Button type="button" variant="ghost">
                                 Cancel
                             </Button>
-                        </DialogClose>
+                        </DrawerClose>
                         <Button type="submit" loading={saving}>
                             {isEdit ? 'Save' : 'Add operator'}
                         </Button>
-                    </DialogFooter>
+                    </DrawerFooter>
                 </form>
-
-                {/* Coverage areas are managed once the operator exists. */}
-                {operator && <CoverageEditor operator={operator} />}
-            </DialogContent>
-        </Dialog>
+            </DrawerContent>
+        </Drawer>
     );
 }

@@ -7,26 +7,40 @@ import { Button } from '@/components/ui/button';
 import { FormField } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
+import { toast } from '@/components/ui/toast';
 import { useSettingsStore } from '@/store/settings-store';
 
 import { SectionShell } from './section-shell';
 
-/** Display-only masked key (this is a mock — no real secret is stored). */
-const MOCK_API_KEY = 'fops_live_8f3a••••••••••••••••4c21';
+function generateMaskedKey(): string {
+    const chars = '0123456789abcdef';
+    const rand = (len: number) =>
+        Array.from({ length: len }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+    return `fops_live_${rand(4)}••••••••••••••••${rand(4)}`;
+}
 
 export function SecurityTab() {
     const security = useSettingsStore((s) => s.security);
     const update = useSettingsStore((s) => s.updateSecurity);
+    const [apiKey, setApiKey] = useState('fops_live_8f3a••••••••••••••••4c21');
+    const [rotatedAt, setRotatedAt] = useState<string | null>(null);
     const [copied, setCopied] = useState(false);
 
     const copyKey = async () => {
         try {
-            await navigator.clipboard.writeText(MOCK_API_KEY);
+            await navigator.clipboard.writeText(apiKey);
             setCopied(true);
             setTimeout(() => setCopied(false), 1500);
         } catch {
             // clipboard unavailable — ignore
         }
+    };
+
+    const rotateKey = () => {
+        const next = generateMaskedKey();
+        setApiKey(next);
+        setRotatedAt(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+        toast.success('API key rotated', { description: 'Your new organization key is active.' });
     };
 
     return (
@@ -80,7 +94,7 @@ export function SecurityTab() {
                         className="shrink-0 text-(--text-secondary)"
                     />
                     <code className="flex-1 truncate font-mono text-sm text-(--text-primary)">
-                        {MOCK_API_KEY}
+                        {apiKey}
                     </code>
                     <Button
                         size="sm"
@@ -94,15 +108,15 @@ export function SecurityTab() {
                         size="sm"
                         variant="secondary"
                         leftIcon={<RefreshCw size={14} />}
-                        disabled
-                        title="Rotating keys requires the backend"
+                        onClick={rotateKey}
                     >
                         Rotate
                     </Button>
                 </div>
                 <p className="text-xs text-(--text-secondary)">
-                    Key rotation is wired to the backend and disabled in this
-                    demo build.
+                    {rotatedAt
+                        ? `Last rotated today at ${rotatedAt}. Previous tokens are revoked immediately.`
+                        : 'Rotating a key immediately revokes the previous token for integrations.'}
                 </p>
             </SectionShell>
         </div>

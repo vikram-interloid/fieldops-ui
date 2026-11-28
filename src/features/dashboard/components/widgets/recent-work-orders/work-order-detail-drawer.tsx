@@ -19,11 +19,14 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
-    Dialog,
-    DialogContent,
-    DialogTitle,
-    DialogDescription,
-} from '@/components/ui/dialog';
+    Drawer,
+    DrawerBody,
+    DrawerContent,
+    DrawerDescription,
+    DrawerFooter,
+    DrawerHeader,
+    DrawerTitle,
+} from '@/components/ui/drawer';
 import { cn } from '@/lib/cn';
 import { statusVariant, priorityVariant } from '@/features/work-orders/lib/badges';
 import { WorkOrderLocationPanel } from '@/features/work-orders/components/work-order-location-panel';
@@ -159,17 +162,16 @@ export function WorkOrderDetailDrawer({ order, onClose }: Props) {
     const router = useRouter();
 
     return (
-        <Dialog
+        <Drawer
             open={!!order}
             onOpenChange={(open) => {
                 if (!open) onClose();
             }}
         >
             {order && (
-                <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col p-0 overflow-hidden">
-                    {/* Header */}
-                    <div className="flex items-start justify-between border-b border-(--border-subtle) px-6 py-5 bg-surface">
-                        <div className="space-y-1.5 pr-8">
+                <DrawerContent className="max-w-2xl sm:max-w-2xl">
+                    <DrawerHeader>
+                        <div className="space-y-1.5">
                             <div className="flex items-center gap-2.5">
                                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary shrink-0">
                                     <Wrench size={16} />
@@ -178,14 +180,14 @@ export function WorkOrderDetailDrawer({ order, onClose }: Props) {
                                     <span className="text-[10px] font-semibold uppercase tracking-wider text-(--text-muted)">
                                         Work Order Details
                                     </span>
-                                    <DialogTitle className="text-lg font-bold text-(--text-primary)">
+                                    <DrawerTitle className="text-lg font-bold text-(--text-primary)">
                                         {order.workOrderNo}
-                                    </DialogTitle>
+                                    </DrawerTitle>
                                 </div>
                             </div>
-                            <DialogDescription className="sr-only">
+                            <DrawerDescription className="sr-only">
                                 Details for work order {order.workOrderNo}
-                            </DialogDescription>
+                            </DrawerDescription>
                             <div className="flex flex-wrap items-center gap-2 pt-0.5">
                                 <Badge dot variant={statusVariant[order.status]}>
                                     {order.status}
@@ -201,10 +203,9 @@ export function WorkOrderDetailDrawer({ order, onClose }: Props) {
                                 </Badge>
                             </div>
                         </div>
-                    </div>
+                    </DrawerHeader>
 
-                    {/* Scrollable Body */}
-                    <div className="flex-1 overflow-y-auto p-6 space-y-4">
+                    <DrawerBody className="space-y-4">
                         {/* Overdue alert */}
                         {order.status === 'Overdue' && (
                             <div className="flex items-center gap-2.5 rounded-xl border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-4 py-3 text-sm font-medium text-danger">
@@ -321,10 +322,9 @@ export function WorkOrderDetailDrawer({ order, onClose }: Props) {
                                 </p>
                             </div>
                         )}
-                    </div>
+                    </DrawerBody>
 
-                    {/* Footer */}
-                    <div className="flex items-center justify-between border-t border-(--border-subtle) px-6 py-4 bg-surface shrink-0">
+                    <DrawerFooter className="flex-row items-center justify-between">
                         <div className="text-xs text-(--text-muted)">
                             <span>Work Order: {order.workOrderNo || order.id}</span>
                         </div>
@@ -349,9 +349,9 @@ export function WorkOrderDetailDrawer({ order, onClose }: Props) {
                                 Open in Work Orders
                             </Button>
                         </div>
-                    </div>
-                </DialogContent>
+                    </DrawerFooter>
+                </DrawerContent>
             )}
-        </Dialog>
+        </Drawer>
     );
 }

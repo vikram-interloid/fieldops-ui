@@ -70,6 +70,7 @@ export const buttonStyles = cva(
         bg-danger
         text-white
         shadow-[var(--shadow-sm)]
+        focus-visible:ring-danger
         hover:brightness-105
         hover:-translate-y-px
         hover:shadow-[var(--shadow-md)]

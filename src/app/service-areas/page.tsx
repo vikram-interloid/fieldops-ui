@@ -27,23 +27,17 @@ import { autoGridStyle } from '@/components/ui/auto-grid';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import {
     Drawer,
     DrawerBody,
+    DrawerClose,
     DrawerContent,
     DrawerDescription,
+    DrawerFooter,
     DrawerHeader,
     DrawerTitle,
+    DrawerTrigger,
 } from '@/components/ui/drawer';
 import { FormField } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -365,17 +359,25 @@ export default function ServiceAreasPage() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2.5">
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            leftIcon={<Download size={14} />}
-                            onClick={handleExport}
-                        >
-                            Export Data
-                        </Button>
+                        <ConfirmDialog
+                            title="Export service zones data?"
+                            description={`Export ${filteredZones.length} service zone record(s) to a JSON file?`}
+                            confirmLabel="Export Data"
+                            confirmVariant="primary"
+                            onConfirm={handleExport}
+                            trigger={
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    leftIcon={<Download size={14} />}
+                                >
+                                    Export Data
+                                </Button>
+                            }
+                        />
 
-                        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-                            <DialogTrigger asChild>
+                        <Drawer open={dialogOpen} onOpenChange={setDialogOpen}>
+                            <DrawerTrigger asChild>
                                 <Button
                                     variant="primary"
                                     size="sm"
@@ -383,15 +385,16 @@ export default function ServiceAreasPage() {
                                 >
                                     Add Service Zone
                                 </Button>
-                            </DialogTrigger>
-                            <DialogContent className="max-w-lg">
-                                <DialogHeader>
-                                    <DialogTitle>Create New Service Zone</DialogTitle>
-                                    <DialogDescription>
+                            </DrawerTrigger>
+                            <DrawerContent>
+                                <DrawerHeader>
+                                    <DrawerTitle>Create New Service Zone</DrawerTitle>
+                                    <DrawerDescription>
                                         Define an operational coverage boundary, assign a designated hub, and establish response time thresholds.
-                                    </DialogDescription>
-                                </DialogHeader>
-                                <form onSubmit={handleCreateZone} className="space-y-4 pt-2">
+                                    </DrawerDescription>
+                                </DrawerHeader>
+                                <form onSubmit={handleCreateZone} className="flex flex-1 flex-col overflow-hidden">
+                                    <DrawerBody className="space-y-4">
                                     <div className="grid grid-cols-2 gap-3">
                                         <FormField label="Zone Code" htmlFor="zoneCode" required>
                                             <Input
@@ -478,19 +481,20 @@ export default function ServiceAreasPage() {
                                         </FormField>
                                     </div>
 
-                                    <DialogFooter className="pt-2">
-                                        <DialogClose asChild>
+                                    </DrawerBody>
+                                    <DrawerFooter className="flex-row items-center justify-end gap-2">
+                                        <DrawerClose asChild>
                                             <Button variant="outline" type="button">
                                                 Cancel
                                             </Button>
-                                        </DialogClose>
+                                        </DrawerClose>
                                         <Button variant="primary" type="submit">
                                             Save Zone
                                         </Button>
-                                    </DialogFooter>
+                                    </DrawerFooter>
                                 </form>
-                            </DialogContent>
-                        </Dialog>
+                            </DrawerContent>
+                        </Drawer>
                     </div>
                 </div>
 

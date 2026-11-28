@@ -1,21 +1,17 @@
-'use client';
-
-import { Award } from 'lucide-react';
-import { PlaceholderPage } from '@/components/common/placeholder-page';
+import { PageContainer } from '@/components/layout/page-container';
+import { PageHeader } from '@/components/layout/page-header';
+import { SkillsCertificationsView } from '@/features/skills-certifications/components/skills-certifications-view';
 
 export default function SkillsCertificationsPage() {
     return (
-        <PlaceholderPage
-            title="Skills & Certifications"
-            description="Manage technician accreditations, safety certificates, skill matrices, and qualification renewals."
-            category="Workforce"
-            icon={Award}
-            plannedFeatures={[
-                'Technician skill matrices',
-                'Certification expiration tracking',
-                'Automated skill-based dispatching',
-                'Safety compliance records',
-            ]}
-        />
+        <PageContainer>
+            <div className="space-y-6">
+                <PageHeader
+                    title="Skills & Certifications"
+                    description="Manage technician accreditations, safety licenses, skill matrices, and qualification renewals."
+                />
+                <SkillsCertificationsView />
+            </div>
+        </PageContainer>
     );
 }

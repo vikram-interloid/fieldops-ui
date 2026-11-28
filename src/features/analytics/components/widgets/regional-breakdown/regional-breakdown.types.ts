@@ -1,4 +1,6 @@
-export type RegionDatum = Readonly<{
-    region: string;
-    value: number;
-}>;
+export type LifecycleStageDatum = {
+  name: string;
+  value: number;
+};
+
+export type RegionDatum = LifecycleStageDatum;

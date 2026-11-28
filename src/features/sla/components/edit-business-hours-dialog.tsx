@@ -2,12 +2,14 @@
 
 import { useState } from 'react';
 import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogFooter,
-} from '@/components/ui/dialog';
+    Drawer,
+    DrawerBody,
+    DrawerContent,
+    DrawerDescription,
+    DrawerFooter,
+    DrawerHeader,
+    DrawerTitle,
+} from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -89,18 +91,18 @@ export function EditBusinessHoursDialog({
     };
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-w-md">
-                <DialogHeader>
-                    <DialogTitle className="text-lg font-semibold text-(--text-primary)">
+        <Drawer open={open} onOpenChange={onOpenChange}>
+            <DrawerContent className="max-w-md sm:max-w-md">
+                <DrawerHeader>
+                    <DrawerTitle className="text-lg font-semibold text-(--text-primary)">
                         Edit Business Hours
-                    </DialogTitle>
-                    <p className="text-xs text-(--text-secondary) mt-1">
+                    </DrawerTitle>
+                    <DrawerDescription className="text-xs text-(--text-secondary) mt-1">
                         Configure working days, operational hours, and timezone for this SLA policy.
-                    </p>
-                </DialogHeader>
+                    </DrawerDescription>
+                </DrawerHeader>
 
-                <div className="space-y-5 py-3">
+                <DrawerBody className="space-y-5">
                     <div>
                         <Label className="text-sm font-medium text-(--text-primary) mb-2 block">
                             Working Days
@@ -169,9 +171,9 @@ export function EditBusinessHoursDialog({
                             </SelectContent>
                         </Select>
                     </div>
-                </div>
+                </DrawerBody>
 
-                <DialogFooter>
+                <DrawerFooter className="flex-row items-center justify-end gap-2.5">
                     <Button
                         type="button"
                         variant="secondary"
@@ -186,8 +188,8 @@ export function EditBusinessHoursDialog({
                     >
                         Save business hours
                     </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
+                </DrawerFooter>
+            </DrawerContent>
+        </Drawer>
     );
 }

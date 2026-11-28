@@ -80,9 +80,29 @@ html.theme-ready input,
 html.theme-ready select,
 html.theme-ready textarea {
   transition:
-    background-color 0.25s ease,
-    border-color 0.25s ease,
-    color 0.2s ease;
+    background-color 0.45s cubic-bezier(0.25, 1, 0.5, 1),
+    border-color 0.45s cubic-bezier(0.25, 1, 0.5, 1),
+    color 0.35s ease;
+}
+
+/* Disable element transitions while View Transition captures crisp before/after snapshots */
+html.theme-transitioning,
+html.theme-transitioning * {
+  transition: none !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
 }
 
 /* Refined, theme-aware scrollbars */

@@ -6,57 +6,62 @@ import { DashboardSection } from '@/components/ui/panel/dashboard-section';
 import { useMounted } from '@/hooks/use-mounted';
 import { useWorkOrdersStore } from '@/store/work-orders-store';
 import {
-    matchesFilters,
-    regionOf,
-    type DashboardFilters,
+  matchesFilters,
+  type DashboardFilters,
 } from '@/features/dashboard/components/dashboard-filters';
 
 import { RegionalBreakdownChart } from './regional-breakdown-chart';
-import type { RegionDatum } from './regional-breakdown.types';
+import type { LifecycleStageDatum } from './regional-breakdown.types';
 
 type Props = Readonly<{
-    filters?: DashboardFilters;
+  filters?: DashboardFilters;
 }>;
 
-/** Work-order volume by region — a geographic-style distribution view. */
+/** Work-order execution funnel from intake through on-time completion. */
 export function RegionalBreakdownWidget({ filters }: Props) {
-    const mounted = useMounted();
-    const items = useWorkOrdersStore((s) => s.items);
+  const mounted = useMounted();
+  const items = useWorkOrdersStore((s) => s.items);
 
-    const data = useMemo<RegionDatum[]>(() => {
-        const filtered = filters ? items.filter((o) => matchesFilters(o, filters)) : items;
+  const data = useMemo<LifecycleStageDatum[]>(() => {
+    const filtered = filters
+      ? items.filter((o) => matchesFilters(o, filters))
+      : items;
 
-        const counts = new Map<string, number>();
-        for (const order of filtered) {
-            const region = regionOf(order) ?? 'Unknown';
-            counts.set(region, (counts.get(region) ?? 0) + 1);
-        }
-        return Array.from(counts, ([region, value]) => ({ region, value }))
-            .sort((a, b) => b.value - a.value)
-            .slice(0, 8);
-    }, [items, filters]);
+    if (filtered.length === 0) return [];
 
-    return (
-        <DashboardSection
-            title="Work Orders by Region"
-            subtitle="Volume across service regions"
-        >
-            <div className="h-60 overflow-y-auto pr-1">
-                {mounted && data.length > 0 ? (
-                    <div style={{ height: Math.max(240, data.length * 40 + 24) }}>
-                        <RegionalBreakdownChart
-                            data={data}
-                            height={Math.max(240, data.length * 40 + 24)}
-                        />
-                    </div>
-                ) : (
-                    mounted && (
-                        <div className="flex h-full items-center justify-center text-sm text-(--text-secondary)">
-                            No regional data matches filters.
-                        </div>
-                    )
-                )}
+    const total = filtered.length;
+    const assigned = filtered.filter((o) =>
+      Boolean(o.technician?.trim())
+    ).length;
+    const activeOrDone = filtered.filter(
+      (o) => o.status === 'In Progress' || o.status === 'Completed'
+    ).length;
+    const completed = filtered.filter((o) => o.status === 'Completed').length;
+
+    return [
+      { name: 'Total Intake', value: total },
+      { name: 'Dispatched', value: assigned },
+      { name: 'Active / Resolved', value: activeOrDone },
+      { name: 'Completed', value: completed },
+    ];
+  }, [items, filters]);
+
+  return (
+    <DashboardSection
+      title="Execution Funnel"
+      subtitle="Conversion from intake to completion"
+    >
+      <div className="min-h-0 flex-1">
+        {mounted && data.length > 0 ? (
+          <RegionalBreakdownChart data={data} height="100%" />
+        ) : (
+          mounted && (
+            <div className="flex h-full items-center justify-center text-sm text-(--text-secondary)">
+              No execution data matches filters.
             </div>
-        </DashboardSection>
-    );
+          )
+        )}
+      </div>
+    </DashboardSection>
+  );
 }

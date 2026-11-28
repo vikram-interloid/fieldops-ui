@@ -3,178 +3,126 @@
 import { useMemo } from 'react';
 import type { EChartsOption } from 'echarts';
 
-import { Chart, getChartTheme } from '@/components/charts';
-
+import { Chart, chartTooltip, useChartTheme } from '@/components/charts';
+import { useWorkOrdersStore } from '@/store/work-orders-store';
+import {
+  WORK_ORDER_PRIORITIES,
+  type WorkOrderPriority,
+} from '@/features/work-orders/data/work-orders';
 import type { SlaPerformanceData } from './sla-performance.types';
 
 type Props = Readonly<{
-    data: SlaPerformanceData;
+  data: SlaPerformanceData;
 }>;
 
-export function SlaPerformanceChart({
-    data,
-}: Props) {
+const SLA_ROWS = [
+  { key: 'met', label: 'Met' },
+  { key: 'onTrack', label: 'On Track' },
+  { key: 'atRisk', label: 'At Risk' },
+  { key: 'breached', label: 'Breached' },
+  { key: 'paused', label: 'Paused' },
+] as const;
 
-    const theme = getChartTheme();
+type SlaKey = (typeof SLA_ROWS)[number]['key'];
 
-    const option = useMemo<EChartsOption>(() => ({
-        series: [
-            {
-                type: 'gauge',
+/** Stacked horizontal bar chart of SLA status broken down by Priority. */
+export function SlaPerformanceChart({ data }: Props) {
+  const theme = useChartTheme();
+  const workOrders = useWorkOrdersStore((s) => s.items);
 
-                min: 0,
-                max: 100,
+  const matrix = useMemo(() => {
+    const counts: Record<SlaKey, Record<WorkOrderPriority, number>> = {
+      met: { Critical: 0, High: 0, Medium: 0, Low: 0 },
+      onTrack: { Critical: 0, High: 0, Medium: 0, Low: 0 },
+      atRisk: { Critical: 0, High: 0, Medium: 0, Low: 0 },
+      breached: { Critical: 0, High: 0, Medium: 0, Low: 0 },
+      paused: { Critical: 0, High: 0, Medium: 0, Low: 0 },
+    };
 
-                progress: {
-                    show: true,
-                    width: 12,
-                    roundCap: true,
-                },
+    if (workOrders.length > 0) {
+      for (const wo of workOrders) {
+        let bucket: SlaKey = 'onTrack';
+        if (wo.status === 'Completed') bucket = 'met';
+        else if (wo.status === 'Overdue') bucket = 'breached';
+        else if (wo.status === 'Open') bucket = 'atRisk';
+        else if (!wo.technician) bucket = 'paused';
+        counts[bucket][wo.priority] += 1;
+      }
+    } else {
+      for (const seg of data.segments) {
+        const key = seg.key as SlaKey;
+        if (counts[key]) {
+          counts[key].Medium = seg.value;
+        }
+      }
+    }
 
-                axisLine: {
-                    lineStyle: {
-                        color: [
-                            [0.7, theme.danger],
-                            [0.9, theme.warning],
-                            [1, theme.success],
-                        ],
-                        width: 14,
-                    },
-                },
+    return counts;
+  }, [workOrders, data.segments]);
 
-                splitNumber: 5,
+  const option = useMemo<EChartsOption>(() => {
+    const PRIORITY_COLORS: Record<WorkOrderPriority, string> = {
+      Critical: '#ef4444',
+      High: '#ee6731',
+      Medium: theme.seriesPalette[0],
+      Low: theme.success,
+    };
 
-                axisTick: {
-                    distance: 0,
-                },
+    const orderedRows = [...SLA_ROWS].reverse();
+    const priorities = [...WORK_ORDER_PRIORITIES].reverse();
 
-                splitLine: {
-                    distance: 0,
-                },
-
-                axisLabel: {
-                    distance: -28,
-                },
-
-                pointer: {
-                    show: true,
-                },
-
-                anchor: {
-                    show: true,
-                },
-
-                detail: {
-                    valueAnimation: true,
-                    formatter: '{value}%',
-                    fontSize: 30,
-                    color: theme.text,
-                    offsetCenter: [0, '60%'],
-                },
-
-                title: {
-                    show: true,
-                    offsetCenter: [0, '90%'],
-                    color: theme.textSecondary,
-                },
-
-                data: [
-                    {
-                        value: data.percentage,
-                        name: 'SLA',
-                    },
-                ],
-            },
-        ],
-    }), [data, theme]);
-
-    const SEGMENTS = [
-        {
-            key: 'met',
-            label: 'Met',
-            value: data.segments.find(s => s.key === 'met')?.value ?? 0,
-            color: theme.success,
+    return {
+      animationDuration: 550,
+      grid: { top: 8, right: 20, bottom: 34, left: 10, containLabel: true },
+      tooltip: chartTooltip(theme, {
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' },
+      }),
+      legend: {
+        bottom: 0,
+        icon: 'circle',
+        itemWidth: 8,
+        itemHeight: 8,
+        textStyle: { color: theme.text, fontSize: 11 },
+      },
+      xAxis: {
+        type: 'value',
+        minInterval: 1,
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: { color: theme.textSecondary, fontSize: 11 },
+        splitLine: { lineStyle: { color: theme.border, type: 'dashed' } },
+      },
+      yAxis: {
+        type: 'category',
+        data: orderedRows.map((r) => r.label),
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: {
+          color: theme.text,
+          fontSize: 11,
+          fontWeight: 500,
         },
-        {
-            key: 'onTrack',
-            label: 'On Track',
-            value: data.segments.find(s => s.key === 'onTrack')?.value ?? 0,
-            color: theme.info,
+      },
+      series: priorities.map((priority, idx) => ({
+        name: priority,
+        type: 'bar' as const,
+        stack: 'total',
+        barMaxWidth: 28,
+        data: orderedRows.map((row) => matrix[row.key][priority]),
+        itemStyle: {
+          color: PRIORITY_COLORS[priority],
+          borderRadius:
+            idx === priorities.length - 1 ? [0, 6, 6, 0] : [0, 0, 0, 0],
         },
-        {
-            key: 'atRisk',
-            label: 'At Risk',
-            value: data.segments.find(s => s.key === 'atRisk')?.value ?? 0,
-            color: theme.warning,
-        },
-        {
-            key: 'breached',
-            label: 'Breached',
-            value: data.segments.find(s => s.key === 'breached')?.value ?? 0,
-            color: theme.danger,
-        },
-        {
-            key: 'paused',
-            label: 'Paused',
-            value: data.segments.find(s => s.key === 'paused')?.value ?? 0,
-            color: theme.textSecondary,
-        },
-    ];
+        emphasis: { disabled: true },
+      })),
+    };
+  }, [matrix, theme]);
 
-    return (
-        <div className="grid grid-cols-[380px_1fr] items-center gap-6">
-            <Chart
-                option={option}
-                height={220}
-            />
-
-            <div className="space-y-3">
-                {SEGMENTS.map((segment) => (
-                    <div
-                        key={segment.key}
-                        className="flex items-center justify-between"
-                    >
-                        <div className="flex items-center gap-2">
-                            <span
-                                className="h-3 w-3 rounded-full"
-                                style={{
-                                    backgroundColor: segment.color,
-                                }}
-                            />
-
-                            <span className="text-sm text-(--text-secondary)">
-                                {segment.label}
-                            </span>
-                        </div>
-
-                        <span className="font-semibold">
-                            {segment.value}
-                        </span>
-                    </div>
-                ))}
-
-                <div className="mt-5 border-t pt-4">
-                    <div className="flex justify-between text-sm">
-                        <span className="text-(--text-secondary)">
-                            Target
-                        </span>
-
-                        <span className="font-semibold">
-                            {data.target}%
-                        </span>
-                    </div>
-
-                    <div className="mt-2 flex justify-between text-sm">
-                        <span className="text-(--text-secondary)">
-                            Compliance
-                        </span>
-
-                        <span className="font-semibold">
-                            {data.percentage}%
-                        </span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
+  return (
+    <div className="min-h-0 flex-1">
+      <Chart option={option} height="100%" />
+    </div>
+  );
 }

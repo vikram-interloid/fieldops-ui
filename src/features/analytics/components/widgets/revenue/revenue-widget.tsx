@@ -84,7 +84,7 @@ export function RevenueWidget({ filters }: Props) {
             title="Revenue"
             subtitle="Estimated monthly revenue (in thousands)"
         >
-            <div className="h-[240px]">
+            <div className="min-h-0 flex-1">
                 {mounted && <RevenueChart data={data} />}
             </div>
         </DashboardSection>

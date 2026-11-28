@@ -214,8 +214,8 @@ export function DataTableHeader<T extends object>({
                                     'font-bold capitalize tracking-normal',
                                     'text-(--text-primary)',
                                     'whitespace-nowrap select-none',
-                                    'border-b border-(--border)',
-                                    verticalLines && 'border-r border-(--border)/60 dark:border-white/8 last:border-r-0',
+                                    'border-b border-(--border-subtle)',
+                                    verticalLines && 'border-r border-[color-mix(in_srgb,var(--text-primary)_5%,transparent)] last:border-r-0',
                                     !isSelect && meta?.align === 'center' && 'text-center',
                                     !isSelect && meta?.align === 'right' && 'text-right',
                                     !isSelect && (!meta?.align || meta.align === 'left') && 'text-left',
@@ -226,10 +226,10 @@ export function DataTableHeader<T extends object>({
                                     isDropTarget && dropTarget?.position === 'right' && 'after:absolute after:right-0 after:top-0 after:bottom-0 after:w-1 after:bg-primary after:z-30 after:shadow-[0_0_8px_var(--primary)]',
 
                                     meta?.sticky === 'left' &&
-                                        cn('sticky left-0 z-30 shadow-[2px_0_0_0_var(--border)]', HEADER_BG),
+                                        cn('sticky left-0 z-30 shadow-[1px_0_0_0_var(--border-subtle)]', HEADER_BG),
 
                                     meta?.sticky === 'right' &&
-                                        cn('sticky right-0 z-30 shadow-[-2px_0_0_0_var(--border)]', HEADER_BG)
+                                        cn('sticky right-0 z-30 shadow-[-1px_0_0_0_var(--border-subtle)]', HEADER_BG)
                                 )}
                             >
                                 {content}

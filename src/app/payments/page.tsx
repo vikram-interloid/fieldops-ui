@@ -1,21 +1,17 @@
-'use client';
-
-import { CreditCard } from 'lucide-react';
-import { PlaceholderPage } from '@/components/common/placeholder-page';
+import { PageContainer } from '@/components/layout/page-container';
+import { PageHeader } from '@/components/layout/page-header';
+import { PaymentsView } from '@/features/commercial/components/payments-view';
 
 export default function PaymentsPage() {
     return (
-        <PlaceholderPage
-            title="Payments & Collections"
-            description="Process credit cards, ACH transfers, record on-site technician payments, and monitor collection statuses."
-            category="Commercial"
-            icon={CreditCard}
-            plannedFeatures={[
-                'On-site mobile card processing',
-                'ACH & wire transfer reconciliations',
-                'Payment gateway integrations',
-                'Outstanding receivables aging report',
-            ]}
-        />
+        <PageContainer>
+            <div className="space-y-6">
+                <PageHeader
+                    title="Payments & Collections"
+                    description="Process credit cards, ACH transfers, record on-site technician payments, and monitor collection statuses."
+                />
+                <PaymentsView />
+            </div>
+        </PageContainer>
     );
 }

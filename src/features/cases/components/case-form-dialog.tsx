@@ -6,15 +6,16 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Button } from '@/components/ui/button';
 import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
+    Drawer,
+    DrawerBody,
+    DrawerClose,
+    DrawerContent,
+    DrawerDescription,
+    DrawerFooter,
+    DrawerHeader,
+    DrawerTitle,
+    DrawerTrigger,
+} from '@/components/ui/drawer';
 import { FormField, FormSelect } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -109,18 +110,19 @@ export function CaseFormDialog({
     };
 
     return (
-        <Dialog open={open} onOpenChange={handleOpenChange}>
-            <DialogTrigger asChild>{trigger}</DialogTrigger>
-            <DialogContent className="max-w-xl max-h-[88vh] overflow-y-auto">
-                <DialogHeader>
-                    <DialogTitle>Raise a Case</DialogTitle>
-                    <DialogDescription>
+        <Drawer open={open} onOpenChange={handleOpenChange}>
+            <DrawerTrigger asChild>{trigger}</DrawerTrigger>
+            <DrawerContent className="max-w-xl sm:max-w-xl">
+                <DrawerHeader>
+                    <DrawerTitle>Raise a Case</DrawerTitle>
+                    <DrawerDescription>
                         Tell us what needs attention. Our dispatch team will
                         review and schedule it.
-                    </DialogDescription>
-                </DialogHeader>
+                    </DrawerDescription>
+                </DrawerHeader>
 
-                <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+                <form onSubmit={handleSubmit(onSubmit)} className="flex flex-1 flex-col overflow-hidden">
+                    <DrawerBody className="space-y-4">
                     {/* Shaded field group — same treatment as FormSection. */}
                     <div className="form-fields space-y-4 rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_5%,var(--surface))] p-5">
                         {!propCustomerName && (
@@ -222,19 +224,20 @@ export function CaseFormDialog({
                             {submitError}
                         </p>
                     )}
+                    </DrawerBody>
 
-                    <DialogFooter>
-                        <DialogClose asChild>
+                    <DrawerFooter className="flex-row items-center justify-end gap-2.5">
+                        <DrawerClose asChild>
                             <Button type="button" variant="ghost">
                                 Cancel
                             </Button>
-                        </DialogClose>
+                        </DrawerClose>
                         <Button type="submit" loading={submitting}>
                             Submit Case
                         </Button>
-                    </DialogFooter>
+                    </DrawerFooter>
                 </form>
-            </DialogContent>
-        </Dialog>
+            </DrawerContent>
+        </Drawer>
     );
 }

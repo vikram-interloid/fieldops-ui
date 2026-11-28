@@ -231,7 +231,7 @@ function QueueCard({
                     name={order.customer}
                     logoUrl={getCustomerLogo(order.customer)}
                     size={22}
-                    className="rounded-xs shrink-0 shadow-2xs"
+                    className="shrink-0 shadow-2xs"
                 />
                 <p className="truncate text-xs font-medium text-(--text-primary)">
                     {order.customer}

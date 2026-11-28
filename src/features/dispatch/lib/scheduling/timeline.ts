@@ -30,6 +30,10 @@ export type TimelineSegment = {
     durationH: number;
     /** True when the block runs past the shift end (over-scheduled). */
     overflow: boolean;
+    /** True when the block overlaps another scheduled job on the same lane. */
+    overlap?: boolean;
+    /** True when positioned at an explicit user/scheduled timestamp rather than auto-packed. */
+    pinned?: boolean;
 };
 
 export type TimelineLane = {
@@ -54,17 +58,63 @@ function jobDuration(order: WorkOrder): number {
     return Math.max(0.5, order.estimatedHours ?? 1);
 }
 
+/** Extract an explicit shift hour if present in slot overrides or scheduledDate timestamp. */
+function resolveExplicitStartHour(
+    order: WorkOrder,
+    scheduledSlots?: Record<string, number>,
+): number | null {
+    const override = scheduledSlots?.[order.id];
+    if (typeof override === 'number' && Number.isFinite(override)) {
+        return Math.max(
+            SHIFT_START_HOUR,
+            Math.min(SHIFT_END_HOUR - 0.5, override),
+        );
+    }
+
+    const raw = order.scheduledDate?.trim();
+    if (!raw || !raw.includes('T')) return null;
+
+    // Ignore UTC midnight placeholders (e.g. 2026-10-12T00:00:00.000Z)
+    if (/T00:00(:00(\.0+)?)?Z?$/i.test(raw)) return null;
+
+    const d = new Date(raw);
+    if (Number.isNaN(d.getTime())) return null;
+
+    const hr = d.getHours() + d.getMinutes() / 60;
+    if (hr < SHIFT_START_HOUR || hr >= SHIFT_END_HOUR) return null;
+    return Math.round(hr * 2) / 2;
+}
+
+/** Find the earliest non-overlapping slot starting at or after SHIFT_START_HOUR. */
+function findNextOpenHour(
+    occupied: { start: number; end: number }[],
+    durationH: number,
+    minStart: number,
+): number {
+    let candidate = minStart;
+    const sorted = [...occupied].sort((a, b) => a.start - b.start);
+
+    for (const block of sorted) {
+        if (candidate + durationH <= block.start + 0.001) {
+            break;
+        }
+        if (candidate < block.end) {
+            candidate = block.end;
+        }
+    }
+    return candidate;
+}
+
 /**
- * Build a day timeline: one lane per technician with their assigned jobs laid
- * out sequentially across the shift, plus the unassigned backlog. Since precise
- * scheduled times are sparse, jobs are packed in SLA-then-priority order from
- * the shift start — a deterministic, conflict-free layout that still surfaces
- * over-capacity lanes. Pure: pass `now` for the reference clock.
+ * Build a day timeline: one lane per technician with jobs placed at their
+ * scheduled time (`scheduledSlots` override or `order.scheduledDate` time),
+ * auto-packing remaining untimed jobs into open shift gaps.
  */
 export function buildTimeline(
     orders: WorkOrder[],
     technicians: Technician[],
     now: number,
+    scheduledSlots?: Record<string, number>,
 ): Timeline {
     const shiftLength = SHIFT_END_HOUR - SHIFT_START_HOUR;
 
@@ -77,7 +127,18 @@ export function buildTimeline(
                     o.technician.trim().toLowerCase() ===
                         technician.name.trim().toLowerCase(),
             )
-            .map((order) => ({ order, sla: slaRisk(order, now) }))
+            .map((order) => ({
+                order,
+                sla: slaRisk(order, now),
+                explicitHour: resolveExplicitStartHour(order, scheduledSlots),
+            }));
+
+        const pinnedJobs = jobs
+            .filter((j) => j.explicitHour !== null)
+            .sort((a, b) => (a.explicitHour ?? 0) - (b.explicitHour ?? 0));
+
+        const unpinnedJobs = jobs
+            .filter((j) => j.explicitHour === null)
             .sort((a, b) => {
                 if (a.sla.rank !== b.sla.rank) return a.sla.rank - b.sla.rank;
                 return (
@@ -86,22 +147,53 @@ export function buildTimeline(
                 );
             });
 
-        let cursor = SHIFT_START_HOUR;
-        const segments: TimelineSegment[] = jobs.map(({ order, sla }) => {
+        const occupied: { start: number; end: number }[] = [];
+        const segments: TimelineSegment[] = [];
+
+        // 1. Place explicitly timed jobs at their exact scheduled hour
+        for (const { order, sla, explicitHour } of pinnedJobs) {
             const durationH = jobDuration(order);
-            const startHour = cursor;
+            const startHour = explicitHour ?? SHIFT_START_HOUR;
             const endHour = startHour + durationH;
-            cursor = endHour;
-            return {
+            const overlap = occupied.some(
+                (occ) => startHour < occ.end - 0.001 && endHour > occ.start + 0.001,
+            );
+            occupied.push({ start: startHour, end: endHour });
+            segments.push({
                 order,
                 sla,
                 startHour,
                 endHour,
                 durationH,
                 overflow: endHour > SHIFT_END_HOUR,
-            };
-        });
+                overlap,
+                pinned: true,
+            });
+        }
 
+        // 2. Pack untimed jobs into open non-overlapping shift gaps
+        for (const { order, sla } of unpinnedJobs) {
+            const durationH = jobDuration(order);
+            const startHour = findNextOpenHour(
+                occupied,
+                durationH,
+                SHIFT_START_HOUR,
+            );
+            const endHour = startHour + durationH;
+            occupied.push({ start: startHour, end: endHour });
+            segments.push({
+                order,
+                sla,
+                startHour,
+                endHour,
+                durationH,
+                overflow: endHour > SHIFT_END_HOUR,
+                overlap: false,
+                pinned: false,
+            });
+        }
+
+        segments.sort((a, b) => a.startHour - b.startHour);
         const bookedHours = segments.reduce((sum, s) => sum + s.durationH, 0);
 
         return {

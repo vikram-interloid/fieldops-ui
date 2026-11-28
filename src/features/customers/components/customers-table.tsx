@@ -58,14 +58,13 @@ export function CustomersTable() {
                         trigger={
                             <button
                                 type="button"
-                                className="group flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-(--border-subtle) bg-surface shadow-2xs transition-transform hover:scale-105"
+                                className="group flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-(--border-subtle) bg-surface shadow-2xs transition-transform hover:scale-105"
                                 title={row.original.name}
                             >
                                 <OrgAvatar
                                     name={row.original.name}
                                     logoUrl={row.original.logoUrl ?? getCustomerLogo(row.original.name)}
                                     size={32}
-                                    className="rounded-lg"
                                 />
                             </button>
                         }

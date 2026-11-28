@@ -7,6 +7,11 @@ export type ProfileUpdate = {
     firstName?: string;
     lastName?: string;
     phone?: string;
+    jobTitle?: string;
+    department?: string;
+    location?: string;
+    timezone?: string;
+    bio?: string;
     /** Data URL or remote image URL. `null` clears the stored photo. */
     avatarUrl?: string | null;
     avatarKey?: string | null;
@@ -19,6 +24,11 @@ type ProfileApi = {
     email: string;
     phone?: string | null;
     avatarUrl?: string | null;
+    jobTitle?: string | null;
+    department?: string | null;
+    location?: string | null;
+    timezone?: string | null;
+    bio?: string | null;
     isActive: boolean;
     isOrgAdmin?: boolean;
     role?: string | null;
@@ -32,6 +42,11 @@ function toAuthUser(p: ProfileApi): Partial<AuthUser> {
         email: p.email,
         phone: p.phone ?? undefined,
         avatarUrl: p.avatarUrl ?? undefined,
+        jobTitle: p.jobTitle ?? undefined,
+        department: p.department ?? undefined,
+        location: p.location ?? undefined,
+        timezone: p.timezone ?? undefined,
+        bio: p.bio ?? undefined,
         isOrgAdmin: p.isOrgAdmin,
     };
 }

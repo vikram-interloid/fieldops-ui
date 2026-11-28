@@ -34,7 +34,6 @@ export function RecentWorkOrdersWidget({
         <DashboardSection
             title="Recent Work Orders"
             subtitle="Latest activity"
-            className="h-auto"
             actions={
                 <Button
                     variant="ghost"
@@ -45,11 +44,13 @@ export function RecentWorkOrdersWidget({
                 </Button>
             }
         >
-            {loading ? (
-                <TableSkeleton rows={5} columns={5} />
-            ) : (
-                <RecentWorkOrdersTable filters={filters} />
-            )}
+            <div className="min-h-0 flex-1 overflow-auto">
+                {loading ? (
+                    <TableSkeleton rows={5} columns={5} />
+                ) : (
+                    <RecentWorkOrdersTable filters={filters} />
+                )}
+            </div>
         </DashboardSection>
     );
 }

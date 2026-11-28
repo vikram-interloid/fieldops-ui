@@ -4,15 +4,16 @@ import { useState, type ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
+    Drawer,
+    DrawerBody,
+    DrawerClose,
+    DrawerContent,
+    DrawerDescription,
+    DrawerFooter,
+    DrawerHeader,
+    DrawerTitle,
+    DrawerTrigger,
+} from '@/components/ui/drawer';
 import { toast } from '@/components/ui/toast';
 import { useCasesStore } from '@/store/cases-store';
 import { useWorkOrdersStore } from '@/store/work-orders-store';
@@ -61,19 +62,19 @@ export function ConvertCaseDialog({
     };
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
-            {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-            <DialogContent className="max-w-lg">
-                <DialogHeader>
-                    <DialogTitle>
+        <Drawer open={open} onOpenChange={setOpen}>
+            {trigger && <DrawerTrigger asChild>{trigger}</DrawerTrigger>}
+            <DrawerContent className="max-w-lg sm:max-w-lg">
+                <DrawerHeader>
+                    <DrawerTitle>
                         Convert Case #{serviceCase.caseNo || serviceCase.id} to Work Order
-                    </DialogTitle>
-                    <DialogDescription>
+                    </DrawerTitle>
+                    <DrawerDescription>
                         {serviceCase.subject} · {serviceCase.customerName}
-                    </DialogDescription>
-                </DialogHeader>
+                    </DrawerDescription>
+                </DrawerHeader>
 
-                <div className="space-y-4">
+                <DrawerBody className="space-y-4">
                     <div className="rounded-xl border border-(--border-subtle) bg-background p-3 text-sm text-(--text-secondary)">
                         <p>
                             <span className="font-medium text-(--text-primary)">
@@ -92,23 +93,23 @@ export function ConvertCaseDialog({
                     {error && (
                         <p className="text-sm text-danger">{error}</p>
                     )}
+                </DrawerBody>
 
-                    <DialogFooter>
-                        <DialogClose asChild>
-                            <Button type="button" variant="ghost">
-                                Cancel
-                            </Button>
-                        </DialogClose>
-                        <Button
-                            type="button"
-                            onClick={onConfirm}
-                            disabled={submitting}
-                        >
-                            {submitting ? 'Converting…' : 'Create Work Order'}
+                <DrawerFooter className="flex-row items-center justify-end gap-2.5">
+                    <DrawerClose asChild>
+                        <Button type="button" variant="ghost">
+                            Cancel
                         </Button>
-                    </DialogFooter>
-                </div>
-            </DialogContent>
-        </Dialog>
+                    </DrawerClose>
+                    <Button
+                        type="button"
+                        onClick={onConfirm}
+                        disabled={submitting}
+                    >
+                        {submitting ? 'Converting…' : 'Create Work Order'}
+                    </Button>
+                </DrawerFooter>
+            </DrawerContent>
+        </Drawer>
     );
 }

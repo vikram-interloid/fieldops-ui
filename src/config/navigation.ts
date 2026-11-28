@@ -248,6 +248,12 @@ export const PLATFORM_STAFF_GROUPS: NavGroup[] = [
                 icon: Users,
                 children: [USERS_NAV, ROLES_PERMISSIONS],
             },
+            {
+                label: 'Organization & System',
+                href: '/organization',
+                icon: Briefcase,
+                children: [ORGANIZATION, INTEGRATIONS, AUDIT_LOGS, NOTIFICATIONS],
+            },
         ],
     },
 ];
@@ -521,26 +527,9 @@ export const TECHNICIAN_GROUPS: NavGroup[] = [
 
 /**
  * Routes that are planned for future expansion / currently placeholder pages.
- * These are hidden from the navigation sidebar until implemented.
+ * All planned routes are now implemented and active in navigation.
  */
-export const FUTURE_ROUTES = new Set<string>([
-    '/skills-certifications',
-    '/service-areas',
-    '/parts',
-    '/warehouses',
-    '/stock-transfers',
-    '/service-requests',
-    '/preventive-maintenance',
-    '/contracts',
-    '/quotes',
-    '/invoices',
-    '/payments',
-    '/roles-permissions',
-    '/organization',
-    '/integrations',
-    '/audit-logs',
-    '/notifications',
-]);
+export const FUTURE_ROUTES = new Set<string>();
 
 export function isFutureRoute(href: string): boolean {
     return FUTURE_ROUTES.has(href);
@@ -637,15 +626,15 @@ const extraRoutesByPersona: Record<Persona, string[]> = {
     platform: [
         '/settings',
         '/profile',
+        '/notifications',
         '/playground',
         '/customers/detail',
         '/my-jobs',
         '/my-cases',
         '/available-cases',
-        ...Array.from(FUTURE_ROUTES),
     ],
-    customer: ['/settings', '/profile', ...Array.from(FUTURE_ROUTES)],
-    operator: ['/settings', '/profile', ...Array.from(FUTURE_ROUTES)],
+    customer: ['/settings', '/profile', '/notifications'],
+    operator: ['/settings', '/profile', '/notifications'],
 };
 
 function getAllHrefsFromGroups(groups: NavGroup[]): string[] {

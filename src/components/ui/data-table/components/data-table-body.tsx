@@ -81,7 +81,7 @@ export function DataTableBody<T extends object>({
     }
 
     return (
-        <tbody className="divide-y divide-(--border-subtle)">
+        <tbody className="divide-y divide-[color-mix(in_srgb,var(--text-primary)_4%,transparent)]">
             {rows.map((row, rowIndex) => {
                 const isSelected = row.getIsSelected();
                 const isEven = rowIndex % 2 === 0;
@@ -119,8 +119,8 @@ export function DataTableBody<T extends object>({
                                             ? 'w-11 min-w-11 max-w-11 px-0 text-center'
                                             : cn('overflow-hidden max-w-0', densityCell),
                                         'align-middle text-(--text-primary) leading-tight',
-                                        'border-b border-(--border-subtle)',
-                                        verticalLines && 'border-r border-(--border-subtle) dark:border-white/5 last:border-r-0',
+                                        'border-b border-[color-mix(in_srgb,var(--text-primary)_4%,transparent)]',
+                                        verticalLines && 'border-r border-[color-mix(in_srgb,var(--text-primary)_3.5%,transparent)] last:border-r-0',
                                         'transition-colors duration-150',
                                         isSelected && isFirstCell && selectionStyle.firstCell,
                                         !isSelect && meta?.align === 'center' && 'text-center',
@@ -128,10 +128,10 @@ export function DataTableBody<T extends object>({
                                         !isSelect && (!meta?.align || meta.align === 'left') && 'text-left',
 
                                         meta?.sticky === 'left' &&
-                                            'sticky left-0 z-10 bg-inherit shadow-[1px_0_0_0_var(--border-subtle)]',
+                                            'sticky left-0 z-10 bg-inherit shadow-[1px_0_0_0_color-mix(in_srgb,var(--text-primary)_4%,transparent)]',
 
                                         meta?.sticky === 'right' &&
-                                            'sticky right-0 z-10 bg-inherit shadow-[-1px_0_0_0_var(--border-subtle)]'
+                                            'sticky right-0 z-10 bg-inherit shadow-[-1px_0_0_0_color-mix(in_srgb,var(--text-primary)_4%,transparent)]'
                                     )}
                                 >
                                     <div

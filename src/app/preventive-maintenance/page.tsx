@@ -1,21 +1,17 @@
-'use client';
-
-import { CalendarCheck } from 'lucide-react';
-import { PlaceholderPage } from '@/components/common/placeholder-page';
+import { PageContainer } from '@/components/layout/page-container';
+import { PageHeader } from '@/components/layout/page-header';
+import { PreventiveMaintenanceView } from '@/features/service-management/components/preventive-maintenance-view';
 
 export default function PreventiveMaintenancePage() {
     return (
-        <PlaceholderPage
-            title="Preventive Maintenance"
-            description="Automate recurring equipment service plans, inspection schedules, compliance checklists, and asset uptime routines."
-            category="Service Management"
-            icon={CalendarCheck}
-            plannedFeatures={[
-                'Recurring maintenance calendar rules',
-                'Asset run-time & mileage triggers',
-                'Inspection checklists & digital sign-offs',
-                'Automated work order pre-generation',
-            ]}
-        />
+        <PageContainer>
+            <div className="space-y-6">
+                <PageHeader
+                    title="Preventive Maintenance"
+                    description="Automate recurring equipment service plans, inspection schedules, compliance checklists, and asset uptime routines."
+                />
+                <PreventiveMaintenanceView />
+            </div>
+        </PageContainer>
     );
 }

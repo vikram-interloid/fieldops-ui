@@ -7,15 +7,16 @@ import { z } from 'zod';
 
 import { Button } from '@/components/ui/button';
 import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
+    Drawer,
+    DrawerBody,
+    DrawerClose,
+    DrawerContent,
+    DrawerDescription,
+    DrawerFooter,
+    DrawerHeader,
+    DrawerTitle,
+    DrawerTrigger,
+} from '@/components/ui/drawer';
 import { FormField, FormSelect } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
@@ -157,17 +158,18 @@ export function EditUserDialog({
     ];
 
     return (
-        <Dialog open={open} onOpenChange={handleOpenChange}>
-            {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-            <DialogContent className="max-w-xl max-h-[88vh] overflow-y-auto">
-                <DialogHeader>
-                    <DialogTitle>Edit User</DialogTitle>
-                    <DialogDescription>
+        <Drawer open={open} onOpenChange={handleOpenChange}>
+            {trigger && <DrawerTrigger asChild>{trigger}</DrawerTrigger>}
+            <DrawerContent className="max-w-xl sm:max-w-xl">
+                <DrawerHeader>
+                    <DrawerTitle>Edit User</DrawerTitle>
+                    <DrawerDescription>
                         Update account details, role permissions, and access status.
-                    </DialogDescription>
-                </DialogHeader>
+                    </DrawerDescription>
+                </DrawerHeader>
 
-                <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+                <form onSubmit={handleSubmit(onSubmit)} className="flex flex-1 flex-col overflow-hidden">
+                    <DrawerBody className="space-y-4">
                     <div className="form-fields space-y-4 rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_5%,var(--surface))] p-5">
                         {isPlatformAdmin && orgs.length > 0 && (
                             <FormField label="Organization" htmlFor="organizationId">
@@ -243,19 +245,20 @@ export function EditUserDialog({
                     {submitError && (
                         <p className="text-sm font-medium text-danger">{submitError}</p>
                     )}
+                    </DrawerBody>
 
-                    <DialogFooter>
-                        <DialogClose asChild>
+                    <DrawerFooter className="flex-row items-center justify-end gap-2.5">
+                        <DrawerClose asChild>
                             <Button type="button" variant="outline">
                                 Cancel
                             </Button>
-                        </DialogClose>
+                        </DrawerClose>
                         <Button type="submit" loading={submitting}>
                             Save Changes
                         </Button>
-                    </DialogFooter>
+                    </DrawerFooter>
                 </form>
-            </DialogContent>
-        </Dialog>
+            </DrawerContent>
+        </Drawer>
     );
 }

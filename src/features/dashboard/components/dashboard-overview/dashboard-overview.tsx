@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 
 import { DashboardFilters, matchesFilters } from '../dashboard-filters';
 import { DashboardKpis } from '../dashboard-kpis';
+import { ResizableTile } from '../resizable-tile';
 
 import { RecentWorkOrdersWidget } from '../widgets/recent-work-orders';
 import { WorkOrderStatusWidget } from '../widgets/work-order-status';
@@ -38,14 +39,14 @@ export function DashboardOverview({
                 <DashboardKpis filters={filters} />
             </div>
 
-            <div className="grid gap-3 lg:grid-cols-3">
-                <div className="min-w-0" data-widget="Recent Work Orders">
+            <div className="grid grid-cols-12 gap-3">
+                <ResizableTile id="recent-work-orders">
                     <RecentWorkOrdersWidget
                         filters={filters}
                         loading={loading}
                     />
-                </div>
-                <div className="min-w-0" data-widget="Needs Attention">
+                </ResizableTile>
+                <ResizableTile id="needs-attention">
                     <NeedsAttentionWidget
                         overdue={metrics.overdue}
                         critical={metrics.critical}
@@ -53,23 +54,19 @@ export function DashboardOverview({
                         dueToday={metrics.scheduledToday}
                         loading={loading}
                     />
-                </div>
-                <div className="min-w-0" data-widget="Work Order Status">
+                </ResizableTile>
+                <ResizableTile id="work-order-status">
                     <WorkOrderStatusWidget metrics={metrics} loading={loading} />
-                </div>
-            </div>
-
-            <div className="grid gap-3 lg:grid-cols-3">
-                <div className="lg:col-span-2" data-widget="SLA Performance">
+                </ResizableTile>
+                <ResizableTile id="sla-performance">
                     <SlaPerformanceWidget />
-                </div>
-
-                <div className="min-w-0" data-widget="Priority Breakdown">
+                </ResizableTile>
+                <ResizableTile id="priority-breakdown">
                     <PriorityBreakdownWidget
                         metrics={metrics}
                         loading={loading}
                     />
-                </div>
+                </ResizableTile>
             </div>
         </>
     );

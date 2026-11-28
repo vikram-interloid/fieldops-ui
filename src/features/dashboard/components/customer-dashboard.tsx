@@ -24,6 +24,7 @@ import { autoGridStyle } from '@/components/ui/auto-grid';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { HoverPreviewTrigger } from '@/components/ui/hover-preview-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StatCard } from '@/components/ui/stat-card';
 import { caseStatusVariant } from '@/features/cases/lib/badges';
@@ -435,20 +436,26 @@ export function CustomerDashboard({
             <div className="relative overflow-hidden rounded-2xl border border-(--border-subtle) bg-surface p-6 shadow-xs">
                 <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                     <div className="flex items-start gap-4">
-                        {logoUrl ? (
-                            <Image
-                                src={logoUrl}
-                                alt={selectedCustomer}
-                                width={64}
-                                height={64}
-                                unoptimized
-                                className="h-16 w-16 rounded-xl border border-(--border-subtle) object-cover shadow-xs"
-                            />
-                        ) : (
-                            <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--primary)_15%,transparent)] text-2xl font-bold text-primary">
-                                {selectedCustomer.charAt(0)}
-                            </div>
-                        )}
+                        <HoverPreviewTrigger
+                            name={selectedCustomer}
+                            imageUrl={logoUrl}
+                            initials={selectedCustomer.charAt(0)}
+                        >
+                            {logoUrl ? (
+                                <Image
+                                    src={logoUrl}
+                                    alt={selectedCustomer}
+                                    width={64}
+                                    height={64}
+                                    unoptimized
+                                    className="h-16 w-16 rounded-full border border-(--border-subtle) object-cover shadow-xs"
+                                />
+                            ) : (
+                                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--primary)_15%,transparent)] text-2xl font-bold text-primary">
+                                    {selectedCustomer.charAt(0)}
+                                </div>
+                            )}
+                        </HoverPreviewTrigger>
                         <div className="space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
                                 <h1 className="text-2xl font-bold tracking-tight text-(--text-primary)">

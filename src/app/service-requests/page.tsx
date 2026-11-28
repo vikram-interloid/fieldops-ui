@@ -1,21 +1,17 @@
-'use client';
-
-import { LifeBuoy } from 'lucide-react';
-import { PlaceholderPage } from '@/components/common/placeholder-page';
+import { PageContainer } from '@/components/layout/page-container';
+import { PageHeader } from '@/components/layout/page-header';
+import { ServiceRequestsView } from '@/features/service-management/components/service-requests-view';
 
 export default function ServiceRequestsPage() {
     return (
-        <PlaceholderPage
-            title="Service Requests"
-            description="Manage inbound customer repair requests, triage workflows, initial assessments, and auto-dispatch conversion."
-            category="Service Management"
-            icon={LifeBuoy}
-            plannedFeatures={[
-                'Multi-channel ticket ingestion',
-                'Automated priority classification',
-                'Conversion to work orders & cases',
-                'Customer self-service portal tracking',
-            ]}
-        />
+        <PageContainer>
+            <div className="space-y-6">
+                <PageHeader
+                    title="Service Requests"
+                    description="Manage inbound customer repair requests, triage workflows, initial assessments, and auto-dispatch conversion."
+                />
+                <ServiceRequestsView />
+            </div>
+        </PageContainer>
     );
 }

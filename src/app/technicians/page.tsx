@@ -8,7 +8,6 @@ export default function TechniciansPage() {
         <PageContainer>
             <div className="space-y-6">
                 <TechnicianKpis />
-                <TechnicianSkills />
                 <TechniciansView />
             </div>
         </PageContainer>

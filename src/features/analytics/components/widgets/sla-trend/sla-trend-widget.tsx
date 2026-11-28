@@ -86,7 +86,7 @@ export function SlaTrendWidget({ filters }: Props) {
             title="SLA Compliance Trend"
             subtitle="Monthly on-time performance"
         >
-            <div className="h-[240px]">
+            <div className="min-h-0 flex-1">
                 {mounted && <SlaTrendChart data={data} />}
             </div>
         </DashboardSection>

@@ -1,21 +1,17 @@
-'use client';
-
-import { ArrowLeftRight } from 'lucide-react';
-import { PlaceholderPage } from '@/components/common/placeholder-page';
+import { PageContainer } from '@/components/layout/page-container';
+import { PageHeader } from '@/components/layout/page-header';
+import { StockTransfersView } from '@/features/logistics/components/stock-transfers-view';
 
 export default function StockTransfersPage() {
     return (
-        <PlaceholderPage
-            title="Stock Transfers"
-            description="Manage inter-warehouse stock movements, technician part requests, goods receipts, and transit tracking."
-            category="Inventory & Logistics"
-            icon={ArrowLeftRight}
-            plannedFeatures={[
-                'Depot-to-van part requisitioning',
-                'Inter-facility dispatch transfers',
-                'Shipment transit status & tracking',
-                'Barcode receipt verification',
-            ]}
-        />
+        <PageContainer>
+            <div className="space-y-6">
+                <PageHeader
+                    title="Stock Transfers"
+                    description="Manage inter-warehouse stock movements, technician part requests, goods receipts, and transit tracking."
+                />
+                <StockTransfersView />
+            </div>
+        </PageContainer>
     );
 }

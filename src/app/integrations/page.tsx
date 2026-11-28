@@ -1,21 +1,17 @@
-'use client';
-
-import { Blocks } from 'lucide-react';
-import { PlaceholderPage } from '@/components/common/placeholder-page';
+import { PageContainer } from '@/components/layout/page-container';
+import { PageHeader } from '@/components/layout/page-header';
+import { IntegrationsView } from '@/features/admin/components/integrations-view';
 
 export default function IntegrationsPage() {
     return (
-        <PlaceholderPage
-            title="Integrations & Webhooks"
-            description="Connect CRM, ERP, accounting software, IoT telematics devices, GPS fleet tracking, and REST webhook endpoints."
-            category="Administration"
-            icon={Blocks}
-            plannedFeatures={[
-                'QuickBooks & NetSuite ERP connectors',
-                'Salesforce & HubSpot CRM synchronizers',
-                'IoT telemetry & real-time GPS fleet feeds',
-                'Custom outgoing webhooks & developer APIs',
-            ]}
-        />
+        <PageContainer>
+            <div className="space-y-6">
+                <PageHeader
+                    title="Integrations & Webhooks"
+                    description="Connect CRM, ERP, accounting software, IoT telematics devices, GPS fleet tracking, and REST webhook endpoints."
+                />
+                <IntegrationsView />
+            </div>
+        </PageContainer>
     );
 }

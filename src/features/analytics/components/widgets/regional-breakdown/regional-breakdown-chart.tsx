@@ -3,69 +3,78 @@
 import { useMemo } from 'react';
 import type { EChartsOption } from 'echarts';
 
-import { Chart, getChartTheme } from '@/components/charts';
-
-import type { RegionDatum } from './regional-breakdown.types';
+import { Chart, chartTooltip, useChartTheme } from '@/components/charts';
+import type { LifecycleStageDatum } from './regional-breakdown.types';
 
 type Props = Readonly<{
-    data: RegionDatum[];
-    height?: number;
+  data: LifecycleStageDatum[];
+  height?: number | string;
 }>;
 
-/** Pure presentational horizontal bar of work-order volume by region. */
-export function RegionalBreakdownChart({ data, height = 240 }: Props) {
-    const option = useMemo<EChartsOption>(() => {
-        const theme = getChartTheme();
+/** ECharts funnel chart of work-order execution stages with blue-to-teal rounded edges. */
+export function RegionalBreakdownChart({ data, height = '100%' }: Props) {
+  const theme = useChartTheme();
 
-        const PALETTE = [
-            theme.primary,
-            theme.info,
-            '#3b82f6',
-            '#8b5cf6',
-            theme.warning,
-            theme.danger,
-            theme.success,
-            '#6366f1',
-        ];
+  const option = useMemo<EChartsOption>(() => {
+    const FUNNEL_COLORS = [
+      '#1d6fe8', // Royal Blue
+      '#0ea5e9', // Sky Blue
+      '#06b6d4', // Cyan
+      '#0d9488', // Teal Emerald
+    ];
 
-        return {
-            animationDuration: 600,
-            grid: { top: 8, right: 16, bottom: 8, left: 8, containLabel: true },
-            tooltip: {
-                trigger: 'axis',
-                axisPointer: { type: 'shadow' },
-                valueFormatter: (v: unknown) => `${String(v)} orders`,
-            },
-            xAxis: {
-                type: 'value',
-                axisLine: { show: false },
-                axisTick: { show: false },
-                axisLabel: { color: theme.text },
-                splitLine: { lineStyle: { color: theme.border } },
-            },
-            yAxis: {
-                type: 'category',
-                data: [...data].reverse().map((d) => d.region),
-                axisLine: { show: false },
-                axisTick: { show: false },
-                axisLabel: { color: theme.text },
-            },
-            series: [
-                {
-                    type: 'bar',
-                    data: [...data].reverse().map((d, i) => ({
-                        value: d.value,
-                        itemStyle: {
-                            color: PALETTE[i % PALETTE.length],
-                            borderRadius: [0, 6, 6, 0],
-                        },
-                    })),
-                    barWidth: 18,
-                    emphasis: { disabled: true },
-                },
-            ],
-        };
-    }, [data]);
+    const maxVal = Math.max(1, ...data.map((d) => d.value));
 
-    return <Chart option={option} height={height} />;
+    return {
+      animationDuration: 600,
+      tooltip: chartTooltip(theme, {
+        trigger: 'item',
+        formatter: (params: unknown) => {
+          const p = params as { name?: string; value?: number };
+          const val = p.value ?? 0;
+          const pct = Math.round((val / maxVal) * 100);
+          return `${p.name}: <b>${val}</b> (${pct}% of intake)`;
+        },
+      }),
+      series: [
+        {
+          name: 'Execution',
+          type: 'funnel',
+          left: '12%',
+          right: '12%',
+          top: 14,
+          bottom: 14,
+          minSize: '26%',
+          maxSize: '100%',
+          sort: 'none',
+          gap: 14,
+          label: {
+            show: true,
+            position: 'inside',
+            color: '#ffffff',
+            fontSize: 12,
+            fontWeight: 600,
+            formatter: '{b}: {c}',
+          },
+          itemStyle: {
+            borderJoin: 'round',
+            borderWidth: 10,
+          },
+          data: data.map((d, i) => {
+            const color = FUNNEL_COLORS[i % FUNNEL_COLORS.length];
+            return {
+              name: d.name,
+              value: d.value,
+              itemStyle: {
+                color,
+                borderColor: color,
+              },
+            };
+          }),
+        },
+      ],
+    };
+  }, [data, theme]);
+
+  return <Chart option={option} height={height} />;
 }

@@ -21,7 +21,7 @@ export function RecentWorkOrdersTable({ filters }: Readonly<{ filters: Dashboard
     const orders = useWorkOrdersStore((s) => s.items);
     const [selected, setSelected] = useState<WorkOrder | null>(null);
 
-    const visible = orders.filter((o) => matchesFilters(o, filters)).slice(0, 6);
+    const visible = orders.filter((o) => matchesFilters(o, filters)).slice(0, 5);
 
     return (
         <>

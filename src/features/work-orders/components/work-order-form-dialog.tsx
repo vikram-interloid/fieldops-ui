@@ -7,15 +7,16 @@ import { ClipboardList, MapPin, UserCog } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
+    Drawer,
+    DrawerBody,
+    DrawerClose,
+    DrawerContent,
+    DrawerDescription,
+    DrawerFooter,
+    DrawerHeader,
+    DrawerTitle,
+    DrawerTrigger,
+} from '@/components/ui/drawer';
 import { ChangesReview } from '@/components/ui/changes-review';
 import { FormField, FormSection, FormSelect } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -192,20 +193,22 @@ export function WorkOrderFormDialog({
     };
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
-            {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-            <DialogContent className="max-h-[88vh] max-w-2xl overflow-y-auto">
-                <DialogHeader>
-                    <DialogTitle>
+        <Drawer open={open} onOpenChange={setOpen}>
+            {trigger && <DrawerTrigger asChild>{trigger}</DrawerTrigger>}
+            <DrawerContent className="max-w-2xl sm:max-w-2xl">
+                <DrawerHeader>
+                    <DrawerTitle>
                         {isEdit ? `Edit ${workOrder?.workOrderNo || workOrder?.id}` : 'Create Work Order'}
-                    </DialogTitle>
-                    <DialogDescription>
+                    </DrawerTitle>
+                    <DrawerDescription>
                         {isEdit
                             ? 'Update the details for this work order.'
                             : 'Capture the request in a few quick steps.'}
-                    </DialogDescription>
-                </DialogHeader>
+                    </DrawerDescription>
+                </DrawerHeader>
 
+                <form onSubmit={handleSubmit(onSubmit)} className="flex flex-1 flex-col overflow-hidden">
+                    <DrawerBody className="space-y-6">
                 {/* Step indicator */}
                 {!reviewing && (
                     <div className="flex items-center justify-center gap-2 py-1">
@@ -245,8 +248,6 @@ export function WorkOrderFormDialog({
                         ))}
                     </div>
                 )}
-
-                <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
                     {!reviewing && step === 1 && (
                         <FormSection
                             title="Service Details"
@@ -465,8 +466,9 @@ export function WorkOrderFormDialog({
                     )}
 
                     {reviewing && <ChangesReview changes={changes} />}
+                    </DrawerBody>
 
-                    <DialogFooter>
+                    <DrawerFooter className="flex-row items-center justify-end gap-2.5">
                         {reviewing ? (
                             <>
                                 <Button
@@ -495,11 +497,11 @@ export function WorkOrderFormDialog({
                                         Back
                                     </Button>
                                 ) : (
-                                    <DialogClose asChild>
+                                    <DrawerClose asChild>
                                         <Button type="button" variant="ghost">
                                             Cancel
                                         </Button>
-                                    </DialogClose>
+                                    </DrawerClose>
                                 )}
 
                                 {step < 3 ? (
@@ -515,9 +517,9 @@ export function WorkOrderFormDialog({
                                 )}
                             </>
                         )}
-                    </DialogFooter>
+                    </DrawerFooter>
                 </form>
-            </DialogContent>
-        </Dialog>
+            </DrawerContent>
+        </Drawer>
     );
 }

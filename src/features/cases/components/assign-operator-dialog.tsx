@@ -5,13 +5,14 @@ import { Check, MapPin } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
+    Drawer,
+    DrawerBody,
+    DrawerContent,
+    DrawerDescription,
+    DrawerHeader,
+    DrawerTitle,
+    DrawerTrigger,
+} from '@/components/ui/drawer';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { casesService } from '@/services/cases.service';
@@ -78,18 +79,18 @@ export function AssignOperatorDialog({
     const assignedId = serviceCase.assignedOperatorOrgId;
 
     return (
-        <Dialog open={open} onOpenChange={handleOpenChange}>
-            {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-            <DialogContent className="max-w-md">
-                <DialogHeader>
-                    <DialogTitle>Assign an operator</DialogTitle>
-                    <DialogDescription>
+        <Drawer open={open} onOpenChange={handleOpenChange}>
+            {trigger && <DrawerTrigger asChild>{trigger}</DrawerTrigger>}
+            <DrawerContent className="max-w-md sm:max-w-md">
+                <DrawerHeader>
+                    <DrawerTitle>Assign an operator</DrawerTitle>
+                    <DrawerDescription>
                         Choose an operator for “{serviceCase.subject}”. Ones that
                         expressed interest are marked.
-                    </DialogDescription>
-                </DialogHeader>
+                    </DrawerDescription>
+                </DrawerHeader>
 
-                <div className="space-y-2">
+                <DrawerBody className="space-y-2">
                     {loading &&
                         Array.from({ length: 2 }).map((_, i) => (
                             <Skeleton key={i} className="h-14 w-full" />
@@ -146,8 +147,8 @@ export function AssignOperatorDialog({
                     {error && (
                         <p className="text-sm text-danger">{error}</p>
                     )}
-                </div>
-            </DialogContent>
-        </Dialog>
+                </DrawerBody>
+            </DrawerContent>
+        </Drawer>
     );
 }

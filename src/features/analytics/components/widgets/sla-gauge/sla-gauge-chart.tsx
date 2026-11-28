@@ -3,67 +3,72 @@
 import { useMemo } from 'react';
 import type { EChartsOption } from 'echarts';
 
-import { Chart, getChartTheme } from '@/components/charts';
-
+import { Chart, useChartTheme } from '@/components/charts';
 import type { SlaGaugeData } from './sla-gauge.types';
 
 type Props = SlaGaugeData;
 
-/** Pure presentational radial gauge for a single compliance percentage. */
+/** Large clean semicircle SLA compliance gauge without surrounding text clutter. */
 export function SlaGaugeChart({ compliance }: Props) {
-    const option = useMemo<EChartsOption>(() => {
-        const theme = getChartTheme();
-        const color =
-            compliance >= 90
-                ? theme.success
-                : compliance >= 75
-                    ? theme.warning
-                    : theme.danger;
+  const theme = useChartTheme();
 
-        return {
-            animationDuration: 800,
-            series: [
-                {
-                    type: 'gauge',
-                    startAngle: 210,
-                    endAngle: -30,
-                    min: 0,
-                    max: 100,
-                    radius: '92%',
-                    center: ['50%', '58%'],
-                    progress: {
-                        show: true,
-                        width: 16,
-                        roundCap: true,
-                        itemStyle: { color },
-                    },
-                    axisLine: {
-                        lineStyle: { width: 16, color: [[1, theme.border]] },
-                    },
-                    pointer: { show: false },
-                    axisTick: { show: false },
-                    splitLine: { show: false },
-                    axisLabel: { show: false },
-                    anchor: { show: false },
-                    title: {
-                        show: true,
-                        offsetCenter: [0, '32%'],
-                        fontSize: 13,
-                        color: theme.text,
-                    },
-                    detail: {
-                        valueAnimation: true,
-                        formatter: '{value}%',
-                        color,
-                        fontSize: 36,
-                        fontWeight: 'bolder',
-                        offsetCenter: [0, '2%'],
-                    },
-                    data: [{ value: compliance, name: 'Target 90%' }],
-                },
-            ],
-        };
-    }, [compliance]);
+  const option = useMemo<EChartsOption>(() => {
+    return {
+      animationDuration: 700,
+      series: [
+        {
+          type: 'gauge',
+          startAngle: 205,
+          endAngle: -25,
+          min: 0,
+          max: 100,
+          radius: '96%',
+          center: ['50%', '64%'],
+          progress: {
+            show: true,
+            width: 16,
+            roundCap: true,
+            itemStyle: {
+              color: {
+                type: 'linear',
+                x: 0,
+                y: 0,
+                x2: 1,
+                y2: 0,
+                colorStops: [
+                  { offset: 0, color: '#ef4444' },
+                  { offset: 0.5, color: '#ee6731' },
+                  { offset: 1, color: theme.success },
+                ],
+              },
+            },
+          },
+          axisLine: {
+            roundCap: true,
+            lineStyle: {
+              width: 16,
+              color: [[1, theme.surfaceSecondary]],
+            },
+          },
+          pointer: { show: false },
+          axisTick: { show: false },
+          splitLine: { show: false },
+          axisLabel: { show: false },
+          anchor: { show: false },
+          title: { show: false },
+          detail: {
+            valueAnimation: true,
+            formatter: '{value}%',
+            color: theme.textPrimary,
+            fontSize: 34,
+            fontWeight: 700,
+            offsetCenter: [0, '-4%'],
+          },
+          data: [{ value: compliance }],
+        },
+      ],
+    };
+  }, [compliance, theme]);
 
-    return <Chart option={option} height={240} />;
+  return <Chart option={option} height="100%" />;
 }

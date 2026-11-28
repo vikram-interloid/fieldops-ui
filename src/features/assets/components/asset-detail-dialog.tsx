@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { Building2, MapPin, Navigation } from 'lucide-react';
+import { Building2, Images, MapPin, Navigation } from 'lucide-react';
 
 import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import {
@@ -22,6 +22,7 @@ import { useWorkOrdersStore } from '@/store/work-orders-store';
 
 import { type Asset, type AssetStatus } from '../data/assets';
 import { AssetImage } from './asset-image';
+import { AssetImagesDrawer } from './asset-images-drawer';
 import { AttachmentsManager } from '@/features/shared/attachments';
 
 const statusVariant: Record<AssetStatus, BadgeVariant> = {
@@ -91,25 +92,37 @@ export function AssetDetailDialog({
 
                 <DrawerBody className="space-y-6">
                     {/* Photo */}
-                    <div className="relative flex h-52 items-end overflow-hidden rounded-xl p-5 text-white">
-                        <AssetImage
-                            asset={asset}
-                            className="absolute inset-0 h-full w-full"
-                        />
-                        {/* scrim so the overlaid text stays legible on any photo */}
-                        <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/20 to-transparent" />
-                        <div className="relative">
-                            <Badge variant={statusVariant[asset.status]}>
-                                {asset.status}
-                            </Badge>
-                            <p className="mt-2 text-lg font-semibold">
-                                {asset.manufacturer} {asset.model}
-                            </p>
-                            <p className="text-sm text-white/80">
-                                {asset.category} · {asset.serial}
-                            </p>
-                        </div>
-                    </div>
+                    <AssetImagesDrawer
+                        asset={asset}
+                        trigger={
+                            <button
+                                type="button"
+                                className="group relative flex h-52 w-full cursor-pointer items-end overflow-hidden rounded-xl p-5 text-left text-white"
+                            >
+                                <AssetImage
+                                    asset={asset}
+                                    className="absolute inset-0 h-full w-full transition-transform duration-300 group-hover:scale-105"
+                                />
+                                {/* scrim so the overlaid text stays legible on any photo */}
+                                <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/20 to-transparent" />
+                                <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm transition-colors group-hover:bg-black/75">
+                                    <Images size={13} />
+                                    All Images
+                                </span>
+                                <div className="relative">
+                                    <Badge variant={statusVariant[asset.status]}>
+                                        {asset.status}
+                                    </Badge>
+                                    <p className="mt-2 text-lg font-semibold">
+                                        {asset.manufacturer} {asset.model}
+                                    </p>
+                                    <p className="text-sm text-white/80">
+                                        {asset.category} · {asset.serial}
+                                    </p>
+                                </div>
+                            </button>
+                        }
+                    />
 
                     {/* Health */}
                     <div>
