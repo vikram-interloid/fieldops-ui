@@ -23,24 +23,26 @@ export function JobCard({ job }: { job: WorkOrder }) {
     const inProgress = job.status === 'In Progress';
 
     return (
-        <Card hover className="p-5">
-            <div className="space-y-4">
+        <Card hover className="flex h-full flex-col justify-between gap-4 rounded-2xl p-4 sm:p-5">
+            <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
-                    <div>
-                        <div className="flex items-center gap-2">
+                    <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
                             <span className="font-semibold text-(--text-primary)">
-                                {job.id}
+                                {job.workOrderNo || job.id}
                             </span>
                             <Badge variant={priorityVariant[job.priority]}>
                                 {job.priority}
                             </Badge>
                         </div>
-                        <p className="mt-0.5 text-sm text-(--text-secondary)">
+                        <p className="mt-0.5 truncate text-sm text-(--text-secondary)">
                             {job.customer}
                             {job.serviceType ? ` · ${job.serviceType}` : ''}
                         </p>
                     </div>
-                    <Badge variant={statusVariant[job.status]}>{job.status}</Badge>
+                    <Badge variant={statusVariant[job.status]} className="shrink-0">
+                        {job.status}
+                    </Badge>
                 </div>
 
                 {job.description && (
@@ -49,69 +51,78 @@ export function JobCard({ job }: { job: WorkOrder }) {
                     </p>
                 )}
 
-                <div className="grid grid-cols-1 gap-2 text-sm text-(--text-secondary) sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-2 text-xs text-(--text-secondary) sm:text-sm">
                     {job.location && (
-                        <span className="flex items-center gap-1.5">
-                            <MapPin size={14} className="text-primary" />
-                            {job.location}
+                        <span className="flex items-center gap-1.5 truncate">
+                            <MapPin size={14} className="shrink-0 text-primary" />
+                            <span className="truncate">{job.location}</span>
                         </span>
                     )}
-                    <span className="flex items-center gap-1.5">
-                        <Calendar size={14} className="text-primary" />
-                        Due {job.due}
-                    </span>
-                    {job.estimatedHours != null && (
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                         <span className="flex items-center gap-1.5">
-                            <Clock size={14} className="text-primary" />
-                            ~{job.estimatedHours}h estimated
+                            <Calendar size={14} className="shrink-0 text-primary" />
+                            Due {job.due}
                         </span>
-                    )}
+                        {job.estimatedHours != null && (
+                            <span className="flex items-center gap-1.5">
+                                <Clock size={14} className="shrink-0 text-primary" />
+                                ~{job.estimatedHours}h est.
+                            </span>
+                        )}
+                    </div>
                 </div>
+            </div>
 
-                <div className="flex flex-wrap gap-2 pt-1">
-                    {pendingAcceptance && (
-                        <>
-                            <Button size="sm" onClick={() => accept(job.id)}>
-                                <CheckCircle2 size={15} />
-                                Accept Job
-                            </Button>
-                            <Button
-                                size="sm"
-                                variant="ghost"
-                                onClick={() => setStatus(job.id, 'Open')}
-                            >
-                                Decline
-                            </Button>
-                        </>
-                    )}
-
-                    {accepted && (
+            <div className="flex flex-wrap items-center gap-2 border-t border-(--border-subtle) pt-3">
+                {pendingAcceptance && (
+                    <>
                         <Button
                             size="sm"
-                            onClick={() => setStatus(job.id, 'In Progress')}
-                        >
-                            <PlayCircle size={15} />
-                            Start Job
-                        </Button>
-                    )}
-
-                    {inProgress && (
-                        <Button
-                            size="sm"
-                            onClick={() => setStatus(job.id, 'Completed')}
+                            className="min-h-10 flex-1 sm:flex-initial"
+                            onClick={() => accept(job.id)}
                             leftIcon={<CheckCircle2 size={15} />}
                         >
-                            Complete Job
+                            Accept Job
                         </Button>
-                    )}
+                        <Button
+                            size="sm"
+                            variant="ghost"
+                            className="min-h-10 flex-1 sm:flex-initial"
+                            onClick={() => setStatus(job.id, 'Open')}
+                        >
+                            Decline
+                        </Button>
+                    </>
+                )}
 
-                    {isCompleted && (
-                        <span className="inline-flex items-center gap-1.5 text-sm font-medium text-success">
-                            <CheckCircle2 size={15} />
-                            Completed
-                        </span>
-                    )}
-                </div>
+                {accepted && (
+                    <Button
+                        size="sm"
+                        className="min-h-10 w-full sm:w-auto"
+                        onClick={() => setStatus(job.id, 'In Progress')}
+                        leftIcon={<PlayCircle size={15} />}
+                    >
+                        Start Job
+                    </Button>
+                )}
+
+                {inProgress && (
+                    <Button
+                        size="sm"
+                        className="min-h-10 w-full sm:w-auto"
+                        onClick={() => setStatus(job.id, 'Completed')}
+                        leftIcon={<CheckCircle2 size={15} />}
+                    >
+                        Complete Job
+                    </Button>
+                )}
+
+                {isCompleted && (
+                    <span className="inline-flex items-center gap-1.5 text-sm font-medium text-success">
+                        <CheckCircle2 size={15} />
+                        Completed
+                    </span>
+                )}
             </div>
         </Card>
     );

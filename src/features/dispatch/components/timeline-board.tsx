@@ -88,6 +88,7 @@ export function TimelineBoard() {
   const [dayOffset, setDayOffset] = useState(0);
   const [zoom, setZoom] = useState<TimelineZoom>('fit');
   const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [hoveredOrderId, setHoveredOrderId] = useState<string | null>(null);
   const [dropPreview, setDropPreview] = useState<DropPreview | null>(null);
   const [placingOrderId, setPlacingOrderId] = useState<string | null>(null);
 
@@ -681,10 +682,6 @@ export function TimelineBoard() {
               <Select value={techFilter} onValueChange={setTechFilter}>
                 <SelectTrigger className="h-8 w-40 border border-(--border-subtle) bg-surface px-2.5 text-xs shadow-none">
                   <span className="flex items-center gap-1.5 truncate">
-                    <User
-                      size={12}
-                      className="shrink-0 text-(--text-secondary)"
-                    />
                     <SelectValue placeholder="All Technicians" />
                   </span>
                 </SelectTrigger>
@@ -702,10 +699,6 @@ export function TimelineBoard() {
               <Select value={clientFilter} onValueChange={setClientFilter}>
                 <SelectTrigger className="h-8 w-38 border border-(--border-subtle) bg-surface px-2.5 text-xs shadow-none">
                   <span className="flex items-center gap-1.5 truncate">
-                    <Building2
-                      size={12}
-                      className="shrink-0 text-(--text-secondary)"
-                    />
                     <SelectValue placeholder="All Clients" />
                   </span>
                 </SelectTrigger>
@@ -723,10 +716,6 @@ export function TimelineBoard() {
               <Select value={placeFilter} onValueChange={setPlaceFilter}>
                 <SelectTrigger className="h-8 w-38 border border-(--border-subtle) bg-surface px-2.5 text-xs shadow-none">
                   <span className="flex items-center gap-1.5 truncate">
-                    <MapPin
-                      size={12}
-                      className="shrink-0 text-(--text-secondary)"
-                    />
                     <SelectValue placeholder="All Places" />
                   </span>
                 </SelectTrigger>
@@ -1165,7 +1154,10 @@ export function TimelineBoard() {
                             <div
                               key={seg.order.id}
                               style={segmentStyle(seg)}
-                              className="pointer-events-none absolute top-1/2 z-10 -translate-y-1/2 px-1"
+                              className={cn(
+                                'pointer-events-none absolute top-1/2 -translate-y-1/2 px-1',
+                                hoveredOrderId === seg.order.id ? 'z-50' : 'z-10'
+                              )}
                             >
                               <div
                                 draggable
@@ -1179,9 +1171,14 @@ export function TimelineBoard() {
                                   setSlotPicker(null);
                                   setSelectedOrderId(seg.order.id);
                                 }}
-                                title={`${seg.order.workOrderNo} · ${seg.order.customer} · ${formatClockRange(seg.startHour, seg.endHour)} (${seg.durationH}h)`}
+                                onMouseEnter={() => setHoveredOrderId(seg.order.id)}
+                                onMouseLeave={() =>
+                                  setHoveredOrderId((cur) =>
+                                    cur === seg.order.id ? null : cur
+                                  )
+                                }
                                 className={cn(
-                                  'pointer-events-auto relative flex h-9 w-full min-w-0 cursor-pointer items-center justify-between gap-2 overflow-hidden rounded-full border px-2.5 shadow-xs backdrop-blur-[2px] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md',
+                                  'pointer-events-auto relative flex min-h-[54px] w-full min-w-0 cursor-pointer items-center gap-2 overflow-hidden rounded-xl border px-2.5 py-1.5 shadow-xs backdrop-blur-[2px] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md',
                                   pStyle.cardBg,
                                   pStyle.border,
                                   seg.overflow && 'ring-1 ring-danger/45',
@@ -1190,40 +1187,72 @@ export function TimelineBoard() {
                                 )}
                               >
                                 <span
-                                  className="h-2 w-2 shrink-0 rounded-full"
+                                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white"
                                   style={{
                                     backgroundColor: pStyle.accentVar,
                                   }}
                                   aria-hidden
-                                />
-
-                                <div className="flex min-w-0 flex-1 items-center gap-1.5">
-                                  <OrgAvatar
-                                    name={seg.order.customer}
-                                    logoUrl={getCustomerLogo(
-                                      seg.order.customer
-                                    )}
-                                    size={16}
-                                    className="shrink-0"
-                                  />
-                                  <span className="truncate text-[11px] font-bold text-(--text-primary)">
-                                    {seg.order.workOrderNo}
-                                  </span>
-                                  <span className="hidden truncate text-[10px] font-medium text-(--text-secondary) sm:inline">
-                                    · {seg.order.customer}
-                                  </span>
-                                  {isUrgentSla && (
-                                    <span
-                                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-danger"
-                                      title={seg.sla.label}
-                                    />
+                                >
+                                  {isUrgentSla ? (
+                                    <TriangleAlert size={12} />
+                                  ) : (
+                                    <Clock size={12} />
                                   )}
-                                </div>
-
-                                <span className="shrink-0 rounded-full bg-surface/85 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-(--text-secondary)">
-                                  {seg.durationH}h
                                 </span>
+
+                                <div className="flex min-w-0 flex-1 flex-col">
+                                  <div className="flex items-center justify-between gap-1">
+                                    <span className="truncate text-[11px] font-bold text-(--text-primary)">
+                                      {seg.order.workOrderNo}
+                                    </span>
+                                    {isUrgentSla && (
+                                      <span
+                                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-danger"
+                                        title={seg.sla.label}
+                                      />
+                                    )}
+                                  </div>
+                                  <span className="truncate text-[10px] font-medium text-(--text-primary)">
+                                    {seg.order.serviceType || seg.order.customer}
+                                  </span>
+                                  <span className="truncate text-[10px] tabular-nums text-(--text-secondary)">
+                                    {formatClockRange(seg.startHour, seg.endHour)} ({seg.durationH}h)
+                                  </span>
+                                </div>
                               </div>
+                              {hoveredOrderId === seg.order.id && draggingId !== seg.order.id && (
+                                <div className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-1.5 w-60 -translate-x-1/2 rounded-xl border border-(--border) bg-surface p-3 text-xs shadow-lg">
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="font-bold text-(--text-primary)">
+                                      {seg.order.workOrderNo}
+                                    </span>
+                                    <span className="rounded-full bg-(--surface-muted) px-2 py-0.5 text-[10px] font-semibold text-(--text-secondary)">
+                                      {seg.order.status}
+                                    </span>
+                                  </div>
+                                  <p className="mt-1 truncate font-medium text-(--text-primary)">
+                                    {seg.order.serviceType || seg.order.description}
+                                  </p>
+                                  <div className="mt-2 space-y-1 text-[11px] text-(--text-secondary)">
+                                    <div className="flex items-center gap-1.5 truncate">
+                                      <User size={12} className="shrink-0" />
+                                      <span className="truncate">{seg.order.customer}</span>
+                                    </div>
+                                    {seg.order.location && (
+                                      <div className="flex items-center gap-1.5 truncate">
+                                        <MapPin size={12} className="shrink-0" />
+                                        <span className="truncate">{seg.order.location}</span>
+                                      </div>
+                                    )}
+                                    <div className="flex items-center gap-1.5">
+                                      <Clock size={12} className="shrink-0" />
+                                      <span>
+                                        {formatClockRange(seg.startHour, seg.endHour)} ({seg.durationH}h)
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
                             </div>
                           );
                         })}

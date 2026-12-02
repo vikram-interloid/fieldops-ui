@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
     Building2,
     CheckCircle2,
@@ -63,9 +63,15 @@ const CYCLE_VARIANT: Record<CycleCountStatus, BadgeVariant> = {
 export function WarehousesView() {
     const mounted = useMounted();
     const warehouses = useWarehousesStore((s) => s.items);
+    const hydrated = useWarehousesStore((s) => s.hydrated);
+    const fetchWarehouses = useWarehousesStore((s) => s.fetch);
     const addWarehouse = useWarehousesStore((s) => s.addWarehouse);
     const runCycleCount = useWarehousesStore((s) => s.runCycleCount);
     const removeWarehouse = useWarehousesStore((s) => s.removeWarehouse);
+
+    useEffect(() => {
+        if (!hydrated) void fetchWarehouses();
+    }, [hydrated, fetchWarehouses]);
     const catalogParts = usePartsCatalogStore((s) => s.items);
 
     const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
@@ -258,6 +264,7 @@ export function WarehousesView() {
                             </DrawerHeader>
                             <form onSubmit={handleCreate} className="flex flex-1 flex-col overflow-hidden">
                                 <DrawerBody className="space-y-4">
+                                <div className="form-fields space-y-4 rounded-xl bg-[color-mix(in_srgb,var(--text-secondary)_5%,var(--surface))] p-5">
                                 <div className="grid gap-3 sm:grid-cols-2">
                                     <FormField label="Facility Code" required>
                                         <Input
@@ -359,6 +366,7 @@ export function WarehousesView() {
                                             }
                                         />
                                     </FormField>
+                                </div>
                                 </div>
                                 </DrawerBody>
                                 <DrawerFooter className="flex-row items-center justify-end gap-2">

@@ -22,6 +22,13 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { DataTable } from '@/components/ui/data-table';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StatCard } from '@/components/ui/stat-card';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { toast } from '@/components/ui/toast';
 import { ViewToggle } from '@/components/ui/view-toggle';
 import { CustomerLink } from '@/features/customers/components/customer-link';
@@ -394,24 +401,24 @@ export function LocationsView() {
   ) : null;
 
   const organizationSelector = !isCustomerTenant && (
-    <select
-      value={selectedFilter}
-      onChange={(e) => setSelectedFilter(e.target.value)}
-      aria-label="Filter by organization"
-      className="h-8.5 rounded-lg border border-(--border) bg-surface px-2.5 text-xs text-(--text-primary) outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-(--primary-soft)"
-    >
-      <option value="all">
-        All Locations ({customers.length} orgs + facilities)
-      </option>
-      <option value="facilities_only">
-        Org Facilities Only ({facilities.length})
-      </option>
-      {customers.map((c) => (
-        <option key={c.id} value={c.id}>
-          {c.name} ({c.locations?.length ?? 0} sites)
-        </option>
-      ))}
-    </select>
+    <Select value={selectedFilter} onValueChange={setSelectedFilter}>
+      <SelectTrigger className="h-8.5 w-auto min-w-[210px] rounded-lg text-xs">
+        <SelectValue placeholder="Filter by organization" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="all">
+          All Locations ({customers.length} orgs + facilities)
+        </SelectItem>
+        <SelectItem value="facilities_only">
+          Org Facilities Only ({facilities.length})
+        </SelectItem>
+        {customers.map((c) => (
+          <SelectItem key={c.id} value={c.id}>
+            {c.name} ({c.locations?.length ?? 0} sites)
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 
   if (!mounted) {
@@ -434,23 +441,27 @@ export function LocationsView() {
           title="Total Locations"
           value={String(totalLocations)}
           icon={MapPin}
+          showChart={false}
         />
         {!isCustomerTenant && (
           <StatCard
             title="Org Facilities"
             value={String(totalFacilities)}
             icon={Warehouse}
+            showChart={false}
           />
         )}
         <StatCard
           title="Customer Sites"
           value={String(totalSites)}
           icon={Building2}
+          showChart={false}
         />
         <StatCard
           title="Delivery Points"
           value={String(totalDeliveryPoints)}
           icon={Navigation}
+          showChart={false}
         />
       </div>
 

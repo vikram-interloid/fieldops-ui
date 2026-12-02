@@ -1,6 +1,9 @@
 import { create } from 'zustand';
 
-import { type Technician } from '@/features/technicians/data/technicians';
+import {
+    type Technician,
+    type TechnicianStatus,
+} from '@/features/technicians/data/technicians';
 import {
     techniciansService,
     type TechnicianInput,
@@ -16,6 +19,7 @@ type TechniciansState = {
     fetch: () => Promise<void>;
     add: (input: TechnicianInput) => Promise<void>;
     update: (id: string, input: TechnicianInput) => Promise<void>;
+    updateStatus: (id: string, status: TechnicianStatus) => Promise<void>;
     remove: (id: string) => Promise<void>;
 };
 
@@ -41,6 +45,20 @@ export const useTechniciansStore = create<TechniciansState>()((set) => ({
         set((state) => ({
             items: state.items.map((t) => (t.id === id ? updated : t)),
         }));
+    },
+    updateStatus: async (id, status) => {
+        set((state) => ({
+            items: state.items.map((t) => (t.id === id ? { ...t, status } : t)),
+        }));
+        try {
+            const updated = await techniciansService.updateStatus(id, status);
+            set((state) => ({
+                items: state.items.map((t) => (t.id === id ? updated : t)),
+            }));
+        } catch (e) {
+            await techniciansService.list().then((items) => set({ items })).catch(() => {});
+            throw e;
+        }
     },
     remove: async (id) => {
         await techniciansService.remove(id);

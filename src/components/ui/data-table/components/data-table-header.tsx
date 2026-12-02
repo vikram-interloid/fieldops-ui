@@ -74,10 +74,13 @@ export function DataTableHeader<T extends object>({
         const fromIndex = currentOrder.indexOf(draggingColumnId);
         let toIndex = currentOrder.indexOf(targetColumnId);
 
+        const rect = e.currentTarget.getBoundingClientRect();
+        const isRightHalf = e.clientX > rect.left + rect.width / 2;
+
         if (fromIndex !== -1 && toIndex !== -1) {
             currentOrder.splice(fromIndex, 1);
             toIndex = currentOrder.indexOf(targetColumnId);
-            if (dropTarget?.position === 'right') {
+            if (isRightHalf) {
                 toIndex += 1;
             }
             currentOrder.splice(toIndex, 0, draggingColumnId);
@@ -194,7 +197,7 @@ export function DataTableHeader<T extends object>({
                         return (
                             <th
                                 key={header.id}
-                                draggable={canReorder}
+                                draggable={canReorder && !header.column.getIsResizing()}
                                 onDragStart={canReorder ? (e) => handleDragStart(e, header.column.id) : undefined}
                                 onDragOver={canReorder ? (e) => handleDragOver(e, header.column.id) : undefined}
                                 onDragLeave={canReorder ? handleDragLeave : undefined}
@@ -237,9 +240,20 @@ export function DataTableHeader<T extends object>({
                                 {canResize && (
                                     <button
                                         type="button"
+                                        draggable={false}
                                         aria-label="Resize column"
-                                        onMouseDown={header.getResizeHandler()}
-                                        onTouchStart={header.getResizeHandler()}
+                                        onDragStart={(e) => {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                        }}
+                                        onMouseDown={(e) => {
+                                            e.stopPropagation();
+                                            header.getResizeHandler()(e);
+                                        }}
+                                        onTouchStart={(e) => {
+                                            e.stopPropagation();
+                                            header.getResizeHandler()(e);
+                                        }}
                                         onClick={(e) => e.stopPropagation()}
                                         style={{ cursor: 'col-resize' }}
                                         className={cn(

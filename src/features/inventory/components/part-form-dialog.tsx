@@ -159,7 +159,7 @@ export function PartFormDialog({
                                 required
                                 error={errors.name?.message}
                             >
-                                <Input id="name" {...register('name')} />
+                                <Input id="name" placeholder="e.g. HEPA Air Filter" {...register('name')} />
                             </FormField>
 
                             <FormField
@@ -168,7 +168,7 @@ export function PartFormDialog({
                                 required
                                 error={errors.sku?.message}
                             >
-                                <Input id="sku" {...register('sku')} />
+                                <Input id="sku" placeholder="e.g. FLT-HEPA-400" {...register('sku')} />
                             </FormField>
 
                             <FormField label="Category" required>

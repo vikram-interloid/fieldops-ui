@@ -367,7 +367,7 @@ export function DataTable<T extends object>({
     };
 
     return (
-        <div className={cn('flex flex-col gap-3', className)}>
+        <div className={cn('flex min-h-[calc(100vh-180px)] flex-col gap-3', className)}>
             <DataTableToolbar
                 table={table}
                 actions={actions}
@@ -390,9 +390,9 @@ export function DataTable<T extends object>({
                 recordLabel={recordLabel}
             />
 
-            {/* Unified modern table container with border, drop shadow, sticky header, and integrated footer */}
+            {/* Table container: height adapts to rows and scrolls when exceeding viewport */}
             <div className="flex flex-col overflow-hidden rounded-2xl border border-(--border) bg-surface shadow-[var(--shadow-md)] hover:shadow-[var(--shadow-hover)] hover:border-[var(--border-primary)] transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]">
-                <div className="overflow-auto max-h-[calc(100vh-300px)] min-h-[400px]">
+                <div className="overflow-auto max-h-[calc(100vh-260px)]">
                     <table
                         className="min-w-full table-fixed border-separate border-spacing-0"
                         style={{ width: table.getCenterTotalSize() }}
@@ -433,7 +433,9 @@ export function DataTable<T extends object>({
                         />
                     </table>
                 </div>
+            </div>
 
+            <div className="sticky bottom-2 z-20 mt-auto overflow-hidden rounded-2xl border border-(--border) bg-surface shadow-[var(--shadow-md)]">
                 <DataTableFooter
                     table={table}
                     recordLabel={recordLabel}

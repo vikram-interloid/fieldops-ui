@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useState, useMemo, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -19,6 +19,7 @@ import {
 import { FormField, FormSelect } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { useAuthStore } from '@/store/auth-store';
 import { toast } from '@/components/ui/toast';
 import { useCasesStore } from '@/store/cases-store';
 import { useCustomersStore } from '@/store/customers-store';
@@ -48,8 +49,11 @@ export function CaseFormDialog({
 }>) {
     const [open, setOpen] = useState(false);
     const [customerInput, setCustomerInput] = useState(propCustomerName ?? '');
+    const [selectedLocationId, setSelectedLocationId] = useState('');
+    const [selectedDeliveryPointId, setSelectedDeliveryPointId] = useState('');
     const [submitError, setSubmitError] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState(false);
+    const user = useAuthStore((s) => s.user);
     const add = useCasesStore((s) => s.add);
     const operators = useOperatorsStore((s) => s.items);
     const fetchOperators = useOperatorsStore((s) => s.fetch);
@@ -63,11 +67,30 @@ export function CaseFormDialog({
         ...operators.map((o) => ({ value: o.id, label: o.name })),
     ];
 
+    const availableLocations = useMemo(() => {
+        const targetName = customerInput || propCustomerName || user?.customerName;
+        const scoped = targetName
+            ? customers.filter(
+                  (c) => c.name.toLowerCase() === targetName.toLowerCase(),
+              )
+            : customers;
+        const source = scoped.length > 0 ? scoped : customers;
+        return source.flatMap((c) => c.locations ?? []);
+    }, [customers, customerInput, propCustomerName, user?.customerName]);
+
+    const selectedLocation = useMemo(
+        () => availableLocations.find((l) => l.id === selectedLocationId),
+        [availableLocations, selectedLocationId],
+    );
+
+    const deliveryPoints = selectedLocation?.deliveryPoints ?? [];
+
     const {
         register,
         handleSubmit,
         control,
         reset,
+        setValue,
         formState: { errors },
     } = useForm<CaseFormInput>({
         resolver: zodResolver(caseFormSchema),
@@ -77,6 +100,8 @@ export function CaseFormDialog({
     const handleOpenChange = (nextOpen: boolean) => {
         if (nextOpen) {
             reset(emptyDefaults);
+            setSelectedLocationId('');
+            setSelectedDeliveryPointId('');
             setSubmitError(null);
             setCustomerInput(propCustomerName ?? (customers[0]?.name ?? ''));
             if (!operatorsHydrated) void fetchOperators();
@@ -198,12 +223,76 @@ export function CaseFormDialog({
                             required
                             error={errors.location?.message}
                         >
-                            <Input
-                                id="location"
-                                placeholder="Site / building / delivery point"
-                                {...register('location')}
-                            />
+                            {availableLocations.length > 0 ? (
+                                <select
+                                    id="location"
+                                    value={selectedLocationId}
+                                    onChange={(e) => {
+                                        const locId = e.target.value;
+                                        setSelectedLocationId(locId);
+                                        setSelectedDeliveryPointId('');
+                                        const loc = availableLocations.find(
+                                            (l) => l.id === locId,
+                                        );
+                                        setValue('location', loc?.name ?? '', {
+                                            shouldValidate: true,
+                                        });
+                                    }}
+                                    className="h-10 w-full rounded-lg border border-(--border) bg-surface px-3 text-sm text-(--text-primary) outline-none focus:border-primary focus:ring-2 focus:ring-(--primary-soft)"
+                                >
+                                    <option value="">Select location…</option>
+                                    {availableLocations.map((l) => (
+                                        <option key={l.id} value={l.id}>
+                                            {l.city ? `${l.name} (${l.city})` : l.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            ) : (
+                                <Input
+                                    id="location"
+                                    placeholder="Site / building / delivery point"
+                                    {...register('location')}
+                                />
+                            )}
                         </FormField>
+
+                        {deliveryPoints.length > 0 && (
+                            <FormField
+                                label="Delivery Location"
+                                htmlFor="deliveryLocation"
+                            >
+                                <select
+                                    id="deliveryLocation"
+                                    value={selectedDeliveryPointId}
+                                    onChange={(e) => {
+                                        const dpId = e.target.value;
+                                        setSelectedDeliveryPointId(dpId);
+                                        const dp = deliveryPoints.find(
+                                            (d) => d.id === dpId,
+                                        );
+                                        const baseName =
+                                            selectedLocation?.name ?? '';
+                                        setValue(
+                                            'location',
+                                            dp
+                                                ? `${baseName} — ${dp.name}`
+                                                : baseName,
+                                            { shouldValidate: true },
+                                        );
+                                    }}
+                                    className="h-10 w-full rounded-lg border border-(--border) bg-surface px-3 text-sm text-(--text-primary) outline-none focus:border-primary focus:ring-2 focus:ring-(--primary-soft)"
+                                >
+                                    <option value="">
+                                        Select delivery location (optional)…
+                                    </option>
+                                    {deliveryPoints.map((dp) => (
+                                        <option key={dp.id} value={dp.id}>
+                                            {dp.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </FormField>
+                        )}
 
                         <FormField
                             label="Description"

@@ -175,9 +175,17 @@ export function UsersTable({
             `${u.firstName.charAt(0)}${u.lastName.charAt(0)}`.toUpperCase();
           return (
             <div className="flex items-center gap-3 min-w-0">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--primary)_15%,var(--surface))] text-xs font-bold text-primary">
-                {initials || 'U'}
-              </span>
+              {u.avatarUrl ? (
+                <img
+                  src={u.avatarUrl}
+                  alt={`${u.firstName} ${u.lastName}`}
+                  className="h-9 w-9 shrink-0 rounded-full object-cover"
+                />
+              ) : (
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--primary)_15%,var(--surface))] text-xs font-bold text-primary">
+                  {initials || 'U'}
+                </span>
+              )}
               <div className="min-w-0">
                 <span className="block truncate font-semibold text-(--text-primary)">
                   {u.firstName} {u.lastName}

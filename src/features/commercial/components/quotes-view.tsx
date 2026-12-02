@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { ColumnDef } from '@tanstack/react-table';
 import {
     ArrowRightCircle,
@@ -68,9 +68,15 @@ const STATUS_VARIANT: Record<QuoteStatus, BadgeVariant> = {
 export function QuotesView() {
     const mounted = useMounted();
     const quotes = useCommercialStore((s) => s.quotes);
+    const quotesHydrated = useCommercialStore((s) => s.quotesHydrated);
+    const fetchQuotes = useCommercialStore((s) => s.fetchQuotes);
     const addQuote = useCommercialStore((s) => s.addQuote);
     const setQuoteStatus = useCommercialStore((s) => s.setQuoteStatus);
     const convertQuoteToInvoice = useCommercialStore((s) => s.convertQuoteToInvoice);
+
+    useEffect(() => {
+        if (!quotesHydrated) void fetchQuotes();
+    }, [quotesHydrated, fetchQuotes]);
 
     const storeCustomers = useCustomersStore((s) => s.items);
     const customers = storeCustomers.length > 0 ? storeCustomers : customerSeed;
@@ -533,7 +539,7 @@ export function QuotesView() {
                                 </div>
 
                                 <div className="divide-y divide-(--border-subtle) rounded-xl border border-(--border-subtle)">
-                                    {liveSelected.items.map((item) => (
+                                    {(liveSelected.items ?? []).map((item) => (
                                         <div
                                             key={item.id}
                                             className="flex items-center justify-between px-4 py-3 text-sm"

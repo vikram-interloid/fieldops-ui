@@ -175,8 +175,9 @@ export function ResizableTile({ id, children, className }: ResizableTileProps) {
   const isAtMin = colSpan === bounds.minColSpan && height === bounds.minHeight;
   const isAtMax = colSpan === bounds.maxColSpan && height === bounds.maxHeight;
 
+  const heightDvh = ((height / 1180) * 100).toFixed(2);
   const tileStyle: CSSProperties = {
-    height: `${height}px`,
+    height: `max(${Math.round(bounds.minHeight * 0.7)}px, ${heightDvh}dvh)`,
   };
 
   return (

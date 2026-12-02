@@ -20,6 +20,7 @@ export type ReviewableOrg = {
     verificationStatus: 'pending' | 'verified' | 'rejected';
     verifiedAt?: string | null;
     verificationNote?: string | null;
+    logoUrl?: string | null;
     createdAt: string;
     locations?: OrgLocationSummary[];
 };
@@ -56,7 +57,7 @@ export const orgVerificationService = {
     async list(status?: string): Promise<ReviewableOrg[]> {
         const q = status ? `?status=${encodeURIComponent(status)}` : '';
         const res = await apiClient.get<ApiOrg[]>(
-            `/admin/organizations/review${q}`,
+            `/admin/organizations${q}`,
         );
         return res.map(normalize);
     },

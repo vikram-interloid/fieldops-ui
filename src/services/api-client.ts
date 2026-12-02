@@ -150,7 +150,40 @@ async function request<T>(
     // Some successful endpoints (such as OTP send/verify) return 201 with an
     // empty body. Parsing it as JSON would throw despite the successful status.
     const responseText = await res.text();
-    return responseText.trim() ? (JSON.parse(responseText) as T) : (undefined as T);
+    if (!responseText.trim()) return undefined as T;
+    const parsed = JSON.parse(responseText) as unknown;
+    // Unwrap paginated `{ data: [...], meta: { ... } }` responses so list
+    // services expecting `T[]` work with both array and paginated backends.
+    if (
+        parsed &&
+        typeof parsed === 'object' &&
+        !Array.isArray(parsed) &&
+        'data' in parsed &&
+        'meta' in parsed &&
+        Array.isArray((parsed as { data: unknown }).data)
+    ) {
+        const { data, meta } = parsed as {
+            data: unknown[];
+            meta?: { page?: number; totalPages?: number; hasNextPage?: boolean };
+        };
+        if (
+            method === 'GET' &&
+            !path.includes('page=') &&
+            meta?.hasNextPage &&
+            typeof meta.totalPages === 'number' &&
+            meta.totalPages > 1
+        ) {
+            const sep = path.includes('?') ? '&' : '?';
+            const remainingPages = await Promise.all(
+                Array.from({ length: meta.totalPages - 1 }, (_, i) =>
+                    request<unknown[]>(method, `${path}${sep}page=${i + 2}`, options),
+                ),
+            );
+            return [...data, ...remainingPages.flat()] as T;
+        }
+        return data as T;
+    }
+    return parsed as T;
 }
 
 export const apiClient = {

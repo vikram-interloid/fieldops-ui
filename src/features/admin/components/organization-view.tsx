@@ -205,7 +205,9 @@ export function OrganizationView() {
           'Global',
         verificationStatus: org.verificationStatus,
         categories: org.categories,
-        logoUrl: orgType === 'customer' ? getCustomerLogo(org.name) : undefined,
+        logoUrl:
+          org.logoUrl ??
+          (orgType === 'customer' ? getCustomerLogo(org.name) : undefined),
         createdAt: org.createdAt,
       });
     }

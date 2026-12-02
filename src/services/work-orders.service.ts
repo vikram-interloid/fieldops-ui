@@ -94,13 +94,22 @@ export type WorkOrderInput = WorkOrderFormInput;
 
 /** Maps an API record to the frontend WorkOrder (numeric id -> string, nulls -> undefined). */
 function fromApi(w: WorkOrderApi): WorkOrder {
+    const techId = w.technicianId ?? w.technician?.id ?? undefined;
+    const resolvedTechName =
+        w.technician?.name ??
+        (techId
+            ? useTechniciansStore
+                  .getState()
+                  .items.find((t) => t.id === techId)?.name
+            : undefined) ??
+        '';
     return {
         id: String(w.id),
         workOrderNo: w.workOrderNo,
         customer: w.customer?.name ?? '',
         customerId: w.customerId ?? w.customer?.id ?? undefined,
-        technician: w.technician?.name ?? '',
-        technicianId: w.technicianId ?? w.technician?.id ?? undefined,
+        technician: resolvedTechName,
+        technicianId: techId,
         priority: w.priority as WorkOrderPriority,
         status: w.status as WorkOrderStatus,
         due: w.due,

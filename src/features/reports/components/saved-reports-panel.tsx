@@ -102,7 +102,9 @@ export function SavedReportsPanel({
                                 <div className="min-w-0 flex-1">
                                     <div className="flex flex-wrap items-center gap-2">
                                         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary">
-                                            <source.icon size={17} />
+                                            {source?.icon ? (
+                                                <source.icon size={17} />
+                                            ) : null}
                                         </span>
                                         <h3 className="font-semibold text-(--text-primary)">
                                             {report.name}
@@ -118,7 +120,7 @@ export function SavedReportsPanel({
                                     </div>
 
                                     <p className="mt-2 text-sm text-(--text-secondary)">
-                                        {source.label} ·{' '}
+                                        {source?.label ?? report.source} ·{' '}
                                         {report.columns.length} column
                                         {report.columns.length === 1 ? '' : 's'} ·{' '}
                                         {filterCount === 0

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { ColumnDef } from '@tanstack/react-table';
 import {
     ArrowLeftRight,
@@ -62,8 +62,14 @@ const STATUS_VARIANT: Record<TransferStatus, BadgeVariant> = {
 export function StockTransfersView() {
     const mounted = useMounted();
     const transfers = useStockTransfersStore((s) => s.items);
+    const hydrated = useStockTransfersStore((s) => s.hydrated);
+    const fetchTransfers = useStockTransfersStore((s) => s.fetch);
     const createTransfer = useStockTransfersStore((s) => s.createTransfer);
     const updateStatus = useStockTransfersStore((s) => s.updateStatus);
+
+    useEffect(() => {
+        if (!hydrated) void fetchTransfers();
+    }, [hydrated, fetchTransfers]);
     const parts = usePartsCatalogStore((s) => s.items);
     const warehouses = useWarehousesStore((s) => s.items);
 

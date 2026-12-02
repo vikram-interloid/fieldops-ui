@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { apiClient } from '@/services/api-client';
 
 export type WarehouseType = 'Main Depot' | 'Regional Hub' | 'Mobile Van';
 export type CycleCountStatus = 'Reconciled' | 'Due Soon' | 'Discrepancy';
@@ -88,23 +89,50 @@ const SEED_WAREHOUSES: WarehouseRecord[] = [
 
 type WarehousesState = {
     items: WarehouseRecord[];
-    addWarehouse: (input: Omit<WarehouseRecord, 'id'>) => void;
-    runCycleCount: (id: string) => void;
-    removeWarehouse: (id: string) => void;
+    loading: boolean;
+    hydrated: boolean;
+    error?: string;
+    fetch: () => Promise<void>;
+    addWarehouse: (input: Omit<WarehouseRecord, 'id'>) => Promise<void>;
+    runCycleCount: (id: string) => Promise<void>;
+    removeWarehouse: (id: string) => Promise<void>;
 };
 
 export const useWarehousesStore = create<WarehousesState>()(
     persist(
         (set) => ({
             items: SEED_WAREHOUSES,
-            addWarehouse: (input) => {
-                const created: WarehouseRecord = {
-                    ...input,
-                    id: `WH-${Math.floor(10 + Math.random() * 90)}`,
-                };
-                set((state) => ({ items: [created, ...state.items] }));
+            loading: false,
+            hydrated: false,
+            fetch: async () => {
+                set({ loading: true, error: undefined });
+                try {
+                    const data = await apiClient.get<WarehouseRecord[]>('/warehouses');
+                    set({ items: data, loading: false, hydrated: true });
+                } catch (e) {
+                    set({
+                        loading: false,
+                        hydrated: true,
+                        error: (e as Error).message,
+                    });
+                }
             },
-            runCycleCount: (id) => {
+            addWarehouse: async (input) => {
+                try {
+                    const created = await apiClient.post<WarehouseRecord>(
+                        '/warehouses',
+                        input,
+                    );
+                    set((state) => ({ items: [created, ...state.items] }));
+                } catch {
+                    const created: WarehouseRecord = {
+                        ...input,
+                        id: `WH-${Math.floor(10 + Math.random() * 90)}`,
+                    };
+                    set((state) => ({ items: [created, ...state.items] }));
+                }
+            },
+            runCycleCount: async (id) => {
                 const today = new Date().toISOString().slice(0, 10);
                 set((state) => ({
                     items: state.items.map((w) =>
@@ -117,11 +145,18 @@ export const useWarehousesStore = create<WarehousesState>()(
                             : w,
                     ),
                 }));
+                await apiClient
+                    .patch(`/warehouses/${id}`, {
+                        cycleStatus: 'Reconciled',
+                        lastAudited: today,
+                    })
+                    .catch(() => {});
             },
-            removeWarehouse: (id) => {
+            removeWarehouse: async (id) => {
                 set((state) => ({
                     items: state.items.filter((w) => w.id !== id),
                 }));
+                await apiClient.delete(`/warehouses/${id}`).catch(() => {});
             },
         }),
         { name: 'fieldops-warehouses-v1' },

@@ -51,10 +51,10 @@ export function hasActiveFilters(filters: ReportFilters): boolean {
 
 export function activeFilterCount(filters: ReportFilters): number {
     return (
-        (filters.from ? 1 : 0) +
-        (filters.to ? 1 : 0) +
-        (filters.search.trim() ? 1 : 0) +
-        Object.values(filters.facets).reduce((n, v) => n + v.length, 0)
+        (filters?.from ? 1 : 0) +
+        (filters?.to ? 1 : 0) +
+        ((filters?.search ?? '').trim() ? 1 : 0) +
+        Object.values(filters?.facets ?? {}).reduce((n, v) => n + v.length, 0)
     );
 }
 

@@ -26,7 +26,7 @@ export function AssetsKpis() {
         <Stagger style={autoGridStyle(230)}>
             {kpis.map((kpi) => (
                 <FadeItem key={kpi.title}>
-                    <StatCard {...kpi} />
+                    <StatCard {...kpi} showChart={false} />
                 </FadeItem>
             ))}
         </Stagger>

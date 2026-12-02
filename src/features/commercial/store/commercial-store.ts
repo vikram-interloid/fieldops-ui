@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { apiClient } from '@/services/api-client';
 
 export type LineItem = {
     id: string;
@@ -56,13 +57,13 @@ export type PaymentRecord = {
     status: PaymentStatus;
 };
 
-export function calcSubtotal(items: LineItem[]): number {
-    return items.reduce((sum, i) => sum + i.qty * i.unitPrice, 0);
+export function calcSubtotal(items: LineItem[] = []): number {
+    return (items ?? []).reduce((sum, i) => sum + i.qty * i.unitPrice, 0);
 }
 
-export function calcTotal(items: LineItem[], taxRatePct: number): number {
+export function calcTotal(items: LineItem[] = [], taxRatePct = 0): number {
     const sub = calcSubtotal(items);
-    return sub + sub * (taxRatePct / 100);
+    return sub + sub * ((taxRatePct ?? 0) / 100);
 }
 
 const SEED_QUOTES: QuoteRecord[] = [
@@ -208,10 +209,12 @@ const SEED_PAYMENTS: PaymentRecord[] = [
 
 type CommercialState = {
     quotes: QuoteRecord[];
+    quotesHydrated: boolean;
     invoices: InvoiceRecord[];
     payments: PaymentRecord[];
-    addQuote: (input: Omit<QuoteRecord, 'id' | 'quoteNo' | 'status' | 'createdAt'>) => void;
-    setQuoteStatus: (id: string, status: QuoteStatus, linkedWoNo?: string) => void;
+    fetchQuotes: () => Promise<void>;
+    addQuote: (input: Omit<QuoteRecord, 'id' | 'quoteNo' | 'status' | 'createdAt'>) => Promise<void>;
+    setQuoteStatus: (id: string, status: QuoteStatus, linkedWoNo?: string) => Promise<void>;
     convertQuoteToInvoice: (quoteId: string) => InvoiceRecord | null;
     addInvoice: (input: Omit<InvoiceRecord, 'id' | 'invoiceNo' | 'amountPaid' | 'status'>) => void;
     setInvoiceStatus: (id: string, status: InvoiceStatus) => void;
@@ -227,31 +230,44 @@ export const useCommercialStore = create<CommercialState>()(
     persist(
         (set, get) => ({
             quotes: SEED_QUOTES,
+            quotesHydrated: false,
             invoices: SEED_INVOICES,
             payments: SEED_PAYMENTS,
-            addQuote: (input) => {
-                const num = Math.floor(100 + Math.random() * 899);
-                const created: QuoteRecord = {
-                    ...input,
-                    id: `QT-${num}`,
-                    quoteNo: `QT-2026-${num}`,
-                    status: 'Draft',
-                    createdAt: new Date().toISOString().slice(0, 10),
-                };
-                set((state) => ({ quotes: [created, ...state.quotes] }));
+            fetchQuotes: async () => {
+                try {
+                    const data = await apiClient.get<QuoteRecord[]>('/quotes');
+                    set({ quotes: data, quotesHydrated: true });
+                } catch {
+                    set({ quotesHydrated: true });
+                }
             },
-            setQuoteStatus: (id, status, linkedWoNo) => {
+            addQuote: async (input) => {
+                try {
+                    const created = await apiClient.post<QuoteRecord>('/quotes', input);
+                    set((state) => ({ quotes: [created, ...state.quotes] }));
+                } catch {
+                    const num = Math.floor(100 + Math.random() * 899);
+                    const created: QuoteRecord = {
+                        ...input,
+                        id: `QT-${num}`,
+                        quoteNo: `QT-2026-${num}`,
+                        status: 'Draft',
+                        createdAt: new Date().toISOString().slice(0, 10),
+                    };
+                    set((state) => ({ quotes: [created, ...state.quotes] }));
+                }
+            },
+            setQuoteStatus: async (id, status, linkedWoNo) => {
                 set((state) => ({
                     quotes: state.quotes.map((q) =>
                         q.id === id
-                            ? {
-                                  ...q,
-                                  status,
-                                  linkedWorkOrderNo: linkedWoNo ?? q.linkedWorkOrderNo,
-                              }
+                            ? { ...q, status, ...(linkedWoNo ? { linkedWoNo } : {}) }
                             : q,
                     ),
                 }));
+                await apiClient
+                    .patch(`/quotes/${id}`, { status, ...(linkedWoNo ? { linkedWoNo } : {}) })
+                    .catch(() => {});
             },
             convertQuoteToInvoice: (quoteId) => {
                 const quote = get().quotes.find((q) => q.id === quoteId);

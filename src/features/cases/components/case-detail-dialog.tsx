@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import {
     ArrowRightCircle,
     Building2,
-    CheckCircle2,
     ClipboardList,
     MapPin,
     Pencil,
@@ -77,24 +76,24 @@ function Stepper({ status }: Readonly<{ status: string }>) {
                         <div className="flex flex-col items-center gap-1.5">
                             <div
                                 className={cn(
-                                    'flex h-9 w-9 items-center justify-center rounded-full border-2 text-sm font-semibold',
-                                    done &&
-                                        'border-primary bg-primary text-white',
+                                    'flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold transition-colors',
+                                    done && 'bg-primary text-white',
                                     current &&
-                                        'border-primary text-primary ring-4 ring-[color-mix(in_srgb,var(--primary)_18%,transparent)]',
+                                        'bg-primary text-white ring-4 ring-(--primary-soft)',
                                     !done &&
                                         !current &&
-                                        'border-(--border) text-(--text-secondary)',
+                                        'bg-(--surface-muted) text-(--text-secondary)',
                                 )}
                             >
-                                {done ? <CheckCircle2 size={18} /> : i + 1}
+                                {i + 1}
                             </div>
                             <span
                                 className={cn(
                                     'text-xs font-medium',
-                                    current
-                                        ? 'text-(--text-primary)'
-                                        : 'text-(--text-secondary)',
+                                    (done || current) && 'text-primary',
+                                    !done &&
+                                        !current &&
+                                        'text-(--text-secondary)',
                                 )}
                             >
                                 {label}
@@ -103,10 +102,10 @@ function Stepper({ status }: Readonly<{ status: string }>) {
                         {i < STEPS.length - 1 && (
                             <div
                                 className={cn(
-                                    'mx-2 h-0.5 flex-1 rounded-full',
+                                    'h-1.5 flex-1 -mt-5',
                                     !rejected && i < active
                                         ? 'bg-primary'
-                                        : 'bg-(--border)',
+                                        : 'bg-(--surface-muted)',
                                 )}
                             />
                         )}
@@ -251,7 +250,7 @@ export function CaseDetailDialog({
 
                 {detail && !loading && (
                     <div className="space-y-6">
-                        <div className="rounded-xl border border-(--border-subtle) bg-[color-mix(in_srgb,var(--text-secondary)_4%,var(--surface))] p-5">
+                        <div className="rounded-2xl bg-[color-mix(in_srgb,var(--text-secondary)_7%,var(--surface))] p-5">
                             <Stepper status={detail.status} />
                             {detail.status === 'Rejected' && (
                                 <p className="mt-3 text-center text-sm font-medium text-danger">

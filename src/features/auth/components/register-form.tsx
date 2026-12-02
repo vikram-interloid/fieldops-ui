@@ -368,7 +368,7 @@ export function RegisterForm({ onSwitch }: { readonly onSwitch?: () => void }) {
                         </FormField>
 
                         <FormField
-                            label="Work Email"
+                            label="Email"
                             htmlFor="email"
                             required
                             error={errors.email?.message}

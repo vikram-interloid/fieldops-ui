@@ -70,15 +70,6 @@ export function ProfileMenu() {
                     <User size={16} />
                     Profile
                 </DropdownMenuItem>
-                {/* Settings is an admin/manager page — don't advertise it to others. */}
-                {canManage && (
-                    <DropdownMenuItem
-                        onSelect={() => router.push('/settings')}
-                    >
-                        <Settings size={16} />
-                        Settings
-                    </DropdownMenuItem>
-                )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                     onSelect={handleLogout}

@@ -89,15 +89,15 @@ export function DataTableBody<T extends object>({
                 const rowBg = isSelected
                     ? selectionStyle.row
                     : striped && !isEven
-                        ? 'bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] dark:bg-[color-mix(in_srgb,var(--surface-secondary)_50%,var(--surface))] hover:bg-(--surface-hover)'
-                        : 'bg-surface hover:bg-(--surface-hover)';
+                        ? 'bg-[color-mix(in_srgb,var(--text-secondary)_6%,var(--surface))] dark:bg-[color-mix(in_srgb,var(--surface-secondary)_50%,var(--surface))] hover:bg-white dark:hover:bg-surface'
+                        : 'bg-surface hover:bg-white dark:hover:bg-surface';
 
                 return (
                     <tr
                         key={row.id}
                         onClick={row.getToggleSelectedHandler()}
                         className={cn(
-                            'group cursor-pointer transition-colors duration-150',
+                            'group relative cursor-pointer transition-all duration-150 hover:z-10 hover:-translate-y-px hover:shadow-xs',
                             rowBg
                         )}
                     >

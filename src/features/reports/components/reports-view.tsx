@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Bookmark, FileStack, History } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
@@ -17,10 +17,10 @@ import { REPORT_SOURCES } from '../data/report-sources';
 import { exportReport } from '../lib/export-report';
 import { useReportData, type ReportRow } from '../lib/use-report-rows';
 
-import { QuickReportsGrid } from './quick-reports-grid';
 import { ReportHistoryPanel } from './report-history-panel';
 import { ReportWorkbench } from './report-workbench';
 import { SavedReportsPanel } from './saved-reports-panel';
+import { reportsService } from '@/services/reports.service';
 
 type Notice = { kind: 'ok' | 'warn'; text: string };
 
@@ -37,6 +37,21 @@ export function ReportsView() {
 
     const [notice, setNotice] = useState<Notice | null>(null);
     const [tab, setTab] = useState('reports');
+
+    useEffect(() => {
+        void reportsService
+            .list()
+            .then((items) => {
+                items.forEach((item) => saveReport(item));
+            })
+            .catch(() => {});
+        void reportsService
+            .listHistory()
+            .then((runs) => {
+                runs.forEach((run) => recordRun(run));
+            })
+            .catch(() => {});
+    }, [saveReport, recordRun]);
 
     // The builder config lives here so the Saved tab can load a report into it.
     const [config, setConfig] = useState<ReportConfig>(() =>
@@ -65,6 +80,7 @@ export function ReportsView() {
     const handleRemove = useCallback(
         (id: string) => {
             removeReport(id);
+            void reportsService.remove(id).catch(() => {});
             if (editingId === id) stopEditing();
             toast.success('Report removed from saved reports');
         },
@@ -107,6 +123,9 @@ export function ReportsView() {
                 rowCount: rows.length,
                 runAt: new Date().toISOString(),
             });
+            void reportsService
+                .generate({ config, rowCount: rows.length })
+                .catch(() => {});
 
             const successMsg = `${config.name} exported — ${rows.length} row${rows.length === 1 ? '' : 's'}.`;
             flash({
@@ -122,6 +141,7 @@ export function ReportsView() {
         (next: ReportConfig) => {
             const isUpdate = saved.some((r) => r.id === next.id);
             saveReport(next);
+            void reportsService.save(next).catch(() => {});
             const msg = isUpdate
                 ? `Updated "${next.name}" in saved reports.`
                 : `Saved "${next.name}" to your reports.`;
@@ -194,17 +214,6 @@ export function ReportsView() {
                         onSave={handleSave}
                         onStopEditing={stopEditing}
                     />
-
-                    <div>
-                        <h3 className="mb-3 text-sm font-semibold text-(--text-primary)">
-                            Quick exports
-                        </h3>
-                        <QuickReportsGrid
-                            rowsBySource={rowsBySource}
-                            hydrated={hydrated}
-                            onExport={handleExport}
-                        />
-                    </div>
                 </TabsContent>
 
                 <TabsContent value="saved" className="mt-5">

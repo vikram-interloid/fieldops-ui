@@ -600,80 +600,11 @@ export function CustomerDashboard({
                 />
             </div>
 
-            {/* Service Lifecycle Progress Stepper */}
-            <Card className="p-5">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <h3 className="text-sm font-semibold text-(--text-primary)">
-                            Live Service Delivery Pipeline
-                        </h3>
-                        <p className="text-xs text-(--text-secondary)">
-                            Real-time tracking of active requests from submission to final sign-off
-                        </p>
-                    </div>
-                    <span className="text-xs font-medium text-primary">
-                        Automated Dispatch Active
-                    </span>
-                </div>
-
-                <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
-                    <div className="flex items-center gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3">
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500 text-white shadow-xs">
-                            <CheckCircle2 size={16} />
-                        </div>
-                        <div className="min-w-0">
-                            <p className="text-xs font-semibold text-(--text-primary)">1. Submitted</p>
-                            <p className="truncate text-2xs text-(--text-secondary)">Request Logged</p>
-                        </div>
-                    </div>
-
-                    <div className="flex items-center gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3">
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500 text-white shadow-xs">
-                            <CheckCircle2 size={16} />
-                        </div>
-                        <div className="min-w-0">
-                            <p className="text-xs font-semibold text-(--text-primary)">2. Review & Triage</p>
-                            <p className="truncate text-2xs text-(--text-secondary)">Parts Checked</p>
-                        </div>
-                    </div>
-
-                    <div className="flex items-center gap-3 rounded-xl border border-primary/30 bg-primary/10 p-3 shadow-2xs">
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-white shadow-xs animate-pulse">
-                            <Truck size={16} />
-                        </div>
-                        <div className="min-w-0">
-                            <p className="text-xs font-bold text-primary">3. In Transit</p>
-                            <p className="truncate text-2xs font-medium text-(--text-secondary)">Tech En Route</p>
-                        </div>
-                    </div>
-
-                    <div className="flex items-center gap-3 rounded-xl border border-(--border-subtle) bg-(--bg-subtle) p-3 opacity-75">
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-(--border-subtle) text-(--text-secondary)">
-                            <Wrench size={16} />
-                        </div>
-                        <div className="min-w-0">
-                            <p className="text-xs font-semibold text-(--text-primary)">4. On-Site Action</p>
-                            <p className="truncate text-2xs text-(--text-secondary)">Diagnostics & Fix</p>
-                        </div>
-                    </div>
-
-                    <div className="flex items-center gap-3 rounded-xl border border-(--border-subtle) bg-(--bg-subtle) p-3 opacity-75">
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-(--border-subtle) text-(--text-secondary)">
-                            <ShieldCheck size={16} />
-                        </div>
-                        <div className="min-w-0">
-                            <p className="text-xs font-semibold text-(--text-primary)">5. Verified</p>
-                            <p className="truncate text-2xs text-(--text-secondary)">Sign-off & Report</p>
-                        </div>
-                    </div>
-                </div>
-            </Card>
-
             {/* Navigation Tabs */}
-            <div className="flex flex-wrap items-center gap-2 border-b border-(--border-subtle) pb-2">
+            <div className="inline-flex flex-wrap items-center gap-1 rounded-full border border-(--border) bg-(--surface) p-1">
                 <button
                     onClick={() => setActiveTab('overview')}
-                    className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                         activeTab === 'overview'
                             ? 'bg-primary text-white shadow-xs'
                             : 'text-(--text-secondary) hover:bg-(--bg-subtle) hover:text-(--text-primary)'
@@ -683,7 +614,7 @@ export function CustomerDashboard({
                 </button>
                 <button
                     onClick={() => setActiveTab('requests')}
-                    className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
+                    className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                         activeTab === 'requests'
                             ? 'bg-primary text-white shadow-xs'
                             : 'text-(--text-secondary) hover:bg-(--bg-subtle) hover:text-(--text-primary)'
@@ -696,7 +627,7 @@ export function CustomerDashboard({
                 </button>
                 <button
                     onClick={() => setActiveTab('equipment')}
-                    className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
+                    className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                         activeTab === 'equipment'
                             ? 'bg-primary text-white shadow-xs'
                             : 'text-(--text-secondary) hover:bg-(--bg-subtle) hover:text-(--text-primary)'
@@ -709,7 +640,7 @@ export function CustomerDashboard({
                 </button>
                 <button
                     onClick={() => setActiveTab('sites')}
-                    className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
+                    className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                         activeTab === 'sites'
                             ? 'bg-primary text-white shadow-xs'
                             : 'text-(--text-secondary) hover:bg-(--bg-subtle) hover:text-(--text-primary)'
@@ -722,7 +653,7 @@ export function CustomerDashboard({
                 </button>
                 <button
                     onClick={() => setActiveTab('sla')}
-                    className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                         activeTab === 'sla'
                             ? 'bg-primary text-white shadow-xs'
                             : 'text-(--text-secondary) hover:bg-(--bg-subtle) hover:text-(--text-primary)'

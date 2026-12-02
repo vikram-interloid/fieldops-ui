@@ -107,16 +107,19 @@ export function MyAssetsView({ customerName }: Readonly<{ customerName: string }
                     title="Total Assets"
                     value={String(mine.length)}
                     icon={Boxes}
+                    showChart={false}
                 />
                 <StatCard
                     title="Operational"
                     value={String(operational)}
                     icon={ShieldCheck}
+                    showChart={false}
                 />
                 <StatCard
                     title="Needs Attention"
                     value={String(needsService)}
                     icon={Wrench}
+                    showChart={false}
                 />
             </div>
 

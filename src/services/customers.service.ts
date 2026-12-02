@@ -92,7 +92,7 @@ export const customersService = {
   async list(): Promise<Customer[]> {
     const res = await apiClient.get<
       CustomerApi[] | { data?: CustomerApi[]; items?: CustomerApi[] }
-    >('/customers?limit=200');
+    >('/customers?limit=100');
     const list = Array.isArray(res) ? res : (res.data ?? res.items ?? []);
     return list.map(fromApi);
   },

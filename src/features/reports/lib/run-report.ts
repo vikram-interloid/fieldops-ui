@@ -35,13 +35,15 @@ export function filterRows(
     source: ReportSource,
     filters: ReportFilters,
 ): ReportRow[] {
-    const search = filters.search.trim().toLowerCase();
+    const search = (filters?.search ?? '').trim().toLowerCase();
 
     // Bounds are inclusive: `to` covers the whole day it names.
     const fromTime = filters.from ? toTime(filters.from) : null;
     const toTimeBound = filters.to
         ? (toTime(filters.to) ?? 0) + 24 * 60 * 60 * 1000 - 1
         : null;
+
+    if (!rows?.length) return [];
 
     return rows.filter((row) => {
         if (source.dateField && (fromTime !== null || toTimeBound !== null)) {

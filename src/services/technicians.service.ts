@@ -18,6 +18,7 @@ type TechnicianApi = {
   region?: string | null;
   department?: string | null;
   hireDate?: string | null;
+  users?: Array<{ avatarUrl?: string | null; avatarKey?: string | null }> | null;
 };
 
 export type TechnicianInput = Omit<Technician, 'id'> & { password?: string };
@@ -38,6 +39,7 @@ function fromApi(t: TechnicianApi): Technician {
     region: (t.region ?? undefined) as Technician['region'],
     department: (t.department ?? undefined) as Technician['department'],
     hireDate: t.hireDate ?? undefined,
+    avatarUrl: t.users?.[0]?.avatarUrl ?? undefined,
   };
 }
 
@@ -64,7 +66,7 @@ export const techniciansService = {
   async list(): Promise<Technician[]> {
     const res = await apiClient.get<
       TechnicianApi[] | { data?: TechnicianApi[]; items?: TechnicianApi[] }
-    >('/technicians?limit=200');
+    >('/technicians?limit=100');
     const list = Array.isArray(res) ? res : (res.data ?? res.items ?? []);
     return list.map(fromApi);
   },
@@ -80,6 +82,15 @@ export const techniciansService = {
       `/technicians/${id}`,
       toApi(input)
     );
+    return fromApi(data);
+  },
+  async updateStatus(
+    id: string,
+    status: Technician['status']
+  ): Promise<Technician> {
+    const data = await apiClient.patch<TechnicianApi>(`/technicians/${id}`, {
+      status,
+    });
     return fromApi(data);
   },
   async remove(id: string): Promise<void> {

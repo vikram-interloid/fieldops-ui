@@ -7,6 +7,7 @@ export type OrgUser = {
     lastName: string;
     email: string;
     phone?: string;
+    avatarUrl?: string | null;
     isActive: boolean;
     isOrgAdmin: boolean;
     role?: string;
@@ -21,6 +22,7 @@ export type OrgUserInput = {
     lastName: string;
     email: string;
     phone?: string;
+    avatarUrl?: string | null;
     password: string;
     role?: string;
     isOrgAdmin?: boolean;

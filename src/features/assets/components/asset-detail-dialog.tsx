@@ -125,7 +125,7 @@ export function AssetDetailDialog({
                     />
 
                     {/* Health */}
-                    <div>
+                    <div className="rounded-2xl bg-[color-mix(in_srgb,var(--text-secondary)_7%,var(--surface))] p-5">
                         <div className="mb-1.5 flex items-center justify-between text-sm">
                             <span className="font-medium text-(--text-primary)">
                                 Health

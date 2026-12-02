@@ -10,8 +10,8 @@ export const ZOOM_CONFIG: Record<
     { label: string; hourWidthPx: number | null }
 > = {
     fit: { label: 'Fit Shift', hourWidthPx: null },
-    cozy: { label: 'Cozy', hourWidthPx: 108 },
-    expanded: { label: 'Expanded', hourWidthPx: 148 },
+    cozy: { label: 'Cozy', hourWidthPx: 150 },
+    expanded: { label: 'Expanded', hourWidthPx: 220 },
 };
 
 /** Theme-synced priority tokens aligned with global CSS variables. */

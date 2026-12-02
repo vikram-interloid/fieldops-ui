@@ -36,23 +36,33 @@ export function useBootstrapData(): { booting: boolean } {
             } catch {
             }
         }
-        const refData = [
-            useCustomersStore.getState().fetch(),
-            useTechniciansStore.getState().fetch(),
-            useAssetsStore.getState().fetch(),
+        const essential = [
             syncCurrentOrg(),
+            useWorkOrdersStore.getState().fetch(),
+            useNotificationsStore.getState().fetch(),
         ];
 
-        void Promise.allSettled(refData).then(() => {
+        void Promise.allSettled(essential).then(() => {
             setBooting(false);
-            void useWorkOrdersStore.getState().fetch().catch(() => {});
-            void useCasesStore.getState().fetch().catch(() => {});
-        });
 
-        void useInventoryStore.getState().fetch().catch(() => {});
-        void useNotificationsStore.getState().fetch().catch(() => {});
-        void useSlaStore.getState().fetchPolicies().catch(() => {});
-        void useOperatorsStore.getState().fetch().catch(() => {});
+            // Defer non-essential reference data to the background so the UI
+            // becomes interactive immediately after essential data loads.
+            const loadBackground = () => {
+                void useCustomersStore.getState().fetch().catch(() => {});
+                void useTechniciansStore.getState().fetch().catch(() => {});
+                void useAssetsStore.getState().fetch().catch(() => {});
+                void useCasesStore.getState().fetch().catch(() => {});
+                void useInventoryStore.getState().fetch().catch(() => {});
+                void useSlaStore.getState().fetchPolicies().catch(() => {});
+                void useOperatorsStore.getState().fetch().catch(() => {});
+            };
+
+            if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+                window.requestIdleCallback(loadBackground, { timeout: 1000 });
+            } else {
+                setTimeout(loadBackground, 300);
+            }
+        });
     }, [token]);
 
     return { booting };

@@ -35,6 +35,9 @@ export function TechnicianPerformanceChart({ data, height = '100%' }: Props) {
           color: theme.text,
           fontSize: 11,
           interval: 0,
+          width: 44,
+          overflow: 'truncate',
+          ellipsis: '...',
         },
       },
       yAxis: {
@@ -46,10 +49,38 @@ export function TechnicianPerformanceChart({ data, height = '100%' }: Props) {
         axisLabel: { color: theme.textSecondary, fontSize: 11 },
         splitLine: { lineStyle: { color: theme.border, type: 'dashed' } },
       },
+      dataZoom:
+        sorted.length > 10
+          ? [
+              {
+                type: 'inside',
+                xAxisIndex: 0,
+                startValue: 0,
+                endValue: 9,
+                zoomOnMouseWheel: false,
+                moveOnMouseMove: true,
+                moveOnMouseWheel: true,
+              },
+              {
+                type: 'slider',
+                xAxisIndex: 0,
+                height: 6,
+                bottom: 2,
+                borderColor: 'transparent',
+                fillerColor: theme.primary,
+                handleSize: 0,
+                showDetail: false,
+                showDataShadow: false,
+                startValue: 0,
+                endValue: 9,
+              },
+            ]
+          : undefined,
       series: [
         {
           type: 'bar',
-          barMaxWidth: 30,
+          barMaxWidth: 32,
+          barCategoryGap: '35%',
           showBackground: true,
           backgroundStyle: {
             color: theme.surfaceSecondary,

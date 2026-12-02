@@ -54,14 +54,14 @@ export type OrganizationDirectoryEntry = {
 };
 
 export const SEED_ORG_PROFILE: OrganizationProfileData = {
-    legalName: 'FieldOps Industrial Services Pvt. Ltd.',
-    tradeName: 'FieldOps Enterprise',
-    taxId: '27AAACF1234K1Z9',
-    registrationNo: 'CIN-U74999MH2020PTC341200',
-    industry: 'Industrial HVAC & Facility Services',
-    website: 'https://fieldops.io',
-    supportEmail: 'dispatch-support@fieldops.io',
-    supportPhone: '+91 22 4890 1200',
+    legalName: '',
+    tradeName: '',
+    taxId: '',
+    registrationNo: '',
+    industry: '',
+    website: '',
+    supportEmail: '',
+    supportPhone: '',
     timezone: 'Asia/Kolkata (UTC+05:30)',
     currency: 'USD ($)',
     invoicePrefix: 'INV-2026',

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -24,6 +24,7 @@ import { toast } from '@/components/ui/toast';
 import { useAuthStore } from '@/store/auth-store';
 import { useOrgUsersStore } from '@/store/org-users-store';
 import { useOrgVerificationStore } from '@/store/org-verification-store';
+import { useRolesStore } from '@/features/admin/store/roles-store';
 
 const schema = z.object({
     firstName: z.string().min(1, 'First name is required'),
@@ -96,6 +97,15 @@ export function AddUserDialog({
 
     const orgs = useOrgVerificationStore((s) => s.items);
     const add = useOrgUsersStore((s) => s.add);
+    const roles = useRolesStore((s) => s.roles);
+    const rolesHydrated = useRolesStore((s) => s.hydrated);
+    const fetchRoles = useRolesStore((s) => s.fetch);
+
+    useEffect(() => {
+        if (open && !rolesHydrated) {
+            void fetchRoles();
+        }
+    }, [open, rolesHydrated, fetchRoles]);
 
     const {
         register,
@@ -122,11 +132,19 @@ export function AddUserDialog({
         setOpen(nextOpen);
     };
 
-    const roleOptions = isPlatformAdmin
+    const fallbackRoles = isPlatformAdmin
         ? PLATFORM_ROLES
         : currentUser?.orgType === 'customer'
           ? CUSTOMER_ROLES
           : OPERATOR_ROLES;
+
+    const roleOptions =
+        roles.length > 0
+            ? [
+                  { value: '', label: 'Default role' },
+                  ...roles.map((r) => ({ value: r.name, label: r.name })),
+              ]
+            : fallbackRoles;
 
     const orgOptions = [
         { value: '', label: 'Platform Operations (HQ)' },
@@ -213,7 +231,7 @@ export function AddUserDialog({
                                 required
                                 error={errors.firstName?.message}
                             >
-                                <Input id="firstName" {...register('firstName')} />
+                                <Input id="firstName" placeholder="e.g. Jordan" {...register('firstName')} />
                             </FormField>
                             <FormField
                                 label="Last name"
@@ -221,7 +239,7 @@ export function AddUserDialog({
                                 required
                                 error={errors.lastName?.message}
                             >
-                                <Input id="lastName" {...register('lastName')} />
+                                <Input id="lastName" placeholder="e.g. Rivera" {...register('lastName')} />
                             </FormField>
                         </div>
 
